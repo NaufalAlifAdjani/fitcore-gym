@@ -133,8 +133,8 @@
                             </div>
 
                             {{-- Nama Paket --}}
-                            <div class="flex items-center justify-between gap-2 mt-1">
-                                <span class="text-xs font-bold text-[#565A66] uppercase tracking-wider">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mt-1">
+                                <span class="text-xs font-bold text-[#565A66] uppercase tracking-wider leading-snug">
                                     {{ $pkg['name'] ?? ('PT ' . $pkg['sessions'] . ' Sesi') }}
                                 </span>
                                 @if($userQuota)
@@ -169,7 +169,7 @@
 
                         {{-- Tombol Pilih Paket --}}
                         <a href="{{ route('member.pt-packages.select-trainer', ['package_id' => $pkg['id'], 'sessions' => $pkg['sessions']]) }}" 
-                           class="mt-6 w-full py-3.5 rounded-xl font-extrabold text-xs sm:text-sm text-center block transition-all duration-200 active:scale-[0.99] {{ $isPopular ? 'bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-md shadow-[#FF5722]/25' : 'bg-[#16151A] hover:bg-[#FF5722] text-white shadow-xs' }}">
+                           class="mt-6 w-full py-3.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm leading-snug text-center block transition-all duration-200 active:scale-[0.99] {{ $isPopular ? 'bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-md shadow-[#FF5722]/25' : 'bg-[#16151A] hover:bg-[#FF5722] text-white shadow-xs' }}">
                             {{ $userQuota ? 'Beli Sesi Tambahan' : ($isPopular ? 'Paket Terpilih' : 'Pilih Paket') }}
                         </a>
 

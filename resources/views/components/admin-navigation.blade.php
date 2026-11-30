@@ -109,7 +109,7 @@
                             </svg>
                             @break
                     @endswitch
-                        <span>{{ $item['label'] }}</span>
+                        <span class="leading-snug whitespace-normal">{{ $item['label'] }}</span>
                     </a>
                 @endforeach
             @elseif (Auth::user()->role === 'trainer')

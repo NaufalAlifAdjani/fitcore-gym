@@ -29,7 +29,7 @@
                     </p>
                 </div>
 
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center shrink-0">
+                <div class="flex flex-wrap gap-3 sm:flex-row sm:items-center shrink-0">
                     <form method="GET" action="{{ route('admin.pt-packages.index') }}" class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
                         <!-- Search Bar -->
                         <label class="relative block">
