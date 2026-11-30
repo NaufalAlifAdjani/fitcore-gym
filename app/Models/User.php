@@ -125,7 +125,13 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getAvatarUrlAttribute(): ?string
     {
-        $avatar = $this->avatar ?? $this->memberProfile?->photo_path;
+        $avatar = $this->avatar;
+
+        if (! $avatar && $this->isMember()) {
+            $avatar = $this->memberProfile?->photo_path;
+        } elseif (! $avatar && $this->isTrainer()) {
+            $avatar = $this->trainerProfile?->photo_path;
+        }
 
         if (! $avatar) {
             return null;
@@ -135,7 +141,13 @@ class User extends Authenticatable implements MustVerifyEmail
             return $avatar;
         }
 
-        return asset('storage/'.$avatar);
+        $cleanPath = ltrim($avatar, '/');
+
+        if (str_starts_with($cleanPath, 'storage/')) {
+            return asset($cleanPath);
+        }
+
+        return asset('storage/'.$cleanPath);
     }
 
     public function hasProfilePhoto(): bool

@@ -38,8 +38,18 @@
         </a>
 
         <div class="flex items-center gap-2">
+            @php
+                $navUser = auth()->user();
+                $navAvatarUrl = $navUser?->avatar_url;
+            @endphp
             <a href="{{ route('mobile.member.profile.index') }}" class="relative block" title="Profil Saya">
-                <x-avatar-initial :initials="auth()->user()->name ?? 'MB'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-xs" />
+                @if ($navAvatarUrl)
+                    <img src="{{ $navAvatarUrl }}"
+                         alt="{{ $navUser->name }}"
+                         class="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shadow-xs">
+                @else
+                    <x-avatar-initial :initials="$navUser?->name ?? 'MB'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-xs" />
+                @endif
             </a>
         </div>
     </header>

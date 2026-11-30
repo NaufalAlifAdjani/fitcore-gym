@@ -61,15 +61,17 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         <div class="flex items-center gap-2">
             <a href="{{ route('mobile.trainer.profile.index') }}" class="relative block" title="Profil Trainer">
                 @php
-                    $userFirstName = strtolower(explode(' ', trim(str_replace('Coach ', '', auth()->user()->name ?? '')))[0] ?? '');
-                    $userPhoto = ($userFirstName && file_exists(public_path("images/trainers/coach-{$userFirstName}.jpg")))
-                        ? asset("images/trainers/coach-{$userFirstName}.jpg")
-                        : (auth()->user()->trainerProfile?->photo_path ? asset('storage/' . auth()->user()->trainerProfile->photo_path) : null);
+                    $trainerNavUser = auth()->user();
+                    $userFirstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $trainerNavUser?->name ?? '')))[0] ?? '');
+                    $userPhoto = $trainerNavUser?->avatar_url
+                        ?? (($userFirstName && file_exists(public_path("images/trainers/coach-{$userFirstName}.jpg")))
+                            ? asset("images/trainers/coach-{$userFirstName}.jpg")
+                            : null);
                 @endphp
                 @if ($userPhoto)
-                    <img src="{{ $userPhoto }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shadow-xs">
+                    <img src="{{ $userPhoto }}" alt="{{ $trainerNavUser?->name ?? 'Trainer' }}" class="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shadow-xs">
                 @else
-                    <x-avatar-initial :initials="auth()->user()->name ?? 'PT'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-xs" />
+                    <x-avatar-initial :initials="$trainerNavUser?->name ?? 'PT'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-xs" />
                 @endif
             </a>
         </div>
