@@ -3,6 +3,7 @@
 use App\Enums\PtSessionStatus;
 use App\Filament\Pages\Settings;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\DashboardExportController;
 use App\Http\Controllers\Admin\MemberManagementController;
 use App\Http\Controllers\Admin\MembershipPackageController;
 use App\Http\Controllers\Admin\PaymentVerificationController;
@@ -141,6 +142,7 @@ Route::middleware(['auth', 'role:trainer'])->prefix('trainer')->name('trainer.')
 
 Route::middleware(['auth', 'can:manage-membership-packages'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/export', DashboardExportController::class)->name('dashboard.export');
     Route::get('/packages', [MembershipPackageController::class, 'index'])->name('packages.index');
     Route::post('/packages', [MembershipPackageController::class, 'store'])->name('packages.store');
     Route::put('/packages/{package}', [MembershipPackageController::class, 'update'])->name('packages.update');

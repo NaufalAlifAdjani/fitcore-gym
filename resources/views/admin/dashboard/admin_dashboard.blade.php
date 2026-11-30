@@ -12,71 +12,85 @@
                     </p>
                 </div>
 
-                <!-- Date Filter Component -->
-                <form method="GET" action="{{ route('admin.dashboard') }}" class="flex flex-wrap items-center gap-2 bg-white p-2.5 sm:p-3 rounded-2xl border border-[#E5E7EB] shadow-sm">
-                    <div class="flex items-center gap-1.5 pl-1 pr-1">
-                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF5722]/10 text-[#FF5722] shrink-0">
-                            <svg class="w-4 h-4 text-[#FF5722]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                <!-- Date Filter Component & Export Action -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <form method="GET" action="{{ route('admin.dashboard') }}" class="flex flex-wrap items-center gap-2 bg-white p-2.5 sm:p-3 rounded-2xl border border-[#E5E7EB] shadow-sm">
+                        <div class="flex items-center gap-1.5 pl-1 pr-1">
+                            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF5722]/10 text-[#FF5722] shrink-0">
+                                <svg class="w-4 h-4 text-[#FF5722]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </span>
+                            <select
+                                name="period"
+                                id="dashboard-period"
+                                onchange="updateDashboardDateInputs(this.value)"
+                                class="rounded-xl border-[#E5E7EB] text-xs font-semibold text-[#16151A] bg-[#F6F6F7] focus:border-[#FF5722] focus:ring-[#FF5722] py-1.5 px-2.5 transition cursor-pointer"
+                            >
+                                <option value="this_month" @selected(($filterPeriod ?? 'this_month') === 'this_month')>Bulan Ini</option>
+                                <option value="today" @selected(($filterPeriod ?? '') === 'today')>Hari Ini</option>
+                                <option value="7_days" @selected(($filterPeriod ?? '') === '7_days')>7 Hari Terakhir</option>
+                                <option value="30_days" @selected(($filterPeriod ?? '') === '30_days')>30 Hari Terakhir</option>
+                                <option value="this_year" @selected(($filterPeriod ?? '') === 'this_year')>Tahun Ini</option>
+                                <option value="custom" @selected(($filterPeriod ?? '') === 'custom')>Kustom Tanggal</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-1 bg-[#F6F6F7] border border-[#E5E7EB] rounded-xl px-2 py-1">
+                            <input
+                                type="date"
+                                name="start_date"
+                                id="filter-start-date"
+                                value="{{ $filterStartDate ?? '' }}"
+                                onchange="document.getElementById('dashboard-period').value = 'custom'; syncDashboardExportLink();"
+                                class="bg-transparent border-0 p-0.5 text-xs font-medium text-[#16151A] focus:ring-0"
+                                aria-label="Tanggal Mulai"
+                            >
+                            <span class="text-xs text-[#565A66] font-medium px-0.5">–</span>
+                            <input
+                                type="date"
+                                name="end_date"
+                                id="filter-end-date"
+                                value="{{ $filterEndDate ?? '' }}"
+                                onchange="document.getElementById('dashboard-period').value = 'custom'; syncDashboardExportLink();"
+                                class="bg-transparent border-0 p-0.5 text-xs font-medium text-[#16151A] focus:ring-0"
+                                aria-label="Tanggal Selesai"
+                            >
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold rounded-xl transition shadow-sm font-inter cursor-pointer"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                             </svg>
-                        </span>
-                        <select
-                            name="period"
-                            id="dashboard-period"
-                            onchange="updateDashboardDateInputs(this.value)"
-                            class="rounded-xl border-[#E5E7EB] text-xs font-semibold text-[#16151A] bg-[#F6F6F7] focus:border-[#FF5722] focus:ring-[#FF5722] py-1.5 px-2.5 transition cursor-pointer"
-                        >
-                            <option value="this_month" @selected(($filterPeriod ?? 'this_month') === 'this_month')>Bulan Ini</option>
-                            <option value="today" @selected(($filterPeriod ?? '') === 'today')>Hari Ini</option>
-                            <option value="7_days" @selected(($filterPeriod ?? '') === '7_days')>7 Hari Terakhir</option>
-                            <option value="30_days" @selected(($filterPeriod ?? '') === '30_days')>30 Hari Terakhir</option>
-                            <option value="this_year" @selected(($filterPeriod ?? '') === 'this_year')>Tahun Ini</option>
-                            <option value="custom" @selected(($filterPeriod ?? '') === 'custom')>Kustom Tanggal</option>
-                        </select>
-                    </div>
+                            Filter
+                        </button>
 
-                    <div class="flex items-center gap-1 bg-[#F6F6F7] border border-[#E5E7EB] rounded-xl px-2 py-1">
-                        <input
-                            type="date"
-                            name="start_date"
-                            id="filter-start-date"
-                            value="{{ $filterStartDate ?? '' }}"
-                            onchange="document.getElementById('dashboard-period').value = 'custom'"
-                            class="bg-transparent border-0 p-0.5 text-xs font-medium text-[#16151A] focus:ring-0"
-                            aria-label="Tanggal Mulai"
-                        >
-                        <span class="text-xs text-[#565A66] font-medium px-0.5">–</span>
-                        <input
-                            type="date"
-                            name="end_date"
-                            id="filter-end-date"
-                            value="{{ $filterEndDate ?? '' }}"
-                            onchange="document.getElementById('dashboard-period').value = 'custom'"
-                            class="bg-transparent border-0 p-0.5 text-xs font-medium text-[#16151A] focus:ring-0"
-                            aria-label="Tanggal Selesai"
-                        >
-                    </div>
+                        @if (request()->hasAny(['start_date', 'end_date', 'period']))
+                            <a
+                                href="{{ route('admin.dashboard') }}"
+                                class="inline-flex items-center px-2.5 py-1.5 bg-[#F6F6F7] hover:bg-gray-200 text-[#565A66] text-xs font-medium rounded-xl transition font-inter"
+                                title="Reset Filter"
+                            >
+                                Reset
+                            </a>
+                        @endif
+                    </form>
 
-                    <button
-                        type="submit"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold rounded-xl transition shadow-sm font-inter cursor-pointer"
+                    <a
+                        id="export-dashboard-report-btn"
+                        href="{{ route('admin.dashboard.export', request()->only(['period', 'range', 'start_date', 'end_date'])) }}"
+                        class="inline-flex items-center gap-2 rounded-2xl border border-[#FF5722]/30 bg-white px-4 py-3 text-xs font-bold text-[#FF5722] shadow-sm transition hover:bg-[#FF5722] hover:text-white hover:border-[#FF5722] font-inter cursor-pointer"
+                        title="Unduh ringkasan metrik dan rincian transaksi periode aktif dalam format CSV"
                     >
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
-                        Filter
-                    </button>
-
-                    @if (request()->hasAny(['start_date', 'end_date', 'period']))
-                        <a
-                            href="{{ route('admin.dashboard') }}"
-                            class="inline-flex items-center px-2.5 py-1.5 bg-[#F6F6F7] hover:bg-gray-200 text-[#565A66] text-xs font-medium rounded-xl transition font-inter"
-                            title="Reset Filter"
-                        >
-                            Reset
-                        </a>
-                    @endif
-                </form>
+                        <span>Unduh Laporan (CSV)</span>
+                    </a>
+                </div>
             </header>
 
             <!-- Indikator Rentang Filter Aktif -->
@@ -428,6 +442,24 @@
                 startInput.value = formatDate(firstDay);
                 endInput.value = formatDate(lastDay);
             }
+
+            syncDashboardExportLink();
+        }
+
+        function syncDashboardExportLink() {
+            const exportBtn = document.getElementById('export-dashboard-report-btn');
+            const periodSelect = document.getElementById('dashboard-period');
+            const startInput = document.getElementById('filter-start-date');
+            const endInput = document.getElementById('filter-end-date');
+            if (!exportBtn || !periodSelect || !startInput || !endInput) return;
+
+            const baseUrl = @js(route('admin.dashboard.export'));
+            const params = new URLSearchParams();
+            if (periodSelect.value) params.set('period', periodSelect.value);
+            if (startInput.value) params.set('start_date', startInput.value);
+            if (endInput.value) params.set('end_date', endInput.value);
+
+            exportBtn.href = `${baseUrl}?${params.toString()}`;
         }
 
         document.addEventListener('DOMContentLoaded', function () {
