@@ -259,4 +259,124 @@ class TrainerManagementTest extends TestCase
 
         $this->assertDatabaseHas('users', ['id' => $trainer->id]);
     }
+
+    public function test_admin_can_export_trainers_csv_with_sessions_and_commissions(): void
+    {
+        $trainer = User::factory()->trainer()->create([
+            'name' => 'Coach Rama Export',
+            'email' => 'rama.export@fitcore.test',
+            'phone' => '081288887777',
+            'shift' => 'sore',
+            'status' => 'active',
+        ]);
+        TrainerProfile::factory()->create([
+            'user_id' => $trainer->id,
+            'specialization' => 'Hypertrophy',
+            'experience' => 7,
+            'commission_rate' => 85000,
+            'status' => 'active',
+        ]);
+
+        $member = User::factory()->member()->create();
+        $quota = MemberPtQuota::factory()->create(['member_id' => $member->id]);
+
+        PtSession::factory()->create([
+            'member_id' => $member->id,
+            'trainer_id' => $trainer->id,
+            'member_pt_quota_id' => $quota->id,
+            'status' => PtSessionStatus::Completed->value,
+            'trainer_earnings' => 85000,
+        ]);
+
+        PtSession::factory()->create([
+            'member_id' => $member->id,
+            'trainer_id' => $trainer->id,
+            'member_pt_quota_id' => $quota->id,
+            'status' => PtSessionStatus::Confirmed->value,
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.trainers.export'));
+
+        $response->assertOk();
+        $this->assertTrue(str_contains((string) $response->headers->get('content-type'), 'text/csv'));
+
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('LAPORAN MANAJEMEN PERSONAL TRAINER FITCORE GYM', $content);
+        $this->assertStringContainsString('Coach Rama Export', $content);
+        $this->assertStringContainsString('Hypertrophy', $content);
+        $this->assertStringContainsString('Sore (14:00 – 22:00 WIB)', $content);
+        $this->assertStringContainsString('85000', $content);
+    }
+
+    public function test_admin_trainer_export_respects_filters(): void
+    {
+        $trainerPagi = User::factory()->trainer()->create([
+            'name' => 'Coach Pagi Aktif',
+            'shift' => 'pagi',
+            'status' => 'active',
+        ]);
+        TrainerProfile::factory()->create([
+            'user_id' => $trainerPagi->id,
+            'specialization' => 'Strength',
+            'status' => 'active',
+        ]);
+
+        $trainerSore = User::factory()->trainer()->create([
+            'name' => 'Coach Sore Nonaktif',
+            'shift' => 'sore',
+            'status' => 'inactive',
+        ]);
+        TrainerProfile::factory()->create([
+            'user_id' => $trainerSore->id,
+            'specialization' => 'Cardio',
+            'status' => 'inactive',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.trainers.export', [
+            'status' => 'active',
+            'shift' => 'pagi',
+            'specialization' => 'Strength',
+        ]));
+
+        $response->assertOk();
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString('Coach Pagi Aktif', $content);
+        $this->assertStringNotContainsString('Coach Sore Nonaktif', $content);
+    }
+
+    public function test_non_admin_cannot_export_trainers_csv(): void
+    {
+        $member = User::factory()->member()->create();
+        $trainer = User::factory()->trainer()->create();
+
+        $this->actingAs($member)
+            ->get(route('admin.trainers.export'))
+            ->assertForbidden();
+
+        $this->actingAs($trainer)
+            ->get(route('admin.trainers.export'))
+            ->assertForbidden();
+    }
+
+    public function test_guest_cannot_export_trainers_csv(): void
+    {
+        $this->get(route('admin.trainers.export'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_trainer_management_page_renders_export_button_with_active_filters(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.trainers.index', [
+            'status' => 'active',
+            'shift' => 'pagi',
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Unduh Laporan (CSV)')
+            ->assertSee(route('admin.trainers.export', [
+                'status' => 'active',
+                'shift' => 'pagi',
+            ]));
+    }
 }

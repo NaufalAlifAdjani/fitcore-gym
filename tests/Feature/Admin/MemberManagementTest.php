@@ -6,6 +6,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\CheckIn;
 use App\Models\MemberProfile;
+use App\Models\MemberPtQuota;
 use App\Models\Membership;
 use App\Models\MembershipPackage;
 use App\Models\User;
@@ -314,12 +315,115 @@ class MemberManagementTest extends TestCase
 
     public function test_admin_can_export_members_csv(): void
     {
-        $member = User::factory()->create(['name' => 'Export Member', 'role' => 'member']);
-        MemberProfile::create(['user_id' => $member->id, 'member_code' => '#FC-7777']);
+        $member = User::factory()->create([
+            'name' => 'Export Member',
+            'email' => 'export@fitcore.test',
+            'phone' => '08123450001',
+            'role' => 'member',
+            'status' => 'active',
+        ]);
+        MemberProfile::create(['user_id' => $member->id, 'member_code' => '#FC-7777', 'gender' => 'Laki-laki']);
+
+        $endDate = now()->addDays(20)->toDateString();
+        $membership = Membership::create([
+            'member_id' => $member->id,
+            'membership_package_id' => $this->package->id,
+            'start_date' => now()->subDays(10)->toDateString(),
+            'end_date' => $endDate,
+            'status' => 'active',
+        ]);
+
+        MemberPtQuota::factory()->create([
+            'member_id' => $member->id,
+            'membership_id' => $membership->id,
+            'total_sessions' => 10,
+            'used_sessions' => 4,
+            'remaining_sessions' => 6,
+            'end_date' => now()->addMonth(),
+            'status' => 'active',
+        ]);
 
         $response = $this->actingAs($this->admin)->get(route('admin.members.export'));
 
         $response->assertOk();
         $this->assertTrue(str_contains((string) $response->headers->get('content-type'), 'text/csv'));
+
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('LAPORAN MANAJEMEN DATA MEMBER FITCORE GYM', $content);
+        $this->assertStringContainsString('Sisa Kuota Sesi PT', $content);
+        $this->assertStringContainsString('Export Member', $content);
+        $this->assertStringContainsString('#FC-7777', $content);
+        $this->assertStringContainsString(now()->addDays(20)->format('d/m/Y'), $content);
+        $this->assertStringContainsString(',6', $content);
+    }
+
+    public function test_admin_member_export_respects_status_and_search_filters(): void
+    {
+        $activeMember = User::factory()->create([
+            'name' => 'Active Andi',
+            'role' => 'member',
+            'status' => 'active',
+        ]);
+        MemberProfile::create(['user_id' => $activeMember->id, 'member_code' => '#FC-1001']);
+        Membership::create([
+            'member_id' => $activeMember->id,
+            'membership_package_id' => $this->package->id,
+            'start_date' => now()->subDays(5)->toDateString(),
+            'end_date' => now()->addDays(25)->toDateString(),
+            'status' => 'active',
+        ]);
+
+        $inactiveMember = User::factory()->create([
+            'name' => 'Inactive Budi',
+            'role' => 'member',
+            'status' => 'inactive',
+        ]);
+        MemberProfile::create(['user_id' => $inactiveMember->id, 'member_code' => '#FC-1002']);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.members.export', [
+            'status' => 'active',
+            'search' => 'Andi',
+        ]));
+
+        $response->assertOk();
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString('Active Andi', $content);
+        $this->assertStringNotContainsString('Inactive Budi', $content);
+    }
+
+    public function test_non_admin_cannot_export_members_csv(): void
+    {
+        $member = User::factory()->member()->create();
+        $trainer = User::factory()->trainer()->create();
+
+        $this->actingAs($member)
+            ->get(route('admin.members.export'))
+            ->assertForbidden();
+
+        $this->actingAs($trainer)
+            ->get(route('admin.members.export'))
+            ->assertForbidden();
+    }
+
+    public function test_guest_cannot_export_members_csv(): void
+    {
+        $this->get(route('admin.members.export'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_member_management_page_renders_export_button_with_active_filters(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.members.index', [
+            'status' => 'active',
+            'search' => 'Budi',
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Unduh Laporan (CSV)')
+            ->assertSee(route('admin.members.export', [
+                'search' => 'Budi',
+                'status' => 'active',
+            ]));
     }
 }

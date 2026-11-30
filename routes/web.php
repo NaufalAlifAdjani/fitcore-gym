@@ -178,6 +178,7 @@ Route::middleware(['auth', 'can:manage-membership-packages'])->prefix('admin')->
     Route::prefix('pt-management')->name('trainers.')->controller(PtManagementController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');
+        Route::get('/export', 'export')->name('export');
         Route::get('/{trainer}', 'show')->name('show');
         Route::put('/{trainer}', 'update')->name('update');
         Route::patch('/{trainer}/toggle-status', 'toggleStatus')->name('toggle-status');
