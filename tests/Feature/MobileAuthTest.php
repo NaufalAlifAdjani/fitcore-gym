@@ -15,17 +15,27 @@ class MobileAuthTest extends TestCase
         $response = $this->get('/m/login');
 
         $response->assertStatus(200);
-        $response->assertSee('Selamat Datang');
-        $response->assertSee('Kembali');
-        $response->assertSee('Member');
-        $response->assertSee('Personal Trainer');
-        $response->assertSee('Email Pengguna');
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertSee('images/logo/logo.png');
+        $response->assertSee('Masuk Akun');
+        $response->assertSee('FITCORE GYM');
+        $response->assertSee('Email atau Nomor WhatsApp');
+        $response->assertSee('Akun Terdaftar');
         $response->assertSee('Kata Sandi');
-        $response->assertSee('Masuk ke Akun');
-        $response->assertSee('Atau Masuk Dengan');
-        $response->assertSee('Google');
-        $response->assertSee('Apple');
-        $response->assertSee('Data Anda terlindungi dengan enkripsi end-to-end 256-bit');
+        $response->assertSee('Min. 8 karakter');
+        $response->assertSee('Ingat Saya');
+        $response->assertSee('Masuk Sekarang');
+        $response->assertSee('Masuk dengan Google');
+        $response->assertSee(route('auth.google'));
+        $response->assertSee('Belum memiliki akun member?');
+        $response->assertSee('Daftar di sini');
+        $response->assertSee(route('mobile.register'));
+
+        // Mode fokus auth (:isAuth="true"): tidak ada header menu landing, footer landing, switcher role, atau tombol Apple
+        $response->assertDontSee('Pelatih PT');
+        $response->assertDontSee('Pusat kebugaran berstandar kejuaraan dunia');
+        $response->assertDontSee('Apple');
+        $response->assertDontSee('Personal Trainer');
     }
 
     public function test_guest_can_view_mobile_register_page(): void
@@ -68,7 +78,6 @@ class MobileAuthTest extends TestCase
         $response = $this->post('/login', [
             'email' => 'member.mobile@fitcore.test',
             'password' => 'password123',
-            'role' => 'member',
         ]);
 
         $this->assertAuthenticatedAs($user);
@@ -87,7 +96,6 @@ class MobileAuthTest extends TestCase
         $response = $this->post('/login', [
             'email' => 'trainer.mobile@fitcore.test',
             'password' => 'password123',
-            'role' => 'trainer',
         ]);
 
         $this->assertAuthenticatedAs($trainer);
