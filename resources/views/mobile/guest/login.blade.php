@@ -90,8 +90,8 @@
                         <input id="remember_me" type="checkbox" name="remember" class="w-4 h-4 rounded border-gray-300 text-[#FF5722] focus:ring-[#FF5722]">
                         <span>Ingat Saya</span>
                     </label>
-                    @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="text-[#FF5722] hover:underline font-semibold">
+                    @if (Route::has('mobile.password.request'))
+                        <a href="{{ route('mobile.password.request') }}" class="text-[#FF5722] hover:underline font-semibold">
                             Lupa Kata Sandi?
                         </a>
                     @endif

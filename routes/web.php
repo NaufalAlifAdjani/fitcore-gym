@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\MembershipPackageController;
 use App\Http\Controllers\Admin\PaymentVerificationController;
 use App\Http\Controllers\Admin\PtManagementController;
 use App\Http\Controllers\Admin\PtPackageController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboardController;
@@ -390,6 +392,12 @@ Route::prefix('m')->middleware('guest')->group(function () {
 
         return view('mobile.guest.register');
     })->name('mobile.register');
+
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'mobileCreate'])
+        ->name('mobile.password.request');
+
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'mobileCreate'])
+        ->name('mobile.password.reset');
 });
 
 require __DIR__.'/auth.php';

@@ -24,6 +24,8 @@ class MobileAuthTest extends TestCase
         $response->assertSee('Kata Sandi');
         $response->assertSee('Min. 8 karakter');
         $response->assertSee('Ingat Saya');
+        $response->assertSee('Lupa Kata Sandi?');
+        $response->assertSee(route('mobile.password.request'));
         $response->assertSee('Masuk Sekarang');
         $response->assertSee('Masuk dengan Google');
         $response->assertSee(route('auth.google'));
@@ -80,6 +82,46 @@ class MobileAuthTest extends TestCase
         $view->assertDontSee('Terdapat kesalahan pendaftaran:');
     }
 
+    public function test_guest_can_view_mobile_forgot_password_page(): void
+    {
+        $response = $this->get('/m/forgot-password');
+
+        $response->assertStatus(200);
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertSee('images/logo/logo.png');
+        $response->assertSee('Lupa Kata Sandi');
+        $response->assertSee('FITCORE GYM');
+        $response->assertSee('Email Akun');
+        $response->assertSee('Akun Terdaftar');
+        $response->assertSee('Kirim Tautan Reset Password');
+        $response->assertSee(route('password.email'));
+        $response->assertSee(route('mobile.login'));
+
+        $response->assertDontSee('Pelatih PT');
+        $response->assertDontSee('Pusat kebugaran berstandar kejuaraan dunia');
+    }
+
+    public function test_guest_can_view_mobile_reset_password_page(): void
+    {
+        $response = $this->get('/m/reset-password/sample-token-123?email=member@fitcore.test');
+
+        $response->assertStatus(200);
+        $response->assertSee('Kembali ke Halaman Masuk');
+        $response->assertSee('images/logo/logo.png');
+        $response->assertSee('Atur Ulang Kata Sandi');
+        $response->assertSee('FITCORE GYM');
+        $response->assertSee('sample-token-123');
+        $response->assertSee('member@fitcore.test');
+        $response->assertSee('Kata Sandi Baru');
+        $response->assertSee('Konfirmasi Kata Sandi Baru');
+        $response->assertSee('Perbarui Kata Sandi');
+        $response->assertSee(route('password.store'));
+        $response->assertSee(route('mobile.login'));
+
+        $response->assertDontSee('Pelatih PT');
+        $response->assertDontSee('Pusat kebugaran berstandar kejuaraan dunia');
+    }
+
     public function test_authenticated_user_cannot_view_mobile_login_or_register(): void
     {
         $member = User::factory()->create([
@@ -91,6 +133,9 @@ class MobileAuthTest extends TestCase
 
         $responseRegister = $this->actingAs($member)->get('/m/register');
         $responseRegister->assertRedirect('/dashboard');
+
+        $responseForgot = $this->actingAs($member)->get('/m/forgot-password');
+        $responseForgot->assertRedirect('/dashboard');
     }
 
     public function test_member_can_authenticate_using_mobile_login(): void
