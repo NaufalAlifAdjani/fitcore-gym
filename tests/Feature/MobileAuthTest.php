@@ -43,14 +43,41 @@ class MobileAuthTest extends TestCase
         $response = $this->get('/m/register');
 
         $response->assertStatus(200);
-        $response->assertSee('Bergabung dengan FitCore');
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertSee('images/logo/logo.png');
+        $response->assertSee('Daftar Membership');
+        $response->assertSee('FITCORE GYM');
         $response->assertSee('Nama Lengkap');
-        $response->assertSee('Alamat Email');
         $response->assertSee('Nomor WhatsApp');
         $response->assertSee('+62');
-        $response->assertSee('Daftar Member Sekarang');
-        $response->assertSee('Atau Daftar Dengan');
-        $response->assertSee('Data Anda terlindungi dengan enkripsi end-to-end 256-bit');
+        $response->assertSee('Alamat Email');
+        $response->assertSee('Kata Sandi');
+        $response->assertSee('Min. 8 karakter');
+        $response->assertSee('Konfirmasi Kata Sandi');
+        $response->assertSee('Daftar Sekarang');
+        $response->assertSee('Daftar dengan Google');
+        $response->assertSee(route('auth.google'));
+        $response->assertSee('Sudah memiliki akun?');
+        $response->assertSee('Masuk di sini');
+        $response->assertSee(route('mobile.login'));
+
+        // Mode fokus auth (:isAuth="true"): tidak ada header menu landing, footer landing, atau tombol Apple palsu
+        $response->assertDontSee('Pelatih PT');
+        $response->assertDontSee('Pusat kebugaran berstandar kejuaraan dunia');
+        $response->assertDontSee('Apple');
+        $response->assertDontSee('Terdapat kesalahan pendaftaran:');
+    }
+
+    public function test_mobile_register_displays_field_and_google_errors_without_duplicate_banner(): void
+    {
+        $view = $this->withViewErrors([
+            'password_confirmation' => ['Konfirmasi kata sandi tidak cocok.'],
+            'google' => ['Autentikasi Google dibatalkan.'],
+        ])->view('mobile.guest.register');
+
+        $view->assertSee('Konfirmasi kata sandi tidak cocok.');
+        $view->assertSee('Autentikasi Google dibatalkan.');
+        $view->assertDontSee('Terdapat kesalahan pendaftaran:');
     }
 
     public function test_authenticated_user_cannot_view_mobile_login_or_register(): void
