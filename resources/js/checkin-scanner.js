@@ -28,11 +28,14 @@ const hardwareInput = document.getElementById('hardware-scanner-input');
 
 // ── Camera Initialization ───────────────────────────────────────────────────
 async function loadCameras() {
+    if (!cameraSelect || !startBtn) return;
+
     try {
         const devices = await Html5Qrcode.getCameras();
         if (!devices || devices.length === 0) {
-            showError('Tidak ada kamera yang ditemukan di perangkat ini.');
+            cameraSelect.innerHTML = '<option value="">Kamera tidak ditemukan</option>';
             startBtn.disabled = true;
+            setStatus('Kamera tidak ditemukan — gunakan alat scanner fisik atau input manual di atas.', 'warning');
             return;
         }
         cameraSelect.innerHTML = '';
@@ -46,9 +49,10 @@ async function loadCameras() {
         const backCamera = devices.find(d => /back|rear|environment/i.test(d.label));
         if (backCamera) cameraSelect.value = backCamera.id;
     } catch (err) {
-        console.error('Camera enumeration error:', err);
-        showError('Gagal mengakses daftar kamera. Pastikan izin kamera diberikan.');
+        console.warn('Camera enumeration unavailable:', err);
+        cameraSelect.innerHTML = '<option value="">Kamera tidak tersedia</option>';
         startBtn.disabled = true;
+        setStatus('Kamera tidak tersedia — gunakan alat scanner fisik atau input manual di atas.', 'warning');
     }
 }
 
@@ -245,8 +249,11 @@ async function submitToken(token) {
     try {
         data = await response.json();
     } catch {
-        showResult(false, 'Respons server tidak valid.');
-        setStatus('Error server. Scanner dihentikan.', 'error');
+        const message = response.status === 419
+            ? 'Sesi halaman telah berakhir. Silakan muat ulang halaman lalu coba lagi.'
+            : 'Respons server tidak valid.';
+        showResult(false, message);
+        setStatus(message, 'error');
         return;
     }
 
