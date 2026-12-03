@@ -426,4 +426,19 @@ class MemberManagementTest extends TestCase
                 'status' => 'active',
             ]));
     }
+
+    public function test_admin_member_export_neutralizes_malicious_filter_parameters(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.members.export', [
+            'status' => '=CMD("calc")',
+            'search' => "\t=HYPERLINK(\"https://evil.test\")",
+        ]));
+
+        $response->assertOk();
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString('"Filter Status",ALL', $content);
+        $this->assertStringNotContainsString('=CMD', $content);
+        $this->assertStringContainsString("'=HYPERLINK(", $content);
+    }
 }

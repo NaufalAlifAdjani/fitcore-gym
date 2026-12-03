@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\AdminDashboardReportService;
+use App\Support\CsvExportHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -34,7 +35,7 @@ class DashboardExportController extends Controller
         $exportedBy = $request->user()?->name ?? 'Administrator';
         $fileName = 'laporan-dashboard-fitcore-'.$startDate->format('Ymd').'-'.$endDate->format('Ymd').'.csv';
 
-        return response()->streamDownload(function () use (
+        return CsvExportHelper::streamDownload($fileName, function ($handle) use (
             $range,
             $startDate,
             $endDate,
@@ -44,19 +45,11 @@ class DashboardExportController extends Controller
             $exportedBy,
             $reportService
         ): void {
-            $handle = fopen('php://output', 'w');
-            if ($handle === false) {
-                return;
-            }
-
-            // UTF-8 BOM agar Excel membuka karakter UTF-8 dengan benar
-            fwrite($handle, "\xEF\xBB\xBF");
-
             // 1. Metadata Laporan
             fputcsv($handle, ['LAPORAN PERFORMA & PENDAPATAN DASHBOARD ADMIN FITCORE GYM']);
-            fputcsv($handle, ['Periode Filter', $range['label'], $startDate->format('d/m/Y').' - '.$endDate->format('d/m/Y')]);
+            fputcsv($handle, ['Periode Filter', CsvExportHelper::sanitizeCell($range['label']), $startDate->format('d/m/Y').' - '.$endDate->format('d/m/Y')]);
             fputcsv($handle, ['Waktu Export', $exportedAt->format('d/m/Y H:i:s').' WIB']);
-            fputcsv($handle, ['Diekspor Oleh', $this->sanitizeCsvCell($exportedBy)]);
+            fputcsv($handle, ['Diekspor Oleh', CsvExportHelper::sanitizeCell($exportedBy)]);
             fputcsv($handle, []);
 
             // 2. Ringkasan Metrik Utama
@@ -65,12 +58,12 @@ class DashboardExportController extends Controller
             fputcsv($handle, ['Total Member Aktif', (string) $summary['activeMembers'], $summary['activeMembers'].' Member']);
             fputcsv($handle, ['Total Trainer Aktif', (string) $summary['totalActiveTrainers'], $summary['totalActiveTrainers'].' Trainer']);
             fputcsv($handle, ['Total Check-in Periode', (string) $summary['totalCheckIns'], $summary['totalCheckIns'].' Presensi']);
-            fputcsv($handle, ['Pendapatan Paket Membership (Terverifikasi)', (string) (int) round($summary['membershipRevenue']), $this->formatIdr($summary['membershipRevenue'])]);
-            fputcsv($handle, ['Pendapatan Paket Sesi PT Bruto (Terverifikasi)', (string) (int) round($summary['ptRevenue']), $this->formatIdr($summary['ptRevenue'])]);
-            fputcsv($handle, ['Total Pendapatan Bruto Terverifikasi', (string) (int) round($summary['totalRevenue']), $this->formatIdr($summary['totalRevenue'])]);
-            fputcsv($handle, ['Total Komisi Personal Trainer (70%)', (string) (int) round($summary['totalTrainerCommission']), $this->formatIdr($summary['totalTrainerCommission'])]);
-            fputcsv($handle, ['Total Porsi Gym dari Sesi PT (30%)', (string) (int) round($summary['totalPtGymRevenue']), $this->formatIdr($summary['totalPtGymRevenue'])]);
-            fputcsv($handle, ['Estimasi Pendapatan Bersih Gym', (string) (int) round($summary['netGymRevenue']), $this->formatIdr($summary['netGymRevenue'])]);
+            fputcsv($handle, ['Pendapatan Paket Membership (Terverifikasi)', (string) (int) round($summary['membershipRevenue']), CsvExportHelper::formatIdr($summary['membershipRevenue'])]);
+            fputcsv($handle, ['Pendapatan Paket Sesi PT Bruto (Terverifikasi)', (string) (int) round($summary['ptRevenue']), CsvExportHelper::formatIdr($summary['ptRevenue'])]);
+            fputcsv($handle, ['Total Pendapatan Bruto Terverifikasi', (string) (int) round($summary['totalRevenue']), CsvExportHelper::formatIdr($summary['totalRevenue'])]);
+            fputcsv($handle, ['Total Komisi Personal Trainer (70%)', (string) (int) round($summary['totalTrainerCommission']), CsvExportHelper::formatIdr($summary['totalTrainerCommission'])]);
+            fputcsv($handle, ['Total Porsi Gym dari Sesi PT (30%)', (string) (int) round($summary['totalPtGymRevenue']), CsvExportHelper::formatIdr($summary['totalPtGymRevenue'])]);
+            fputcsv($handle, ['Estimasi Pendapatan Bersih Gym', (string) (int) round($summary['netGymRevenue']), CsvExportHelper::formatIdr($summary['netGymRevenue'])]);
             fputcsv($handle, ['Antrean Pembayaran Menunggu Verifikasi', (string) $summary['pendingVerificationsCount'], $summary['pendingVerificationsCount'].' Transaksi Pending']);
             fputcsv($handle, []);
 
@@ -126,52 +119,23 @@ class DashboardExportController extends Controller
 
                     fputcsv($handle, [
                         (string) ($index + 1),
-                        $this->sanitizeCsvCell((string) ($payment->invoice_id ?: 'INV-'.$payment->id)),
+                        CsvExportHelper::sanitizeCell((string) ($payment->invoice_id ?: 'INV-'.$payment->id)),
                         $effectiveDate,
-                        $this->sanitizeCsvCell((string) ($payment->member?->name ?? 'Member FitCore')),
-                        $this->sanitizeCsvCell((string) ($payment->member?->email ?? '-')),
+                        CsvExportHelper::sanitizeCell((string) ($payment->member?->name ?? 'Member FitCore')),
+                        CsvExportHelper::sanitizeCell((string) ($payment->member?->email ?? '-')),
                         $isPt ? 'Sesi PT' : 'Membership',
-                        $this->sanitizeCsvCell($packageName),
-                        $this->sanitizeCsvCell($isPt ? ($payment->trainer?->name ?? '-') : '-'),
+                        CsvExportHelper::sanitizeCell($packageName),
+                        CsvExportHelper::sanitizeCell($isPt ? ($payment->trainer?->name ?? '-') : '-'),
                         (string) (int) round($amount),
                         (string) (int) round($trainerShare),
                         (string) (int) round($gymShare),
                         $payoutStatusLabel,
-                        $this->sanitizeCsvCell((string) $bankSender),
-                        $this->sanitizeCsvCell((string) $bankDestination),
-                        $this->sanitizeCsvCell((string) ($payment->verifier?->name ?? 'Admin')),
+                        CsvExportHelper::sanitizeCell((string) $bankSender),
+                        CsvExportHelper::sanitizeCell((string) $bankDestination),
+                        CsvExportHelper::sanitizeCell((string) ($payment->verifier?->name ?? 'Admin')),
                     ]);
                 }
             }
-
-            fclose($handle);
-        }, $fileName, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
-    }
-
-    /**
-     * Format numeric value to Rupiah display string.
-     */
-    private function formatIdr(float $amount): string
-    {
-        return 'Rp '.number_format($amount, 0, ',', '.');
-    }
-
-    /**
-     * Neutralize spreadsheet formula prefixes on user-supplied text cells.
-     */
-    private function sanitizeCsvCell(string $value): string
-    {
-        if ($value !== '' && in_array($value[0], ['=', '+', '@'], true)) {
-            return "'".$value;
-        }
-
-        if (strlen($value) > 1 && $value[0] === '-') {
-            return "'".$value;
-        }
-
-        return $value;
+        });
     }
 }
-

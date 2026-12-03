@@ -68,5 +68,9 @@ class GoogleAuthTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect(route('login'));
         $response->assertSessionHasErrors('google');
+        $this->assertStringNotContainsString(
+            'Connection timeout',
+            (string) session('errors')->first('google')
+        );
     }
 }

@@ -29,15 +29,24 @@ class CsvExportHelper
     }
 
     /**
-     * Neutralize spreadsheet formula prefixes on user-supplied text cells.
+     * Neutralize spreadsheet formula prefixes on user-supplied text cells, including leading whitespace/control chars.
      */
     public static function sanitizeCell(string $value): string
     {
-        if ($value !== '' && in_array($value[0], ['=', '+', '@'], true)) {
+        if ($value === '') {
+            return '';
+        }
+
+        if (in_array($value[0], ['=', '+', '@', "\t", "\r", "\n"], true)) {
             return "'".$value;
         }
 
-        if (strlen($value) > 1 && $value[0] === '-') {
+        if ($value[0] === '-' && strlen($value) > 1) {
+            return "'".$value;
+        }
+
+        $trimmed = ltrim($value, " \t\r\n\x0B\0");
+        if ($trimmed !== '' && (in_array($trimmed[0], ['=', '+', '@'], true) || ($trimmed[0] === '-' && strlen($trimmed) > 1))) {
             return "'".$value;
         }
 
@@ -52,4 +61,3 @@ class CsvExportHelper
         return 'Rp '.number_format($amount, 0, ',', '.');
     }
 }
-

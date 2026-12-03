@@ -379,4 +379,22 @@ class TrainerManagementTest extends TestCase
                 'shift' => 'pagi',
             ]));
     }
+
+    public function test_admin_trainer_export_neutralizes_malicious_filter_parameters(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.trainers.export', [
+            'status' => '=CMD("calc")',
+            'shift' => '+SUM(1,2)',
+            'specialization' => ' =HYPERLINK("https://evil.test")',
+        ]));
+
+        $response->assertOk();
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString('"Filter Status",ALL', $content);
+        $this->assertStringContainsString('"Filter Shift",ALL', $content);
+        $this->assertStringNotContainsString('=CMD', $content);
+        $this->assertStringNotContainsString('+SUM', $content);
+        $this->assertStringContainsString("'=HYPERLINK(", $content);
+    }
 }

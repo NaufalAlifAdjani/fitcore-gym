@@ -155,16 +155,17 @@ class PaymentVerificationService
     private function activatePtPackage(Payment $payment): void
     {
         $package = PtPackage::query()->findOrFail($payment->package_id ?? $payment->pt_package_id);
-        $startDate = CarbonImmutable::today();
+        $startDate = CarbonImmutable::today('Asia/Jakarta');
         $memberQuota = MemberPtQuota::query()->create([
             'member_id' => $payment->member_id,
+            'membership_id' => $payment->membership_id,
             'pt_package_id' => $package->id,
             'source' => 'purchase',
             'total_sessions' => $package->pt_session_count,
             'used_sessions' => 0,
             'remaining_sessions' => $package->pt_session_count,
             'start_date' => $startDate,
-            'end_date' => $startDate->addDays($package->validity_days),
+            'end_date' => $startDate->addDays(max(0, $package->validity_days - 1)),
             'status' => 'active',
         ]);
 

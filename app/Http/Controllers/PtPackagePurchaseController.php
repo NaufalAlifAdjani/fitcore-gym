@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BuyPtPackageRequest;
 use App\Models\Bank;
 use App\Models\MemberPtQuota;
+use App\Models\Membership;
 use App\Models\Payment;
 use App\Models\PtPackage;
 use App\Models\User;
 use App\Notifications\AdminNewPaymentNotification;
-use Carbon\Carbon;
+use App\Services\PtPackageEligibilityService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,58 +23,34 @@ use Illuminate\View\View;
 
 class PtPackagePurchaseController extends Controller
 {
+    public function __construct(
+        private readonly PtPackageEligibilityService $eligibilityService,
+    ) {}
+
     /**
      * Display the list of available PT packages for members.
-     * Evaluates member's active membership status and remaining days.
+     * Evaluates member's active membership status and inclusive remaining days.
      */
     public function index(Request $request): View|JsonResponse
     {
         $user = $request->user();
-        $today = now('Asia/Jakarta')->startOfDay();
+        $membershipStatus = $this->eligibilityService->getMembershipStatus($user);
+        $activeMembership = $membershipStatus['activeMembership'];
+        $remainingDays = $membershipStatus['remainingDays'];
+        $effectiveEndDate = $membershipStatus['effectiveEndDate'];
 
-        // ── 1. Fetch Active Membership ────────────────────────────────────────
-        $activeMembership = $user->memberships()
-            ->where('status', 'active')
-            ->where('start_date', '<=', $today->toDateString())
-            ->where('end_date', '>=', $today->toDateString())
-            ->where(function ($q) {
-                $q->whereDoesntHave('payments', function ($sub) {
-                    $sub->where(function ($typeQ) {
-                        $typeQ->where('payment_type', 'membership')
-                            ->orWhere('package_type', 'membership');
-                    });
-                })
-                    ->orWhereHas('payments', function ($sub) {
-                        $sub->where(function ($typeQ) {
-                            $typeQ->where('payment_type', 'membership')
-                                ->orWhere('package_type', 'membership');
-                        })->where('status', 'verified');
-                    });
-            })
-            ->with('package')
-            ->latest('end_date')
-            ->first();
-
-        $remainingDays = 0;
-        if ($activeMembership) {
-            $endDate = Carbon::parse($activeMembership->end_date)->startOfDay();
-            $remainingDays = max(0, (int) $today->diffInDays($endDate, false));
-        }
-
-        // ── 2. Fetch Active PT Packages & Filter by Min Membership Days ───────
+        // Ambil seluruh paket aktif beserta evaluasi kelayakannya terhadap sisa masa aktif membership
         $allPackages = PtPackage::where('status', 'active')
             ->orderBy('pt_session_count')
             ->get();
 
-        // Hanya tampilkan paket yang nilai min_membership_days-nya terpenuhi oleh sisa hari membership Member
-        $packages = $allPackages->filter(function ($pkg) use ($activeMembership, $remainingDays) {
-            $minDays = (int) $pkg->min_membership_days;
-            if ($minDays === 0) {
-                return true;
-            }
+        $packageStatuses = $allPackages->mapWithKeys(
+            fn (PtPackage $pkg): array => [$pkg->id => $this->eligibilityService->evaluatePackage($pkg, $membershipStatus)]
+        );
 
-            return $activeMembership && ($remainingDays >= $minDays);
-        })->values();
+        $packages = $allPackages
+            ->filter(fn (PtPackage $pkg): bool => (bool) ($packageStatuses[$pkg->id]['eligible'] ?? false))
+            ->values();
 
         $hasHiddenPackages = $allPackages->count() > $packages->count();
 
@@ -80,7 +58,6 @@ class PtPackagePurchaseController extends Controller
             ->orderBy('name')
             ->get();
 
-        // ── 3. Fetch Member's Existing Quotas ────────────────────────────────
         $myQuotas = $user->ptQuotas()
             ->with('ptPackage')
             ->latest()
@@ -91,34 +68,26 @@ class PtPackagePurchaseController extends Controller
                 'success' => true,
                 'active_membership' => $activeMembership,
                 'remaining_days' => $remainingDays,
+                'effective_end_date' => $effectiveEndDate?->toDateString(),
                 'packages' => $packages,
+                'all_packages' => $allPackages,
+                'package_statuses' => $packageStatuses,
                 'has_hidden_packages' => $hasHiddenPackages,
                 'banks' => $banks,
                 'my_quotas' => $myQuotas,
             ]);
         }
 
-        // Data default 8 paket sesuai Figma
-        $defaultPackages = [
-            ['id' => 'pkg-4', 'name' => 'PT 4 Sesi', 'sessions' => 4, 'price' => 1155000, 'original_price' => 1443750, 'per_session' => 288750, 'is_popular' => false],
-            ['id' => 'pkg-8', 'name' => 'PT 8 Sesi', 'sessions' => 8, 'price' => 2072700, 'original_price' => 2590875, 'per_session' => 259088, 'is_popular' => false],
-            ['id' => 'pkg-16', 'name' => 'PT 16 Sesi', 'sessions' => 16, 'price' => 3582000, 'original_price' => 4515000, 'per_session' => 223875, 'is_popular' => true],
-            ['id' => 'pkg-24', 'name' => 'PT 24 Sesi', 'sessions' => 24, 'price' => 5040000, 'original_price' => 6300000, 'per_session' => 210000, 'is_popular' => false],
-            ['id' => 'pkg-36', 'name' => 'PT 36 Sesi', 'sessions' => 36, 'price' => 6804000, 'original_price' => 8505000, 'per_session' => 189000, 'is_popular' => false],
-            ['id' => 'pkg-48', 'name' => 'PT 48 Sesi', 'sessions' => 48, 'price' => 8316000, 'original_price' => 10395000, 'per_session' => 173250, 'is_popular' => false],
-            ['id' => 'pkg-72', 'name' => 'PT 72 Sesi', 'sessions' => 72, 'price' => 12168000, 'original_price' => 15210000, 'per_session' => 169000, 'is_popular' => false],
-            ['id' => 'pkg-96', 'name' => 'PT 96 Sesi', 'sessions' => 96, 'price' => 15840000, 'original_price' => 19800000, 'per_session' => 165000, 'is_popular' => false],
-        ];
-
         return view('member.pt-packages', compact(
             'packages',
             'allPackages',
+            'packageStatuses',
             'hasHiddenPackages',
             'banks',
             'activeMembership',
             'remainingDays',
+            'effectiveEndDate',
             'myQuotas',
-            'defaultPackages'
         ));
     }
 
@@ -127,19 +96,15 @@ class PtPackagePurchaseController extends Controller
      */
     public function selectTrainer(Request $request): View|RedirectResponse
     {
-        $packageId = $request->query('package_id');
-        $sessionCount = (int) $request->query('sessions', 12);
-
-        $selectedPackage = null;
-        if ($packageId && is_numeric($packageId)) {
-            $selectedPackage = PtPackage::find($packageId);
-            if ($selectedPackage && $selectedPackage->status !== 'active') {
-                return redirect()->route('member.pt-packages.index')
-                    ->with('error', 'Paket PT yang dipilih sedang tidak aktif dan tidak dapat dipilih.');
-            }
+        $resolved = $this->resolveEligiblePackage($request, $request->query('package_id'));
+        if ($resolved instanceof RedirectResponse) {
+            return $resolved;
         }
 
-        // 4 Trainer sesuai Figma
+        $selectedPackage = $resolved['package'];
+        $packageId = $selectedPackage->id;
+        $sessionCount = (int) $selectedPackage->pt_session_count;
+
         $trainers = [
             [
                 'id' => 1,
@@ -206,7 +171,13 @@ class PtPackagePurchaseController extends Controller
      */
     public function checkout(Request $request): View|RedirectResponse
     {
-        $packageId = $request->query('package_id');
+        $resolved = $this->resolveEligiblePackage($request, $request->query('package_id'));
+        if ($resolved instanceof RedirectResponse) {
+            return $resolved;
+        }
+
+        $selectedPackage = $resolved['package'];
+        $packageId = $selectedPackage->id;
         $trainerId = (int) $request->query('trainer_id', 1);
 
         $trainers = [
@@ -217,19 +188,10 @@ class PtPackagePurchaseController extends Controller
         ];
         $selectedTrainerName = $trainers[$trainerId] ?? 'Coach Rama Prasetya';
 
-        $selectedPackage = null;
-        if ($packageId && is_numeric($packageId)) {
-            $selectedPackage = PtPackage::find($packageId);
-            if ($selectedPackage && $selectedPackage->status !== 'active') {
-                return redirect()->route('member.pt-packages.index')
-                    ->with('error', 'Paket PT yang dipilih sedang tidak aktif dan tidak dapat dibeli.');
-            }
-        }
-
-        // Nilai default sesuai Figma
-        $packageName = $selectedPackage?->name ?? 'Paket Performance Pro (12 Sesi)';
-        $sessionCount = $selectedPackage?->pt_session_count ?? 12;
-        $subtotal = $selectedPackage ? (float) $selectedPackage->price : 3000000;
+        $packageName = $selectedPackage->name;
+        $sessionCount = (int) $selectedPackage->pt_session_count;
+        $validityDays = (int) $selectedPackage->validity_days;
+        $subtotal = (float) $selectedPackage->price;
 
         $uniqueCode = random_int(100, 999);
         $totalAmount = (int) ($subtotal + $uniqueCode);
@@ -249,6 +211,7 @@ class PtPackagePurchaseController extends Controller
             'selectedTrainerName',
             'packageName',
             'sessionCount',
+            'validityDays',
             'subtotal',
             'uniqueCode',
             'totalAmount',
@@ -262,31 +225,30 @@ class PtPackagePurchaseController extends Controller
     public function processCheckout(Request $request): RedirectResponse
     {
         $request->validate([
+            'package_id' => ['required', 'integer'],
             'bank_id' => ['required'],
         ]);
 
+        $resolved = $this->resolveEligiblePackage($request, $request->input('package_id'));
+        if ($resolved instanceof RedirectResponse) {
+            return $resolved;
+        }
+
         $user = $request->user();
-        $packageId = $request->input('package_id');
-        $trainerId = $request->input('trainer_id', 1);
+        $ptPackage = $resolved['package'];
+        $activeMembership = $resolved['membershipStatus']['activeMembership'];
+        $packageId = $ptPackage->id;
+        $trainerId = (int) $request->input('trainer_id', 1);
         $bankId = $request->input('bank_id');
 
-        $ptPackage = null;
-        if ($packageId && is_numeric($packageId)) {
-            $ptPackage = PtPackage::find($packageId);
-            if ($ptPackage && $ptPackage->status !== 'active') {
-                return redirect()->route('member.pt-packages.index')
-                    ->with('error', 'Paket PT yang dipilih sedang tidak aktif dan tidak dapat dibeli.');
-            }
-        }
-
         $uniqueCode = (int) $request->input('unique_code', 0);
-        if ($uniqueCode <= 0) {
+        if ($uniqueCode < 100 || $uniqueCode > 999) {
             $uniqueCode = random_int(100, 999);
         }
-        $subtotal = $ptPackage ? (float) $ptPackage->price : 3000000;
-        $totalAmount = (int) $request->input('total_amount', $subtotal + $uniqueCode);
+        $subtotal = (float) $ptPackage->price;
+        $totalAmount = (int) ($subtotal + $uniqueCode);
 
-        $bank = Bank::find($bankId) ?? Bank::first();
+        $bank = Bank::where('status', 'active')->find($bankId) ?? Bank::where('status', 'active')->first();
         if (! $bank) {
             $bank = Bank::create([
                 'name' => 'BCA',
@@ -302,14 +264,13 @@ class PtPackagePurchaseController extends Controller
 
         $bankDestination = "{$bank->name} ({$bank->account_number} a.n. {$bank->account_holder})";
 
-        // Catat pembayaran sementara status pending
         $payment = Payment::create([
             'invoice_id' => $invoiceId,
             'member_id' => $user->id,
             'trainer_id' => $trainerId,
-            'membership_id' => $user->memberships()->where('status', 'active')->latest()->first()?->id,
-            'package_id' => $ptPackage?->id,
-            'pt_package_id' => $ptPackage?->id,
+            'membership_id' => $activeMembership?->id,
+            'package_id' => $ptPackage->id,
+            'pt_package_id' => $ptPackage->id,
             'package_type' => 'pt_session',
             'payment_type' => 'pt_package',
             'bank_id' => $bank->id,
@@ -416,24 +377,19 @@ class PtPackagePurchaseController extends Controller
             }
         }
 
-        $targetRoute = ($request->routeIs('mobile.*') || str_contains(url()->previous(), '/m/'))
-            ? 'mobile.member.pt-packages.index'
-            : 'member.pt-packages.index';
-
-        return redirect()->route($targetRoute)
+        return redirect()->route($this->ptPackagesIndexRoute($request))
             ->with('success', 'Bukti pembayaran berhasil diunggah! Tim finance akan memverifikasi dalam 1×24 jam.');
     }
 
     /**
      * Process the purchase of a PT package.
-     * Validates minimum membership days requirement and records payment + quota.
+     * Validates active membership and package validity duration against remaining membership days.
      */
     public function buy(BuyPtPackageRequest $request): JsonResponse|RedirectResponse
     {
         $user = $request->user();
         $validated = $request->validated();
 
-        // ── 1. Validate PT Package Exists & Active ────────────────────────────
         $ptPackage = PtPackage::where('id', $validated['pt_package_id'])
             ->where('status', 'active')
             ->first();
@@ -447,7 +403,6 @@ class PtPackagePurchaseController extends Controller
             return back()->with('error', $msg);
         }
 
-        // ── 2. Validate Bank Exists & Active ──────────────────────────────────
         $bank = Bank::where('id', $validated['bank_id'])
             ->where('status', 'active')
             ->first();
@@ -461,82 +416,38 @@ class PtPackagePurchaseController extends Controller
             return back()->with('error', $msg);
         }
 
-        // ── 3. Validate Minimum Membership Days (Aturan Bisnis Project) ────────
-        $today = now('Asia/Jakarta')->startOfDay();
+        $membershipStatus = $this->eligibilityService->getMembershipStatus($user);
+        $eligibility = $this->eligibilityService->evaluatePackage($ptPackage, $membershipStatus);
 
-        $activeMembership = $user->memberships()
-            ->where('status', 'active')
-            ->where('start_date', '<=', $today->toDateString())
-            ->where('end_date', '>=', $today->toDateString())
-            ->where(function ($q) {
-                $q->whereDoesntHave('payments', function ($sub) {
-                    $sub->where(function ($typeQ) {
-                        $typeQ->where('payment_type', 'membership')
-                            ->orWhere('package_type', 'membership');
-                    });
-                })
-                    ->orWhereHas('payments', function ($sub) {
-                        $sub->where(function ($typeQ) {
-                            $typeQ->where('payment_type', 'membership')
-                                ->orWhere('package_type', 'membership');
-                        })->where('status', 'verified');
-                    });
-            })
-            ->latest('end_date')
-            ->first();
-
-        $remainingDays = 0;
-        if ($activeMembership) {
-            $endDate = Carbon::parse($activeMembership->end_date)->startOfDay();
-            $remainingDays = (int) $today->diffInDays($endDate, false);
-        }
-
-        $minDays = (int) $ptPackage->min_membership_days;
-
-        if ($minDays > 0) {
-            if (! $activeMembership) {
-                $message = "Pembelian gagal. Anda belum memiliki membership aktif. Paket {$ptPackage->name} memerlukan sisa masa aktif membership minimal {$minDays} hari.";
-                if ($request->expectsJson()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => $message,
-                        'required_days' => $minDays,
-                        'remaining_days' => 0,
-                    ], 422);
-                }
-
-                return back()->with('error', $message);
+        if (! $eligibility['eligible']) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $eligibility['reason'],
+                    'required_days' => $eligibility['required_days'],
+                    'remaining_days' => $eligibility['remaining_days'],
+                ], 422);
             }
 
-            if ($remainingDays < $minDays) {
-                $message = "Pembelian gagal. Sisa masa aktif membership Anda ({$remainingDays} hari) kurang dari syarat minimum ({$minDays} hari) untuk membeli paket {$ptPackage->name}.";
-                if ($request->expectsJson()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => $message,
-                        'required_days' => $minDays,
-                        'remaining_days' => $remainingDays,
-                    ], 422);
-                }
-
-                return back()->with('error', $message);
-            }
+            return back()->with('error', $eligibility['reason']);
         }
 
-        // ── 4. Upload Payment Proof if provided ──────────────────────────────
+        $activeMembership = $membershipStatus['activeMembership'];
+        $today = now(PtPackageEligibilityService::TIMEZONE)->startOfDay();
+
         $proofPath = null;
         if ($request->hasFile('proof_image')) {
             $proofPath = $request->file('proof_image')->store('payment-proofs', 'public');
         }
 
-        // ── 5. Save Data Pembelian & Hubungkan Entitas Terkait ─────────────────
         [$payment, $quota] = DB::transaction(function () use (
             $user,
             $activeMembership,
             $ptPackage,
             $bank,
             $today,
-            $proofPath
+            $proofPath,
+            $validated
         ) {
             do {
                 $invoiceId = 'INV-PT-'.strtoupper(Str::random(8));
@@ -545,7 +456,6 @@ class PtPackagePurchaseController extends Controller
             $bankDestination = "{$bank->name} ({$bank->account_number} a.n. {$bank->account_holder})";
             $proofUrl = $proofPath ? Storage::url($proofPath) : null;
 
-            // Catat pembayaran
             $payment = Payment::create([
                 'invoice_id' => $invoiceId,
                 'member_id' => $user->id,
@@ -565,7 +475,6 @@ class PtPackagePurchaseController extends Controller
                 'status' => 'pending',
             ]);
 
-            // Buat kuota sesi PT
             $quota = MemberPtQuota::create([
                 'member_id' => $user->id,
                 'membership_id' => $activeMembership?->id,
@@ -575,14 +484,13 @@ class PtPackagePurchaseController extends Controller
                 'used_sessions' => 0,
                 'remaining_sessions' => $ptPackage->pt_session_count,
                 'start_date' => $today->toDateString(),
-                'end_date' => $today->copy()->addDays($ptPackage->validity_days)->toDateString(),
+                'end_date' => $today->copy()->addDays(max(0, $ptPackage->validity_days - 1))->toDateString(),
                 'status' => 'active',
             ]);
 
             return [$payment, $quota];
         });
 
-        // ── 6. Return Clear Success Response ──────────────────────────────────
         $successMessage = "Pembelian paket {$ptPackage->name} berhasil! Kuota {$ptPackage->pt_session_count} sesi PT telah ditambahkan.";
 
         if ($request->expectsJson()) {
@@ -595,5 +503,54 @@ class PtPackagePurchaseController extends Controller
         }
 
         return back()->with('success', $successMessage);
+    }
+
+    /**
+     * Resolve and validate the requested PT package and member eligibility across checkout steps.
+     *
+     * @return array{package: PtPackage, membershipStatus: array{activeMembership: ?Membership, remainingDays: int, effectiveEndDate: ?CarbonImmutable}}|RedirectResponse
+     */
+    private function resolveEligiblePackage(Request $request, mixed $packageId): array|RedirectResponse
+    {
+        $indexRoute = $this->ptPackagesIndexRoute($request);
+
+        if (! $packageId || ! is_numeric($packageId)) {
+            return redirect()->route($indexRoute)
+                ->with('error', 'Paket PT tidak valid. Silakan pilih paket sesi PT yang tersedia.');
+        }
+
+        $package = PtPackage::find((int) $packageId);
+        if (! $package) {
+            return redirect()->route($indexRoute)
+                ->with('error', 'Paket PT yang dipilih tidak ditemukan.');
+        }
+
+        if ($package->status !== 'active') {
+            return redirect()->route($indexRoute)
+                ->with('error', 'Paket PT yang dipilih sedang tidak aktif dan tidak dapat dibeli.');
+        }
+
+        $membershipStatus = $this->eligibilityService->getMembershipStatus($request->user());
+        $eligibility = $this->eligibilityService->evaluatePackage($package, $membershipStatus);
+
+        if (! $eligibility['eligible']) {
+            return redirect()->route($indexRoute)
+                ->with('error', $eligibility['reason']);
+        }
+
+        return [
+            'package' => $package,
+            'membershipStatus' => $membershipStatus,
+        ];
+    }
+
+    /**
+     * Resolve the PT packages index route name for desktop or mobile flow.
+     */
+    private function ptPackagesIndexRoute(Request $request): string
+    {
+        return ($request->routeIs('mobile.*') || str_contains(url()->previous(), '/m/'))
+            ? 'mobile.member.pt-packages.index'
+            : 'member.pt-packages.index';
     }
 }

@@ -9,6 +9,7 @@ use App\Models\MembershipPackage;
 use App\Models\Payment;
 use App\Models\PtPackage;
 use App\Models\User;
+use App\Support\CsvExportHelper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -231,6 +232,57 @@ class AdminDashboardExportTest extends TestCase
     {
         $this->get(route('admin.dashboard.export'))
             ->assertRedirect(route('login'));
+    }
+
+    public function test_dashboard_export_neutralizes_whitespace_and_control_char_csv_formulas(): void
+    {
+        $admin = User::factory()->create([
+            'name' => "\t=CMD('calc')",
+            'role' => 'admin',
+        ]);
+        $member = User::factory()->create([
+            'name' => ' =HYPERLINK("https://evil.test")',
+            'email' => 'safe.member@fitcore.test',
+            'role' => 'member',
+        ]);
+        $bank = Bank::create([
+            'name' => 'BCA',
+            'account_number' => '1234567890',
+            'account_holder' => 'FitCore Gym',
+            'status' => 'active',
+        ]);
+        $package = MembershipPackage::create([
+            'name' => 'Basic',
+            'tier' => 'Standard',
+            'price' => 150000,
+            'duration_in_days' => 30,
+            'facilities' => ['Gym access'],
+            'is_active' => true,
+        ]);
+
+        Payment::create([
+            'member_id' => $member->id,
+            'membership_package_id' => $package->id,
+            'bank_id' => $bank->id,
+            'invoice_id' => '-1+1',
+            'payment_type' => 'membership',
+            'amount' => 150000,
+            'status' => 'verified',
+            'bank_sender' => "\r+SUM(1,2)",
+            'verified_at' => now(),
+            'created_at' => now(),
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.dashboard.export'));
+        $response->assertOk();
+
+        $content = $response->streamedContent();
+        $this->assertStringContainsString("'\t=CMD('calc')", $content);
+        $this->assertStringContainsString("' =HYPERLINK(", $content);
+        $this->assertStringContainsString("'-1+1", $content);
+        $this->assertStringContainsString("'\r+SUM(1,2)", $content);
+        $this->assertSame('-', CsvExportHelper::sanitizeCell('-'));
+        $this->assertSame("'\n=1+1", CsvExportHelper::sanitizeCell("\n=1+1"));
     }
 
     /**

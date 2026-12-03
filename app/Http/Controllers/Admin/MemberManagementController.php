@@ -388,7 +388,8 @@ class MemberManagementController extends Controller
 
         $exportedAt = now();
         $exportedBy = $request->user()?->name ?? 'Administrator';
-        $statusFilter = (string) $request->input('status', 'all');
+        $rawStatus = (string) $request->input('status', 'all');
+        $statusFilter = in_array($rawStatus, ['all', 'active', 'expiring', 'inactive'], true) ? $rawStatus : 'all';
         $searchTerm = trim((string) $request->input('search', ''));
         $fileName = 'laporan-member-fitcore-'.$exportedAt->format('Y-m-d').'.csv';
 
@@ -400,7 +401,7 @@ class MemberManagementController extends Controller
             $searchTerm
         ): void {
             fputcsv($handle, ['LAPORAN MANAJEMEN DATA MEMBER FITCORE GYM']);
-            fputcsv($handle, ['Filter Status', $statusFilter !== '' ? strtoupper($statusFilter) : 'ALL']);
+            fputcsv($handle, ['Filter Status', CsvExportHelper::sanitizeCell(strtoupper($statusFilter))]);
             fputcsv($handle, ['Kata Kunci Pencarian', $searchTerm !== '' ? CsvExportHelper::sanitizeCell($searchTerm) : '-']);
             fputcsv($handle, ['Waktu Export', $exportedAt->format('d/m/Y H:i:s').' WIB']);
             fputcsv($handle, ['Diekspor Oleh', CsvExportHelper::sanitizeCell($exportedBy)]);

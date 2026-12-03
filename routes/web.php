@@ -32,6 +32,7 @@ use App\Models\MemberPtQuota;
 use App\Models\MembershipPackage;
 use App\Models\Payment;
 use App\Models\PtSession;
+use App\Support\RedirectUrlHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -378,17 +379,13 @@ Route::prefix('m')->group(function () {
 
 Route::prefix('m')->middleware('guest')->group(function () {
     Route::get('/login', function (Request $request) {
-        if ($request->has('redirect')) {
-            session()->put('url.intended', $request->query('redirect'));
-        }
+        RedirectUrlHelper::storeIntendedFromRequest($request);
 
         return view('mobile.guest.login');
     })->name('mobile.login');
 
     Route::get('/register', function (Request $request) {
-        if ($request->has('redirect')) {
-            session()->put('url.intended', $request->query('redirect'));
-        }
+        RedirectUrlHelper::storeIntendedFromRequest($request);
 
         return view('mobile.guest.register');
     })->name('mobile.register');

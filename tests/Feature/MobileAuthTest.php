@@ -173,4 +173,25 @@ class MobileAuthTest extends TestCase
         $this->assertAuthenticatedAs($trainer);
         $response->assertRedirect('/trainer/dashboard');
     }
+
+    public function test_mobile_login_and_register_ignore_external_redirect_query(): void
+    {
+        $member = User::factory()->create([
+            'email' => 'redirect.mobile@fitcore.test',
+            'role' => 'member',
+            'email_verified_at' => now(),
+            'password' => bcrypt('password123'),
+        ]);
+
+        $this->get('/m/login?redirect='.urlencode('https://evil.example'))
+            ->assertSessionMissing('url.intended');
+
+        $this->get('/m/register?redirect='.urlencode('//evil.example'))
+            ->assertSessionMissing('url.intended');
+
+        $this->post('/login', [
+            'email' => 'redirect.mobile@fitcore.test',
+            'password' => 'password123',
+        ])->assertRedirect('/member/dashboard');
+    }
 }

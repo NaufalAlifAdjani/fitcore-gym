@@ -75,9 +75,11 @@ class PtManagementController extends Controller
         Gate::authorize('access-admin-dashboard');
 
         $search = trim((string) $request->input('search', ''));
-        $status = (string) $request->input('status', 'all');
-        $specialization = (string) $request->input('specialization', 'all');
-        $shift = (string) $request->input('shift', 'all');
+        $rawStatus = (string) $request->input('status', 'all');
+        $status = in_array($rawStatus, ['all', 'active', 'inactive'], true) ? $rawStatus : 'all';
+        $specialization = trim((string) $request->input('specialization', 'all'));
+        $rawShift = (string) $request->input('shift', 'all');
+        $shift = in_array($rawShift, ['all', 'pagi', 'sore', 'fleksibel'], true) ? $rawShift : 'all';
 
         $trainers = $this->buildFilteredTrainersQuery($request)
             ->withCount([
@@ -102,8 +104,8 @@ class PtManagementController extends Controller
             $specialization
         ): void {
             fputcsv($handle, ['LAPORAN MANAJEMEN PERSONAL TRAINER FITCORE GYM']);
-            fputcsv($handle, ['Filter Status', strtoupper($status ?: 'all')]);
-            fputcsv($handle, ['Filter Shift', strtoupper($shift ?: 'all')]);
+            fputcsv($handle, ['Filter Status', CsvExportHelper::sanitizeCell(strtoupper($status))]);
+            fputcsv($handle, ['Filter Shift', CsvExportHelper::sanitizeCell(strtoupper($shift))]);
             fputcsv($handle, ['Filter Spesialisasi', $specialization !== '' ? CsvExportHelper::sanitizeCell($specialization) : 'all']);
             fputcsv($handle, ['Kata Kunci Pencarian', $search !== '' ? CsvExportHelper::sanitizeCell($search) : '-']);
             fputcsv($handle, ['Waktu Export', $exportedAt->format('d/m/Y H:i:s').' WIB']);
