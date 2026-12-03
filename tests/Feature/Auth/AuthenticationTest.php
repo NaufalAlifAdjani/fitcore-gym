@@ -167,4 +167,46 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/login');
     }
+
+    public function test_login_and_register_reject_external_open_redirect_targets(): void
+    {
+        $member = User::factory()->create(['role' => 'member']);
+
+        foreach ([
+            'https://evil.example/phish',
+            '//evil.example/phish',
+            '/\\evil.example/phish',
+            'javascript:alert(1)',
+        ] as $maliciousRedirect) {
+            $this->get('/login?redirect='.urlencode($maliciousRedirect))
+                ->assertSessionMissing('url.intended');
+
+            $this->get('/register?redirect='.urlencode($maliciousRedirect))
+                ->assertSessionMissing('url.intended');
+        }
+
+        $this->post('/login', [
+            'email' => $member->email,
+            'password' => 'password',
+        ])->assertRedirect(route('member.dashboard', absolute: false));
+    }
+
+    public function test_login_allows_internal_and_same_host_redirect_targets(): void
+    {
+        $member = User::factory()->create(['role' => 'member']);
+
+        $this->get('/login?redirect='.urlencode('/member/card'))
+            ->assertSessionHas('url.intended', '/member/card');
+
+        $this->post('/login', [
+            'email' => $member->email,
+            'password' => 'password',
+        ])->assertRedirect('/member/card');
+
+        $this->post('/logout');
+
+        $sameHostUrl = url('/member/card');
+        $this->get('/login?redirect='.urlencode($sameHostUrl))
+            ->assertSessionHas('url.intended', $sameHostUrl);
+    }
 }

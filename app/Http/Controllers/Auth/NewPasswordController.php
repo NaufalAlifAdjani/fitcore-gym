@@ -21,11 +21,32 @@ class NewPasswordController extends Controller
      */
     public function create(Request $request): View
     {
+        $this->sanitizeEmail($request);
+
+        return view('auth.reset-password', ['request' => $request]);
+    }
+
+    /**
+     * Display the mobile password reset view.
+     */
+    public function mobileCreate(Request $request): View
+    {
+        $this->sanitizeEmail($request);
+
+        return view('mobile.guest.reset-password', [
+            'request' => $request,
+            'token' => $request->route('token'),
+        ]);
+    }
+
+    /**
+     * Normalize email query input if wrapped with surrounding characters.
+     */
+    private function sanitizeEmail(Request $request): void
+    {
         if ($request->email && preg_match('/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/', $request->email, $matches)) {
             $request->merge(['email' => $matches[0]]);
         }
-
-        return view('auth.reset-password', ['request' => $request]);
     }
 
     /**

@@ -60,6 +60,18 @@ class AutoRedirectMobile
                 return redirect()->route('mobile.register', $query);
             }
 
+            if ($request->is('forgot-password')) {
+                return redirect()->route('mobile.password.request', $query);
+            }
+
+            if ($request->is('reset-password/*')) {
+                $token = $request->segment(2);
+
+                if (is_string($token) && $token !== '') {
+                    return redirect()->route('mobile.password.reset', array_merge(['token' => $token], $query));
+                }
+            }
+
             if ($request->is('packages')) {
                 if ($request->user()?->role === 'member') {
                     return redirect()->route('mobile.member.packages');
@@ -213,6 +225,18 @@ class AutoRedirectMobile
 
             if ($request->is('m/register')) {
                 return redirect()->route('register', $query);
+            }
+
+            if ($request->is('m/forgot-password')) {
+                return redirect()->route('password.request', $query);
+            }
+
+            if ($request->is('m/reset-password/*')) {
+                $token = $request->segment(3);
+
+                if (is_string($token) && $token !== '') {
+                    return redirect()->route('password.reset', array_merge(['token' => $token], $query));
+                }
             }
 
             // --- B. TRAINER ROUTES (/m/trainer/...) ---

@@ -20,6 +20,14 @@ class PasswordResetLinkController extends Controller
     }
 
     /**
+     * Display the mobile password reset link request view.
+     */
+    public function mobileCreate(): View
+    {
+        return view('mobile.guest.forgot-password');
+    }
+
+    /**
      * Handle an incoming password reset link request.
      *
      * @throws ValidationException

@@ -54,7 +54,7 @@
                     <!-- Kolom Kanan: Card Ringkasan Pesanan -->
                     <div class="lg:col-span-5 space-y-6">
                         <x-payment.order-summary
-                            :badge="$sessionCount . ' SESI PERSONAL TRAINER'"
+                            :badge="$sessionCount . ' SESI PT • MASA AKTIF ' . ($validityDays ?? 30) . ' HARI'"
                             :title="$packageName"
                             :trainer-name="$selectedTrainerName"
                             :change-url="route('member.pt-packages.index')"

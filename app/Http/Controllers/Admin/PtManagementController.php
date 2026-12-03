@@ -8,14 +8,18 @@ use App\Mail\TrainerCredentialsMail;
 use App\Models\PtSession;
 use App\Models\TrainerProfile;
 use App\Models\User;
+use App\Support\CsvExportHelper;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PtManagementController extends Controller
 {
@@ -25,53 +29,12 @@ class PtManagementController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->input('search', ''));
-        $status = $request->input('status', 'all');
-        $specialization = $request->input('specialization', 'all');
-        $shift = $request->input('shift', 'all');
+        $status = (string) $request->input('status', 'all');
+        $specialization = (string) $request->input('specialization', 'all');
+        $shift = (string) $request->input('shift', 'all');
 
-        $query = User::where('role', 'trainer')
-            ->with(['trainerProfile', 'trainerSessions'])
-            ->withCount([
-                'trainerSessions',
-                'trainerSessions as completed_sessions_count' => function ($q) {
-                    $q->whereIn('status', [PtSessionStatus::Completed->value, PtSessionStatus::Done->value]);
-                },
-            ])
-            ->withSum([
-                'trainerSessions as total_earnings' => function ($q) {
-                    $q->whereIn('status', [PtSessionStatus::Completed->value, PtSessionStatus::Done->value]);
-                },
-            ], 'trainer_earnings');
-
-        // Pencarian berdasarkan nama, email, no telepon, atau spesialisasi
-        if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhereHas('trainerProfile', function ($profileQ) use ($search) {
-                        $profileQ->where('specialization', 'like', "%{$search}%")
-                            ->orWhere('bio', 'like', "%{$search}%");
-                    });
-            });
-        }
-
-        // Filter status (active/inactive)
-        if (in_array($status, ['active', 'inactive'], true)) {
-            $query->where('status', $status);
-        }
-
-        // Filter shift (pagi/sore/fleksibel)
-        if (in_array($shift, ['pagi', 'sore', 'fleksibel'], true)) {
-            $query->where('shift', $shift);
-        }
-
-        // Filter spesialisasi
-        if ($specialization !== 'all' && ! empty($specialization)) {
-            $query->whereHas('trainerProfile', function ($profileQ) use ($specialization) {
-                $profileQ->where('specialization', $specialization);
-            });
-        }
+        $query = $this->buildFilteredTrainersQuery($request)
+            ->with(['trainerSessions']);
 
         // Metrik Ringkasan (Stat Cards)
         $totalTrainers = User::where('role', 'trainer')->count();
@@ -102,6 +65,150 @@ class PtManagementController extends Controller
             'currentShift' => $shift,
             'currentSpecialization' => $specialization,
         ]);
+    }
+
+    /**
+     * Export filtered Personal Trainer management report as CSV file.
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        Gate::authorize('access-admin-dashboard');
+
+        $search = trim((string) $request->input('search', ''));
+        $rawStatus = (string) $request->input('status', 'all');
+        $status = in_array($rawStatus, ['all', 'active', 'inactive'], true) ? $rawStatus : 'all';
+        $specialization = trim((string) $request->input('specialization', 'all'));
+        $rawShift = (string) $request->input('shift', 'all');
+        $shift = in_array($rawShift, ['all', 'pagi', 'sore', 'fleksibel'], true) ? $rawShift : 'all';
+
+        $trainers = $this->buildFilteredTrainersQuery($request)
+            ->withCount([
+                'trainerSessions as upcoming_sessions_count' => function (Builder $q): void {
+                    $q->whereIn('status', [PtSessionStatus::Pending->value, PtSessionStatus::Confirmed->value]);
+                },
+            ])
+            ->latest()
+            ->get();
+
+        $exportedAt = now();
+        $exportedBy = $request->user()?->name ?? 'Administrator';
+        $fileName = 'laporan-trainer-fitcore-'.$exportedAt->format('Y-m-d').'.csv';
+
+        return CsvExportHelper::streamDownload($fileName, function ($handle) use (
+            $trainers,
+            $exportedAt,
+            $exportedBy,
+            $search,
+            $status,
+            $shift,
+            $specialization
+        ): void {
+            fputcsv($handle, ['LAPORAN MANAJEMEN PERSONAL TRAINER FITCORE GYM']);
+            fputcsv($handle, ['Filter Status', CsvExportHelper::sanitizeCell(strtoupper($status))]);
+            fputcsv($handle, ['Filter Shift', CsvExportHelper::sanitizeCell(strtoupper($shift))]);
+            fputcsv($handle, ['Filter Spesialisasi', $specialization !== '' ? CsvExportHelper::sanitizeCell($specialization) : 'all']);
+            fputcsv($handle, ['Kata Kunci Pencarian', $search !== '' ? CsvExportHelper::sanitizeCell($search) : '-']);
+            fputcsv($handle, ['Waktu Export', $exportedAt->format('d/m/Y H:i:s').' WIB']);
+            fputcsv($handle, ['Diekspor Oleh', CsvExportHelper::sanitizeCell($exportedBy)]);
+            fputcsv($handle, []);
+
+            fputcsv($handle, [
+                'No',
+                'Nama Trainer',
+                'Email',
+                'Nomor Telepon',
+                'Spesialisasi',
+                'Pengalaman (Tahun)',
+                'Shift Kerja',
+                'Status Akun',
+                'Tarif Komisi / Sesi (IDR)',
+                'Total Sesi Dilatih',
+                'Sesi Selesai',
+                'Jadwal Mendatang / Pending',
+                'Total Komisi Terkumpul (IDR)',
+            ]);
+
+            if ($trainers->isEmpty()) {
+                fputcsv($handle, ['Tidak ada data personal trainer yang sesuai dengan filter saat ini.']);
+
+                return;
+            }
+
+            foreach ($trainers as $index => $trainer) {
+                $profile = $trainer->trainerProfile;
+                $commissionRate = (int) ($profile?->commission_rate ?? config('pt_booking.default_commission_rate', 60000));
+                $totalEarnings = (int) ($trainer->total_earnings ?? 0);
+
+                fputcsv($handle, [
+                    (string) ($index + 1),
+                    CsvExportHelper::sanitizeCell($trainer->name),
+                    CsvExportHelper::sanitizeCell($trainer->email),
+                    CsvExportHelper::sanitizeCell((string) ($trainer->phone ?? '-')),
+                    CsvExportHelper::sanitizeCell((string) ($profile?->specialization ?? '-')),
+                    (string) ((int) ($profile?->experience ?? 0)),
+                    $trainer->shift_label.' ('.$trainer->shift_hours_text.')',
+                    $trainer->status === 'active' ? 'Aktif' : 'Nonaktif',
+                    (string) $commissionRate,
+                    (string) ((int) ($trainer->trainer_sessions_count ?? 0)),
+                    (string) ((int) ($trainer->completed_sessions_count ?? 0)),
+                    (string) ((int) ($trainer->upcoming_sessions_count ?? 0)),
+                    (string) $totalEarnings,
+                ]);
+            }
+        });
+    }
+
+    /**
+     * Build shared filtered query for trainer listing and CSV export.
+     */
+    private function buildFilteredTrainersQuery(Request $request): Builder
+    {
+        $search = trim((string) $request->input('search', ''));
+        $status = (string) $request->input('status', 'all');
+        $specialization = (string) $request->input('specialization', 'all');
+        $shift = (string) $request->input('shift', 'all');
+
+        $query = User::where('role', 'trainer')
+            ->with(['trainerProfile'])
+            ->withCount([
+                'trainerSessions',
+                'trainerSessions as completed_sessions_count' => function (Builder $q): void {
+                    $q->whereIn('status', [PtSessionStatus::Completed->value, PtSessionStatus::Done->value]);
+                },
+            ])
+            ->withSum([
+                'trainerSessions as total_earnings' => function (Builder $q): void {
+                    $q->whereIn('status', [PtSessionStatus::Completed->value, PtSessionStatus::Done->value]);
+                },
+            ], 'trainer_earnings');
+
+        if ($search !== '') {
+            $query->where(function (Builder $q) use ($search): void {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhereHas('trainerProfile', function (Builder $profileQ) use ($search): void {
+                        $profileQ->where('specialization', 'like', "%{$search}%")
+                            ->orWhere('bio', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if (in_array($status, ['active', 'inactive'], true)) {
+            $query->where('status', $status);
+        }
+
+        if (in_array($shift, ['pagi', 'sore', 'fleksibel'], true)) {
+            $query->where('shift', $shift);
+        }
+
+        if ($specialization !== 'all' && $specialization !== '') {
+            $query->whereHas('trainerProfile', function (Builder $profileQ) use ($specialization): void {
+                $profileQ->where('specialization', $specialization);
+            });
+        }
+
+        return $query;
     }
 
     /**

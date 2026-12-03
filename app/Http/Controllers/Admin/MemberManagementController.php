@@ -9,11 +9,14 @@ use App\Models\MemberProfile;
 use App\Models\Membership;
 use App\Models\MembershipPackage;
 use App\Models\User;
+use App\Support\CsvExportHelper;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -63,79 +66,14 @@ class MemberManagementController extends Controller
         $churnRate = $totalMembers > 0 ? round(($inactiveMembers / $totalMembers) * 100, 1) : 0;
 
         // 3. Query Daftar Anggota dengan Filter dan Pencarian
-        $query = User::where('role', 'member')
+        $statusFilter = (string) $request->input('status', 'all');
+        $query = $this->buildFilteredMembersQuery($request)
             ->with([
                 'memberProfile.trainer.trainerProfile',
                 'ptQuotas' => fn ($q) => $q->where('status', 'active')->with('trainer.trainerProfile'),
                 'latestMembership.package',
                 'checkIns' => fn ($q) => $q->latest('checked_in_at')->limit(5),
             ]);
-
-        // Filter Pencarian (Nama, Email, Telepon, ID Anggota)
-        if ($request->filled('search')) {
-            $searchTerm = trim((string) $request->input('search'));
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('name', 'like', "%{$searchTerm}%")
-                    ->orWhere('email', 'like', "%{$searchTerm}%")
-                    ->orWhere('phone', 'like', "%{$searchTerm}%")
-                    ->orWhereHas('memberProfile', function ($profileQ) use ($searchTerm) {
-                        $profileQ->where('member_code', 'like', "%{$searchTerm}%");
-                    });
-            });
-        }
-
-        // Filter Status Tab / Dropdown
-        $statusFilter = (string) $request->input('status', 'all');
-        if ($statusFilter === 'active') {
-            $query->where('status', 'active')
-                ->whereHas('memberships', function ($q) {
-                    $q->where('status', 'active')
-                        ->whereDate('end_date', '>', now()->addDays(7)->toDateString());
-                });
-        } elseif ($statusFilter === 'expiring') {
-            $query->where('status', 'active')
-                ->whereHas('memberships', function ($q) {
-                    $q->where('status', 'active')
-                        ->whereDate('end_date', '>=', now()->toDateString())
-                        ->whereDate('end_date', '<=', now()->addDays(7)->toDateString());
-                });
-        } elseif ($statusFilter === 'inactive') {
-            $query->where(function ($q) {
-                $q->where('status', 'inactive')
-                    ->orWhereDoesntHave('memberships', function ($sub) {
-                        $sub->where('status', 'active')
-                            ->whereDate('end_date', '>=', now()->toDateString());
-                    });
-            });
-        }
-
-        // Filter Paket Membership
-        if ($request->filled('package') && $request->input('package') !== 'all') {
-            $packageId = $request->input('package');
-            $query->whereHas('memberships', function ($q) use ($packageId) {
-                $q->where('membership_package_id', $packageId);
-            });
-        }
-
-        // Urutan (Sorting)
-        $sort = (string) $request->input('sort', 'latest');
-        if ($sort === 'oldest') {
-            $query->oldest('id');
-        } elseif ($sort === 'name_asc') {
-            $query->orderBy('name', 'asc');
-        } elseif ($sort === 'name_desc') {
-            $query->orderBy('name', 'desc');
-        } elseif ($sort === 'expiring_soon') {
-            $query->orderBy(
-                Membership::select('end_date')
-                    ->whereColumn('memberships.member_id', 'users.id')
-                    ->orderBy('end_date', 'desc')
-                    ->limit(1),
-                'asc'
-            );
-        } else {
-            $query->latest('id');
-        }
 
         $members = $query->paginate(10)->withQueryString();
 
@@ -461,69 +399,187 @@ class MemberManagementController extends Controller
     }
 
     /**
-     * Export members list as CSV file.
+     * Export filtered members report as CSV file with membership status and remaining PT quota.
      */
     public function export(Request $request): StreamedResponse
     {
+        Gate::authorize('manage-members');
+
         $this->autoUpdateMembershipStatuses();
 
-        $query = User::where('role', 'member')->with(['memberProfile', 'latestMembership.package']);
+        $members = $this->buildFilteredMembersQuery($request)
+            ->withSum([
+                'ptQuotas as remaining_pt_sessions' => function ($q): void {
+                    $q->where('status', 'active')
+                        ->where(function ($sub): void {
+                            $sub->whereNull('end_date')
+                                ->orWhereDate('end_date', '>=', now()->toDateString());
+                        });
+                },
+            ], 'remaining_sessions')
+            ->get();
 
-        if ($request->filled('search')) {
-            $searchTerm = trim((string) $request->input('search'));
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('name', 'like', "%{$searchTerm}%")
-                    ->orWhere('email', 'like', "%{$searchTerm}%")
-                    ->orWhere('phone', 'like', "%{$searchTerm}%")
-                    ->orWhereHas('memberProfile', function ($profileQ) use ($searchTerm) {
-                        $profileQ->where('member_code', 'like', "%{$searchTerm}%");
-                    });
-            });
-        }
+        $exportedAt = now();
+        $exportedBy = $request->user()?->name ?? 'Administrator';
+        $rawStatus = (string) $request->input('status', 'all');
+        $statusFilter = in_array($rawStatus, ['all', 'active', 'expiring', 'inactive'], true) ? $rawStatus : 'all';
+        $searchTerm = trim((string) $request->input('search', ''));
+        $fileName = 'laporan-member-fitcore-'.$exportedAt->format('Y-m-d').'.csv';
 
-        $members = $query->latest('id')->get();
-        $fileName = 'daftar-member-fitcore-'.now()->format('Y-m-d').'.csv';
-
-        return response()->streamDownload(function () use ($members) {
-            $handle = fopen('php://output', 'w');
-            if ($handle === false) {
-                return;
-            }
-
-            // UTF-8 BOM for Excel compatibility
-            fwrite($handle, "\xEF\xBB\xBF");
+        return CsvExportHelper::streamDownload($fileName, function ($handle) use (
+            $members,
+            $exportedAt,
+            $exportedBy,
+            $statusFilter,
+            $searchTerm
+        ): void {
+            fputcsv($handle, ['LAPORAN MANAJEMEN DATA MEMBER FITCORE GYM']);
+            fputcsv($handle, ['Filter Status', CsvExportHelper::sanitizeCell(strtoupper($statusFilter))]);
+            fputcsv($handle, ['Kata Kunci Pencarian', $searchTerm !== '' ? CsvExportHelper::sanitizeCell($searchTerm) : '-']);
+            fputcsv($handle, ['Waktu Export', $exportedAt->format('d/m/Y H:i:s').' WIB']);
+            fputcsv($handle, ['Diekspor Oleh', CsvExportHelper::sanitizeCell($exportedBy)]);
+            fputcsv($handle, []);
 
             fputcsv($handle, [
+                'No',
                 'ID Anggota',
                 'Nama Lengkap',
                 'Email',
                 'Nomor Telepon',
                 'Jenis Kelamin',
-                'Paket Aktif',
+                'Paket Membership',
+                'Status Keanggotaan',
                 'Tanggal Bergabung',
-                'Tanggal Kedaluwarsa',
-                'Status Member',
+                'Tanggal Berakhir Membership',
+                'Sisa Kuota Sesi PT',
             ]);
 
-            foreach ($members as $m) {
-                $latest = $m->latestMembership;
-                fputcsv($handle, [
-                    $m->memberProfile?->member_code ?? '#FC-'.$m->id,
-                    $m->name,
-                    $m->email,
-                    $m->phone ?? '-',
-                    $m->memberProfile?->gender ?? '-',
-                    $latest?->package?->name ?? 'Tidak Ada',
-                    $latest ? Carbon::parse($latest->start_date)->format('d/m/Y') : '-',
-                    $latest ? Carbon::parse($latest->end_date)->format('d/m/Y') : '-',
-                    $m->status === 'active' ? 'Aktif' : 'Nonaktif',
-                ]);
+            if ($members->isEmpty()) {
+                fputcsv($handle, ['Tidak ada data member yang sesuai dengan filter saat ini.']);
+
+                return;
             }
 
-            fclose($handle);
-        }, $fileName, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+            foreach ($members as $index => $member) {
+                $latest = $member->latestMembership;
+                $membershipStatusLabel = $this->resolveMembershipStatusLabel($member, $latest);
+                $remainingPt = (int) ($member->remaining_pt_sessions ?? 0);
+
+                fputcsv($handle, [
+                    (string) ($index + 1),
+                    CsvExportHelper::sanitizeCell($member->memberProfile?->member_code ?? '#FC-'.$member->id),
+                    CsvExportHelper::sanitizeCell($member->name),
+                    CsvExportHelper::sanitizeCell($member->email),
+                    CsvExportHelper::sanitizeCell((string) ($member->phone ?? '-')),
+                    CsvExportHelper::sanitizeCell((string) ($member->memberProfile?->gender ?? '-')),
+                    CsvExportHelper::sanitizeCell($latest?->package?->name ?? 'Tidak Ada'),
+                    $membershipStatusLabel,
+                    $latest && $latest->start_date ? Carbon::parse($latest->start_date)->format('d/m/Y') : '-',
+                    $latest && $latest->end_date ? Carbon::parse($latest->end_date)->format('d/m/Y') : '-',
+                    (string) $remainingPt,
+                ]);
+            }
+        });
+    }
+
+    /**
+     * Build shared filtered query for member listing and CSV export.
+     */
+    private function buildFilteredMembersQuery(Request $request): Builder
+    {
+        $query = User::where('role', 'member')
+            ->with(['memberProfile', 'latestMembership.package']);
+
+        if ($request->filled('search')) {
+            $searchTerm = trim((string) $request->input('search'));
+            $query->where(function (Builder $q) use ($searchTerm): void {
+                $q->where('name', 'like', "%{$searchTerm}%")
+                    ->orWhere('email', 'like', "%{$searchTerm}%")
+                    ->orWhere('phone', 'like', "%{$searchTerm}%")
+                    ->orWhereHas('memberProfile', function (Builder $profileQ) use ($searchTerm): void {
+                        $profileQ->where('member_code', 'like', "%{$searchTerm}%");
+                    });
+            });
+        }
+
+        $statusFilter = (string) $request->input('status', 'all');
+        if ($statusFilter === 'active') {
+            $query->where('status', 'active')
+                ->whereHas('memberships', function (Builder $q): void {
+                    $q->where('status', 'active')
+                        ->whereDate('end_date', '>', now()->addDays(7)->toDateString());
+                });
+        } elseif ($statusFilter === 'expiring') {
+            $query->where('status', 'active')
+                ->whereHas('memberships', function (Builder $q): void {
+                    $q->where('status', 'active')
+                        ->whereDate('end_date', '>=', now()->toDateString())
+                        ->whereDate('end_date', '<=', now()->addDays(7)->toDateString());
+                });
+        } elseif ($statusFilter === 'inactive') {
+            $query->where(function (Builder $q): void {
+                $q->where('status', 'inactive')
+                    ->orWhereDoesntHave('memberships', function (Builder $sub): void {
+                        $sub->where('status', 'active')
+                            ->whereDate('end_date', '>=', now()->toDateString());
+                    });
+            });
+        }
+
+        if ($request->filled('package') && $request->input('package') !== 'all') {
+            $packageId = $request->input('package');
+            $query->whereHas('memberships', function (Builder $q) use ($packageId): void {
+                $q->where('membership_package_id', $packageId);
+            });
+        }
+
+        $sort = (string) $request->input('sort', 'latest');
+        if ($sort === 'oldest') {
+            $query->oldest('id');
+        } elseif ($sort === 'name_asc') {
+            $query->orderBy('name', 'asc');
+        } elseif ($sort === 'name_desc') {
+            $query->orderBy('name', 'desc');
+        } elseif ($sort === 'expiring_soon') {
+            $query->orderBy(
+                Membership::select('end_date')
+                    ->whereColumn('memberships.member_id', 'users.id')
+                    ->orderBy('end_date', 'desc')
+                    ->limit(1),
+                'asc'
+            );
+        } else {
+            $query->latest('id');
+        }
+
+        return $query;
+    }
+
+    /**
+     * Resolve readable membership status label for member CSV export.
+     */
+    private function resolveMembershipStatusLabel(User $member, ?Membership $latestMembership): string
+    {
+        if ($member->status !== 'active') {
+            return 'Nonaktif';
+        }
+
+        if (! $latestMembership || $latestMembership->status !== 'active' || ! $latestMembership->end_date) {
+            return 'Expired / Tidak Ada Paket';
+        }
+
+        $endDate = Carbon::parse($latestMembership->end_date)->startOfDay();
+        $today = now()->startOfDay();
+
+        if ($endDate->lt($today)) {
+            return 'Expired';
+        }
+
+        if ($endDate->lte($today->copy()->addDays(7))) {
+            return 'Akan Berakhir (<7 Hari)';
+        }
+
+        return 'Aktif';
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\MemberProfile;
 use App\Models\User;
+use App\Support\RedirectUrlHelper;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,9 +22,7 @@ class RegisteredUserController extends Controller
      */
     public function create(Request $request): View
     {
-        if ($request->has('redirect')) {
-            session()->put('url.intended', $request->query('redirect'));
-        }
+        RedirectUrlHelper::storeIntendedFromRequest($request);
 
         return view('auth.register');
     }

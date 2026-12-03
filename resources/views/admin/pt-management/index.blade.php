@@ -73,8 +73,19 @@
                     </p>
                 </div>
 
-                <!-- Tombol Tambah Trainer Baru -->
-                <div class="flex items-center gap-3">
+                <!-- Tombol Unduh Laporan & Tambah Trainer Baru -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <a
+                        href="{{ route('admin.trainers.export', request()->only(['search', 'status', 'shift', 'specialization'])) }}"
+                        class="inline-flex items-center justify-center gap-2 rounded-full border border-[#FF5722]/30 bg-white px-4 py-2.5 font-inter text-xs font-bold text-[#FF5722] shadow-xs transition hover:bg-[#FF5722] hover:text-white hover:border-[#FF5722] cursor-pointer"
+                        title="Unduh data trainer terfilter dalam format CSV"
+                    >
+                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Unduh Laporan (CSV)</span>
+                    </a>
+
                     <button 
                         type="button" 
                         @click="showAddModal = true"

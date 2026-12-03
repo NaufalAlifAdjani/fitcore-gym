@@ -2,12 +2,15 @@
 
 use App\Enums\PtSessionStatus;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\DashboardExportController;
 use App\Http\Controllers\Admin\MemberManagementController;
 use App\Http\Controllers\Admin\MembershipPackageController;
 use App\Http\Controllers\Admin\PaymentVerificationController;
 use App\Http\Controllers\Admin\PtManagementController;
 use App\Http\Controllers\Admin\PtPackageController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboardController;
@@ -29,6 +32,7 @@ use App\Models\MemberPtQuota;
 use App\Models\MembershipPackage;
 use App\Models\Payment;
 use App\Models\PtSession;
+use App\Support\RedirectUrlHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -99,6 +103,8 @@ Route::middleware('auth')->group(function () {
         ->name('pt-sessions.slots');
     Route::get('/pt-sessions/availability', [PtSessionSlotController::class, 'availability'])
         ->name('pt-sessions.availability');
+    Route::get('/pt-sessions/trainers-availability', [PtSessionSlotController::class, 'trainersAvailability'])
+        ->name('pt-sessions.trainers-availability');
 
     Route::get('/pt-sessions', [PtSessionController::class, 'index'])
         ->name('pt-sessions.index');
@@ -141,6 +147,7 @@ Route::middleware(['auth', 'role:trainer'])->prefix('trainer')->name('trainer.')
 
 Route::middleware(['auth', 'can:manage-membership-packages'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/export', DashboardExportController::class)->name('dashboard.export');
     Route::get('/packages', [MembershipPackageController::class, 'index'])->name('packages.index');
     Route::post('/packages', [MembershipPackageController::class, 'store'])->name('packages.store');
     Route::put('/packages/{package}', [MembershipPackageController::class, 'update'])->name('packages.update');
@@ -176,6 +183,7 @@ Route::middleware(['auth', 'can:manage-membership-packages'])->prefix('admin')->
     Route::prefix('pt-management')->name('trainers.')->controller(PtManagementController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');
+        Route::get('/export', 'export')->name('export');
         Route::get('/{trainer}', 'show')->name('show');
         Route::put('/{trainer}', 'update')->name('update');
         Route::patch('/{trainer}/toggle-status', 'toggleStatus')->name('toggle-status');
@@ -426,20 +434,22 @@ Route::prefix('m')->group(function () {
 
 Route::prefix('m')->middleware('guest')->group(function () {
     Route::get('/login', function (Request $request) {
-        if ($request->has('redirect')) {
-            session()->put('url.intended', $request->query('redirect'));
-        }
+        RedirectUrlHelper::storeIntendedFromRequest($request);
 
         return view('mobile.guest.login');
     })->name('mobile.login');
 
     Route::get('/register', function (Request $request) {
-        if ($request->has('redirect')) {
-            session()->put('url.intended', $request->query('redirect'));
-        }
+        RedirectUrlHelper::storeIntendedFromRequest($request);
 
         return view('mobile.guest.register');
     })->name('mobile.register');
+
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'mobileCreate'])
+        ->name('mobile.password.request');
+
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'mobileCreate'])
+        ->name('mobile.password.reset');
 });
 
 require __DIR__.'/auth.php';

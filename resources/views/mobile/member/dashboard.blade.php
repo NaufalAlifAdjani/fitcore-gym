@@ -68,7 +68,7 @@
                     <div class="font-poppins font-black text-2xl text-[#16151A]">
                         {{ $quota->remaining_sessions ?? 0 }} <span class="text-xs font-semibold text-[#565A66]">Sesi</span>
                     </div>
-                    <p class="mt-1 text-[10px] text-[#565A66] truncate font-sans">
+                    <p class="mt-1 text-[10px] text-[#565A66] leading-snug font-sans">
                         @if ($quota && $quota->end_date)
                             Hingga {{ \Carbon\Carbon::parse($quota->end_date)->translatedFormat('d M Y') }}
                         @else
@@ -85,10 +85,10 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 </div>
                 <div class="mt-2.5">
-                    <div class="font-poppins font-bold text-base text-[#16151A] truncate">
+                    <div class="font-poppins font-bold text-base text-[#16151A] leading-snug break-words">
                         {{ $activeMembership->package->name ?? 'Non-Aktif' }}
                     </div>
-                    <p class="mt-1 text-[10px] text-emerald-600 truncate font-sans font-medium">
+                    <p class="mt-1 text-[10px] text-emerald-600 leading-snug font-sans font-medium">
                         @if ($activeMembership && isset($maxEndDate) && $maxEndDate)
                             Sisa {{ max(0, (int) now('Asia/Jakarta')->startOfDay()->diffInDays(\Carbon\Carbon::parse($maxEndDate)->startOfDay(), false) + 1) }} hari (s/d {{ \Carbon\Carbon::parse($maxEndDate)->translatedFormat('d M Y') }})
                         @elseif ($activeMembership && $activeMembership->end_date)
@@ -116,12 +116,12 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                             </svg>
                         </div>
-                        <div class="min-w-0">
-                            <h4 class="font-poppins font-bold text-sm text-[#16151A] truncate">Kartu Member Digital</h4>
-                            <p class="text-[11px] text-[#565A66] truncate">QR Code akses pintu turnstile instan</p>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="font-poppins font-bold text-sm text-[#16151A] leading-snug">Kartu Member Digital</h4>
+                            <p class="text-[11px] text-[#565A66] leading-snug mt-0.5">QR Code akses pintu turnstile instan</p>
                         </div>
                     </div>
-                    <a href="{{ route('mobile.member.card') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#FF5722] text-white hover:bg-[#E64A19] transition shadow-xs shrink-0">
+                    <a href="{{ route('mobile.member.card') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#FF5722] text-white hover:bg-[#E64A19] transition shadow-xs shrink-0 whitespace-nowrap">
                         Buka &rarr;
                     </a>
                 </div>
@@ -134,12 +134,12 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                             </svg>
                         </div>
-                        <div class="min-w-0">
-                            <h4 class="font-poppins font-bold text-sm text-[#16151A] truncate">Paket Membership</h4>
-                            <p class="text-[11px] text-[#565A66] truncate">Pilih atau perpanjang akses gym</p>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="font-poppins font-bold text-sm text-[#16151A] leading-snug">Paket Membership</h4>
+                            <p class="text-[11px] text-[#565A66] leading-snug mt-0.5">Pilih atau perpanjang akses gym</p>
                         </div>
                     </div>
-                    <a href="{{ route('mobile.member.packages') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold border-2 border-[#FF5722] text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition shadow-xs shrink-0">
+                    <a href="{{ route('mobile.member.packages') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold border-2 border-[#FF5722] text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition shadow-xs shrink-0 whitespace-nowrap">
                         Katalog &rarr;
                     </a>
                 </div>
@@ -152,12 +152,12 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                         </div>
-                        <div class="min-w-0">
-                            <h4 class="font-poppins font-bold text-sm text-[#16151A] truncate">Sesi Personal Trainer</h4>
-                            <p class="text-[11px] text-[#565A66] truncate">Jadwal sesi bersama pelatih bersertifikasi</p>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="font-poppins font-bold text-sm text-[#16151A] leading-snug">Sesi Personal Trainer</h4>
+                            <p class="text-[11px] text-[#565A66] leading-snug mt-0.5">Jadwal sesi bersama pelatih bersertifikasi</p>
                         </div>
                     </div>
-                    <a href="{{ route('mobile.member.pt-sessions.index') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold border-2 border-[#FF5722] text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition shadow-xs shrink-0">
+                    <a href="{{ route('mobile.member.pt-sessions.index') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold border-2 border-[#FF5722] text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition shadow-xs shrink-0 whitespace-nowrap">
                         Jadwal &rarr;
                     </a>
                 </div>
@@ -170,12 +170,12 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                             </svg>
                         </div>
-                        <div class="min-w-0">
-                            <h4 class="font-poppins font-bold text-sm text-[#16151A] truncate">Paket Sesi PT</h4>
-                            <p class="text-[11px] text-[#565A66] truncate">Top-up kuota sesi latihan personal trainer</p>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="font-poppins font-bold text-sm text-[#16151A] leading-snug">Paket Sesi PT</h4>
+                            <p class="text-[11px] text-[#565A66] leading-snug mt-0.5">Top-up kuota sesi latihan personal trainer</p>
                         </div>
                     </div>
-                    <a href="{{ route('mobile.member.pt-packages.index') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#FF5722] text-white hover:bg-[#E64A19] transition shadow-xs shrink-0">
+                    <a href="{{ route('mobile.member.pt-packages.index') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#FF5722] text-white hover:bg-[#E64A19] transition shadow-xs shrink-0 whitespace-nowrap">
                         Beli &rarr;
                     </a>
                 </div>

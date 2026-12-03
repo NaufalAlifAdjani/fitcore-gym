@@ -373,4 +373,34 @@ class MobileRedirectTest extends TestCase
         $resMember = $this->actingAs($member)->withHeaders(['User-Agent' => self::DESKTOP_USER_AGENT])->get('/m/random-nonexistent-route');
         $resMember->assertRedirect('/member/dashboard');
     }
+
+    public function test_mobile_device_is_automatically_redirected_from_forgot_and_reset_password_to_mobile_routes(): void
+    {
+        $resForgot = $this->withHeaders([
+            'User-Agent' => self::IPHONE_USER_AGENT,
+        ])->get('/forgot-password');
+
+        $resForgot->assertRedirect('/m/forgot-password');
+
+        $resReset = $this->withHeaders([
+            'User-Agent' => self::IPHONE_USER_AGENT,
+        ])->get('/reset-password/token-mobile-123?email=member%40fitcore.test');
+
+        $resReset->assertRedirect('/m/reset-password/token-mobile-123?email=member%40fitcore.test');
+    }
+
+    public function test_desktop_device_visiting_m_forgot_and_reset_password_is_redirected_to_desktop_routes(): void
+    {
+        $resForgot = $this->withHeaders([
+            'User-Agent' => self::DESKTOP_USER_AGENT,
+        ])->get('/m/forgot-password');
+
+        $resForgot->assertRedirect('/forgot-password');
+
+        $resReset = $this->withHeaders([
+            'User-Agent' => self::DESKTOP_USER_AGENT,
+        ])->get('/m/reset-password/token-desktop-123?email=member%40fitcore.test');
+
+        $resReset->assertRedirect('/reset-password/token-desktop-123?email=member%40fitcore.test');
+    }
 }
