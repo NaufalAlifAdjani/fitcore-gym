@@ -111,7 +111,7 @@
 
             {{-- GRID PAKET (3 Kolom di Desktop) --}}
             @if(isset($allPackages) && $allPackages->isNotEmpty())
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-8 pt-2">
                     @foreach($allPackages as $pkg)
                         @php
                             $sessions = (int) ($pkg->pt_session_count ?? 1);
@@ -124,18 +124,20 @@
                             $isEligible = (bool) ($status['eligible'] ?? false);
                             $userQuota = isset($myQuotas) ? $myQuotas->where('status', 'active')->where('remaining_sessions', '>', 0)->firstWhere('pt_package_id', $pkg->id) : null;
                         @endphp
-                        <div class="rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative transition-all duration-300 {{ ! $isEligible ? 'bg-gray-50/90 border border-gray-200 opacity-85' : ($isPopular ? 'bg-white border-2 border-[#FF5722] shadow-[0_12px_36px_rgba(255,87,34,0.16)] md:-translate-y-1' : 'bg-white border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] hover:shadow-lg hover:border-[#FF5722]/40') }}">
+                        <div class="rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative transition-all duration-300 {{ ! $isEligible ? 'bg-gray-50/90 border border-gray-200 opacity-90' : ($isPopular ? 'bg-white border-2 border-[#FF5722] shadow-[0_12px_36px_rgba(255,87,34,0.16)] md:-translate-y-1' : 'bg-white border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] hover:shadow-lg hover:border-[#FF5722]/40') }}">
 
                             {{-- Floating Badge --}}
                             @if(! $isEligible)
-                                <div class="absolute -top-3.5 right-6 bg-gray-800 text-white text-[11px] font-bold tracking-wider uppercase px-3.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
-                                    <span>🔒</span>
+                                <div class="absolute -top-3.5 right-6 bg-gray-800 text-white text-[11px] font-bold tracking-wider uppercase px-3.5 py-1 rounded-full shadow-sm inline-flex items-center gap-1.5">
+                                    <svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
                                     <span>Terkunci</span>
                                 </div>
                             @elseif($isPopular)
-                                <div class="absolute -top-3.5 right-6 bg-gradient-to-r from-[#FF5722] to-[#FFB703] text-white text-[11px] font-black tracking-wider uppercase px-3.5 py-1 rounded-full shadow-md shadow-[#FF5722]/30 flex items-center gap-1.5">
+                                <div class="absolute -top-3.5 right-6 bg-gradient-to-r from-[#FF5722] to-[#FFB703] text-white text-[11px] font-black tracking-wider uppercase px-3.5 py-1 rounded-full shadow-md shadow-[#FF5722]/30 inline-flex items-center gap-1.5">
                                     <span>🔥</span>
-                                    <span>PALING POPULER</span>
+                                    <span>Paling Populer</span>
                                 </div>
                             @endif
 

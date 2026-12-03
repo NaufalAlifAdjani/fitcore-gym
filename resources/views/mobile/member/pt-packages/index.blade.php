@@ -6,7 +6,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 --}}
 
 <x-layouts.mobile-app title="Beli Paket PT - FitCore Athletic" active-tab="packages">
-    <div class="space-y-4">
+    <div class="space-y-4 pb-8">
 
         <!-- 1. Header Banner (Clean Light Theme) -->
         <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] relative overflow-hidden">
@@ -103,7 +103,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
         <!-- 5. Daftar Paket PT -->
         @if(isset($allPackages) && $allPackages->isNotEmpty())
-            <div class="grid grid-cols-2 gap-3 sm:gap-4 w-full">
+            <div class="grid grid-cols-2 gap-3 gap-y-5 pt-3 w-full">
                 @foreach($allPackages as $pkg)
                     @php
                         $sessions = (int) ($pkg->pt_session_count ?? 1);
@@ -117,16 +117,20 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         $userQuota = isset($myQuotas) ? $myQuotas->where('status', 'active')->where('remaining_sessions', '>', 0)->firstWhere('pt_package_id', $pkg->id) : null;
                     @endphp
 
-                    <div class="rounded-2xl p-3.5 sm:p-4 border flex flex-col justify-between relative overflow-hidden {{ ! $isEligible ? 'bg-gray-50 border-gray-200 opacity-85' : ($isPopular ? 'bg-white border-[#FF5722] ring-2 ring-[#FF5722]/20 shadow-md' : 'bg-white border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)]') }}">
+                    <div class="rounded-2xl p-3.5 pt-4 border flex flex-col justify-between relative {{ ! $isEligible ? 'bg-gray-50/90 border-gray-200 opacity-90' : ($isPopular ? 'bg-white border-2 border-[#FF5722] shadow-[0_8px_24px_rgba(255,87,34,0.14)]' : 'bg-white border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)]') }}">
 
-                        {{-- Badge Status --}}
+                        {{-- Floating Badge Status (Tanpa overflow-hidden agar tidak terpotong) --}}
                         @if(! $isEligible)
-                            <div class="absolute -top-2.5 right-2 bg-gray-800 text-white text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full shadow-xs">
-                                🔒 Terkunci
+                            <div class="absolute -top-2.5 right-2.5 bg-gray-800 text-white text-[9px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full shadow-xs inline-flex items-center gap-1 whitespace-nowrap">
+                                <svg class="w-2.5 h-2.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                                <span>Terkunci</span>
                             </div>
                         @elseif($isPopular)
-                            <div class="absolute -top-2.5 right-2 bg-gradient-to-r from-[#FF5722] to-[#FFB703] text-white text-[9px] font-black tracking-wider uppercase px-2 py-0.5 rounded-full shadow-xs">
-                                POPULER
+                            <div class="absolute -top-2.5 right-2.5 bg-gradient-to-r from-[#FF5722] to-[#FFB703] text-white text-[9px] font-black tracking-wider uppercase px-2.5 py-0.5 rounded-full shadow-sm shadow-[#FF5722]/30 inline-flex items-center gap-1 whitespace-nowrap">
+                                <span>🔥</span>
+                                <span>Paling Populer</span>
                             </div>
                         @endif
 
@@ -142,15 +146,15 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                             </div>
 
                             {{-- Nama Paket, Masa Aktif & Quota Sisa --}}
-                            <div class="mt-1 space-y-1">
-                                <span class="text-[11px] font-bold text-[#16151A] block leading-snug break-words">
+                            <div class="mt-1 space-y-1.5">
+                                <span class="text-[11px] font-bold text-[#16151A] uppercase tracking-wide block leading-snug break-words">
                                     {{ $pkg->name }}
                                 </span>
-                                <span class="inline-block text-[10px] font-bold {{ $isEligible ? 'text-orange-700 bg-orange-50 border-orange-200' : 'text-amber-800 bg-amber-50 border-amber-200' }} border px-1.5 py-0.5 rounded-md">
+                                <span class="inline-block text-[10px] font-bold {{ $isEligible ? 'text-orange-700 bg-orange-50 border-orange-200' : 'text-amber-800 bg-amber-50 border-amber-200' }} border px-2 py-0.5 rounded-full">
                                     Masa Aktif: {{ $validityDays }} Hari
                                 </span>
                                 @if($userQuota)
-                                    <span class="inline-block text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
+                                    <span class="inline-block text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                                         ✓ Sisa {{ $userQuota->remaining_sessions }} Sesi
                                     </span>
                                 @endif
@@ -172,34 +176,34 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                     Rp {{ number_format($perSession, 0, ',', '.') }}
                                 </span>
                                 <span class="text-[9px] text-[#565A66] font-medium block">
-                                    per sesi
+                                    / Sesi
                                 </span>
                             </div>
                         </div>
 
                         {{-- Tombol Pilih Trainer & Checkout / Status Terkunci --}}
-                        <div class="mt-3 pt-2 border-t border-[#E5E7EB]/60">
+                        <div class="mt-3 pt-2.5 border-t border-[#E5E7EB]/60">
                             @if($isEligible)
                                 <a href="{{ route('mobile.member.pt-packages.select-trainer', ['package_id' => $pkg->id, 'sessions' => $sessions]) }}"
-                                   class="w-full py-2.5 px-3 rounded-xl text-center font-bold text-xs leading-tight block transition active:scale-95 shadow-xs {{ $isPopular ? 'bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-[#FF5722]/20' : 'bg-[#16151A] hover:bg-[#FF5722] text-white' }}">
-                                    {{ $userQuota ? 'Beli Lagi' : 'Pilih Paket' }}
+                                   class="w-full py-2.5 px-2.5 rounded-xl text-center font-bold text-xs leading-snug block transition active:scale-95 shadow-xs {{ $isPopular ? 'bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-[#FF5722]/20' : 'bg-[#16151A] hover:bg-[#FF5722] text-white' }}">
+                                    {{ $userQuota ? 'Beli Sesi Tambahan' : ($isPopular ? 'Paket Terpilih' : 'Pilih Paket') }}
                                 </a>
                             @else
-                                <div class="space-y-1.5">
-                                    <p class="text-[10px] text-amber-800 leading-snug font-medium">
+                                <div class="space-y-2">
+                                    <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2 leading-snug font-medium">
                                         @if(! $activeMembership)
-                                            Wajib aktifkan membership dulu.
+                                            Wajib memiliki membership aktif untuk membeli paket ini.
                                         @else
-                                            Melebihi sisa aktif ({{ $remainingDays }} hari).
+                                            Masa aktif paket ({{ $validityDays }} hari) melebihi sisa membership Anda ({{ $remainingDays }} hari).
                                         @endif
                                     </p>
                                     <button type="button" disabled
-                                            class="w-full py-2 px-2 rounded-xl text-center font-bold text-[11px] leading-tight bg-gray-200 text-gray-500 cursor-not-allowed">
-                                        Terkunci
+                                            class="w-full py-2.5 px-2 rounded-xl text-center font-bold text-[11px] leading-snug bg-gray-200 text-gray-500 cursor-not-allowed">
+                                        Terkunci • Perpanjang Membership
                                     </button>
                                     <a href="{{ route('mobile.member.packages') }}"
-                                       class="block text-center text-[10px] font-bold text-[#FF5722] hover:underline">
-                                        Perpanjang Membership &rarr;
+                                       class="block text-center text-[10px] font-bold text-[#FF5722] hover:underline leading-snug">
+                                        {{ ! $activeMembership ? 'Beli Membership' : 'Perpanjang / Upgrade Membership' }} &rarr;
                                     </a>
                                 </div>
                             @endif

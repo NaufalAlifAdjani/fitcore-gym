@@ -80,7 +80,8 @@ class MobileMemberPtPackageTest extends TestCase
             ->get('/m/pt-packages');
 
         $response->assertStatus(200);
-        $response->assertSee('Pilih Paket');
+        $response->assertSee('Paket Terpilih');
+        $response->assertSee('Paling Populer');
         $response->assertSee('Personal Trainer');
         $response->assertSee('16');
         $response->assertSee('Sesi');
@@ -155,7 +156,8 @@ class MobileMemberPtPackageTest extends TestCase
             'package_id' => $pkg30->id,
             'sessions' => 4,
         ]));
-        $response->assertSee('Melebihi sisa aktif (30 hari).');
+        $response->assertSee('Masa aktif paket (60 hari) melebihi sisa membership Anda (30 hari).');
+        $response->assertSee('Terkunci • Perpanjang Membership');
         $response->assertDontSee(route('mobile.member.pt-packages.select-trainer', [
             'package_id' => $pkg60->id,
             'sessions' => 16,
