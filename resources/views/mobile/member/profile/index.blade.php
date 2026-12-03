@@ -171,9 +171,19 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 <p class="text-[11px] text-[#565A66]">Pastikan nama dan email Anda selalu valid.</p>
             </div>
 
-            <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="space-y-4" x-data="{ photoName: null, photoPreview: null }">
+            @php
+                $limits = $uploadLimits ?? \App\Services\ProfilePhotoService::getUploadLimits();
+            @endphp
+
+            <form method="POST"
+                  action="{{ route('profile.update') }}"
+                  enctype="multipart/form-data"
+                  class="space-y-4"
+                  x-data="avatarUploader({ maxBytes: {{ $limits['effective_max_bytes'] }}, maxLabel: @js($limits['effective_max_label']) })"
+                  x-on:submit="validateBeforeSubmit($event, $refs.mobilePhoto)">
                 @csrf
                 @method('patch')
+                <input type="hidden" name="from_mobile" value="1">
 
                 <!-- Foto Profil (Wajib untuk Check-in) -->
                 <div class="space-y-1.5 pb-2 border-b border-[#E5E7EB]">
@@ -201,26 +211,21 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         </div>
 
                         <div class="flex-1 min-w-0">
-                            <input id="mobile_avatar" name="avatar" type="file" accept="image/*" class="hidden"
+                            <input id="mobile_avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"
                                    x-ref="mobilePhoto"
-                                   x-on:change="
-                                        photoName = $refs.mobilePhoto.files[0]?.name;
-                                        const reader = new FileReader();
-                                        reader.onload = (e) => {
-                                            photoPreview = e.target.result;
-                                        };
-                                        reader.readAsDataURL($refs.mobilePhoto.files[0]);
-                                   " />
+                                   x-on:change="handleFileChange($event)" />
 
-                            <button type="button" x-on:click="$refs.mobilePhoto.click()"
-                                    class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] hover:bg-white text-xs font-semibold text-[#16151A] transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                            <button type="button" x-on:click="$refs.mobilePhoto.click()" x-bind:disabled="isCompressing"
+                                    class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] hover:bg-white text-xs font-semibold text-[#16151A] transition shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
                                 <svg class="w-3.5 h-3.5 text-[#565A66]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                                 </svg>
-                                <span>{{ $user->avatar_url ? 'Ganti Foto' : 'Unggah Foto' }}</span>
+                                <span x-text="isCompressing ? 'Mengompres...' : @js($user->avatar_url ? 'Ganti Foto' : 'Unggah Foto')"></span>
                             </button>
-                            <p class="text-[10px] text-[#565A66] mt-1">Format JPG, PNG (Maks 2MB). Foto akan dicocokkan staf saat check-in.</p>
+                            <p class="text-[10px] text-[#565A66] mt-1">Format JPG, PNG, WEBP (Maks {{ $limits['effective_max_label'] }}, dikompres otomatis). Dicocokkan staf saat check-in.</p>
+                            <p x-show="statusMessage" x-text="statusMessage" style="display: none;" class="text-[10px] font-medium text-emerald-600 mt-1"></p>
+                            <p x-show="errorMessage" x-text="errorMessage" style="display: none;" class="text-[10px] font-semibold text-red-600 mt-1"></p>
                         </div>
                     </div>
                     @error('avatar')
@@ -327,7 +332,8 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
                 <div class="pt-2">
                     <button type="submit"
-                            class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-md shadow-orange-500/20 flex items-center justify-center gap-2">
+                            x-bind:disabled="isCompressing"
+                            class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 disabled:opacity-60">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
@@ -393,7 +399,8 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
                 <div class="pt-2">
                     <button type="submit"
-                            class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-md shadow-orange-500/20 flex items-center justify-center gap-2">
+                            x-bind:disabled="isCompressing"
+                            class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 disabled:opacity-60">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>

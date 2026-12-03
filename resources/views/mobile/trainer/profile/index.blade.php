@@ -6,41 +6,94 @@ LAYOUT: layouts.mobile-trainer
 TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #565A66)
 --}}
 
-<x-layouts.mobile-trainer title="Profil Pelatih - FitCore Coach" active="profile">
+@php
+    $isPasswordTab = request('tab') === 'password';
+    $limits = $uploadLimits ?? \App\Services\ProfilePhotoService::getUploadLimits();
+@endphp
+
+<x-layouts.mobile-trainer :title="($isPasswordTab ? 'Ganti Kata Sandi' : 'Profil Pelatih') . ' - FitCore Coach'" active="profile">
     <div class="space-y-4">
 
         <!-- 1. Header Navigasi Atas -->
         <div class="flex items-center justify-between pb-1">
             <div class="flex items-center gap-3">
-                <a href="{{ route('mobile.trainer.dashboard') }}"
+                <a href="{{ $isPasswordTab ? route('mobile.trainer.profile.index') : route('mobile.trainer.dashboard') }}"
                    class="w-9 h-9 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#16151A] hover:bg-gray-50 transition shadow-2xs">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
                 </a>
                 <div>
-                    <h1 class="text-xl font-black font-poppins text-[#16151A] tracking-tight">Profil Pelatih</h1>
-                    <p class="text-[11px] font-semibold text-[#565A66]">Informasi akun &amp; performa kepelatihan</p>
+                    <h1 class="text-xl font-black font-poppins text-[#16151A] tracking-tight">{{ $isPasswordTab ? 'Ganti Kata Sandi' : 'Profil Pelatih' }}</h1>
+                    <p class="text-[11px] font-semibold text-[#565A66]">{{ $isPasswordTab ? 'Amankan akun Anda dengan kata sandi baru' : 'Kelola informasi akun &amp; performa kepelatihan' }}</p>
                 </div>
             </div>
 
-            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Aktif
-            </span>
+            @if (!$isPasswordTab)
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Aktif
+                </span>
+            @endif
         </div>
 
+        <!-- Flash Status Notifications -->
+        @if (session('status') === 'profile-updated')
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 shadow-2xs">
+                <div class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 text-emerald-600">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <span>Informasi profil pelatih berhasil diperbarui!</span>
+            </div>
+        @endif
+
+        @if (session('status') === 'password-updated')
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 shadow-2xs">
+                <div class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 text-emerald-600">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <span>Kata sandi akun berhasil diperbarui!</span>
+            </div>
+        @endif
+
+        @if ($errors->any() || $errors->updatePassword->any())
+            <div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold space-y-1 shadow-2xs">
+                <div class="flex items-center gap-2 font-bold text-red-800">
+                    <svg class="w-4 h-4 text-red-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <span>Terjadi kesalahan input:</span>
+                </div>
+                <ul class="list-disc list-inside pl-1 text-[11px] text-red-600 space-y-0.5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                    @foreach ($errors->updatePassword->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if (!$isPasswordTab)
         <!-- 2. Kartu Identitas Trainer Utama -->
         <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-[0_4px_12px_rgba(0,0,0,0.04)] relative overflow-hidden space-y-4">
             <div class="flex items-center gap-4">
-                <!-- Avatar Inisial Besar -->
-                <div class="w-16 h-16 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-black text-2xl shadow-inner shrink-0">
-                    {{ strtoupper(substr($trainer->name, 0, 2)) }}
-                </div>
+                @if ($trainer->avatar_url)
+                    <img src="{{ $trainer->avatar_url }}" alt="{{ $trainer->name }}" class="w-16 h-16 rounded-2xl object-cover border-2 border-orange-200 shadow-sm shrink-0">
+                @else
+                    <div class="w-16 h-16 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-black text-2xl shadow-inner shrink-0">
+                        {{ strtoupper(substr($trainer->name, 0, 2)) }}
+                    </div>
+                @endif
 
                 <div class="flex-1 min-w-0">
                     <h2 class="text-base font-extrabold font-poppins text-[#16151A] truncate tracking-tight">
-                        Coach {{ $trainer->name }}
+                        {{ str_starts_with($trainer->name, 'Coach') ? $trainer->name : 'Coach ' . $trainer->name }}
                     </h2>
 
                     <div class="flex items-center gap-1.5 mt-0.5 text-xs text-[#565A66] truncate">
@@ -108,28 +161,142 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             </div>
         </div>
 
-        <!-- 4. Opsi Pengaturan Akun -->
-        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] divide-y divide-[#E5E7EB]">
-            <!-- Link 1: Pengaturan Profil -->
-            <a href="{{ route('profile.edit') }}" class="py-3 flex items-center justify-between group first:pt-0">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-orange-50 text-[#FF5722] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="block text-xs font-bold text-[#16151A] group-hover:text-[#FF5722] transition">Pengaturan Profil</span>
-                        <span class="text-[11px] text-[#565A66]">Perbarui informasi kontak dan data akun</span>
-                    </div>
-                </div>
-                <svg class="w-4 h-4 text-gray-400 group-hover:translate-x-1 group-hover:text-[#FF5722] transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-            </a>
+        <!-- 4. Form Pengaturan Profil Pelatih -->
+        <div id="edit-profile" class="bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-4">
+            <div class="border-b border-[#E5E7EB] pb-3">
+                <h3 class="font-poppins font-extrabold text-sm text-[#16151A]">Pengaturan Profil</h3>
+                <p class="text-[11px] text-[#565A66]">Perbarui foto, kontak, spesialisasi, dan bio kepelatihan Anda.</p>
+            </div>
 
-            <!-- Link 2: Ganti Kata Sandi -->
-            <a href="{{ route('profile.edit') }}#password" class="py-3 flex items-center justify-between group last:pb-0">
+            <form method="POST"
+                  action="{{ route('profile.update') }}"
+                  enctype="multipart/form-data"
+                  class="space-y-4"
+                  x-data="avatarUploader({ maxBytes: {{ $limits['effective_max_bytes'] }}, maxLabel: @js($limits['effective_max_label']) })"
+                  x-on:submit="validateBeforeSubmit($event, $refs.trainerPhoto)">
+                @csrf
+                @method('patch')
+                <input type="hidden" name="from_mobile" value="1">
+
+                <!-- Foto Profil -->
+                <div class="space-y-1.5 pb-2 border-b border-[#E5E7EB]">
+                    <label class="block text-xs font-bold text-[#16151A]">Foto Profil</label>
+
+                    <div class="flex items-center gap-3.5 pt-1">
+                        <div x-show="!photoPreview" class="shrink-0">
+                            @if ($trainer->avatar_url)
+                                <img src="{{ $trainer->avatar_url }}" alt="{{ $trainer->name }}" class="w-14 h-14 rounded-2xl object-cover border-2 border-orange-200 shadow-xs">
+                            @else
+                                <div class="w-14 h-14 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-bold text-sm shadow-inner">
+                                    {{ strtoupper(substr($trainer->name, 0, 2)) }}
+                                </div>
+                            @endif
+                        </div>
+
+                        <div x-show="photoPreview" style="display: none;" class="shrink-0">
+                            <span class="block w-14 h-14 rounded-2xl bg-cover bg-no-repeat bg-center border-2 border-[#FF5722] shadow-sm"
+                                  :style="'background-image: url(\'' + photoPreview + '\');'">
+                            </span>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <input id="trainer_mobile_avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"
+                                   x-ref="trainerPhoto"
+                                   x-on:change="handleFileChange($event)" />
+
+                            <button type="button" x-on:click="$refs.trainerPhoto.click()" x-bind:disabled="isCompressing"
+                                    class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] hover:bg-white text-xs font-semibold text-[#16151A] transition shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
+                                <svg class="w-3.5 h-3.5 text-[#565A66]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <span x-text="isCompressing ? 'Mengompres...' : @js($trainer->avatar_url ? 'Ganti Foto' : 'Unggah Foto')"></span>
+                            </button>
+                            <p class="text-[10px] text-[#565A66] mt-1">Format JPG, PNG, WEBP (Maks {{ $limits['effective_max_label'] }}, dikompres otomatis).</p>
+                            <p x-show="statusMessage" x-text="statusMessage" style="display: none;" class="text-[10px] font-medium text-emerald-600 mt-1"></p>
+                            <p x-show="errorMessage" x-text="errorMessage" style="display: none;" class="text-[10px] font-semibold text-red-600 mt-1"></p>
+                        </div>
+                    </div>
+                    @error('avatar')
+                        <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Nama Lengkap -->
+                <div class="space-y-1">
+                    <label for="trainer_name" class="block text-xs font-bold text-[#16151A]">Nama Lengkap</label>
+                    <input id="trainer_name" name="name" type="text" required value="{{ old('name', $trainer->name) }}"
+                           class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#16151A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20 focus:border-[#FF5722] transition">
+                    @error('name')
+                        <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Email (Readonly) -->
+                <div class="space-y-1">
+                    <label for="trainer_email" class="block text-xs font-bold text-[#16151A]">Alamat Email</label>
+                    <input id="trainer_email" name="email" type="email" readonly value="{{ old('email', $trainer->email) }}"
+                           class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-gray-100 text-[#565A66] cursor-not-allowed">
+                    @error('email')
+                        <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Nomor Telepon -->
+                <div class="space-y-1">
+                    <label for="trainer_phone" class="block text-xs font-bold text-[#16151A]">Nomor Telepon / WhatsApp</label>
+                    <input id="trainer_phone" name="phone" type="text" value="{{ old('phone', $trainer->phone) }}" placeholder="Contoh: 081234567890"
+                           class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#16151A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20 focus:border-[#FF5722] transition">
+                    @error('phone')
+                        <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Spesialisasi -->
+                <div class="space-y-1">
+                    <label for="trainer_specialization" class="block text-xs font-bold text-[#16151A]">Spesialisasi Kepelatihan</label>
+                    <input id="trainer_specialization" name="specialization" type="text" value="{{ old('specialization', $profile->specialization ?? '') }}" placeholder="Contoh: Strength & Hypertrophy"
+                           class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#16151A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20 focus:border-[#FF5722] transition">
+                    @error('specialization')
+                        <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Pengalaman -->
+                <div class="space-y-1">
+                    <label for="trainer_experience" class="block text-xs font-bold text-[#16151A]">Pengalaman Melatih (Tahun)</label>
+                    <input id="trainer_experience" name="experience" type="number" min="0" max="50" value="{{ old('experience', $profile->experience ?? 0) }}"
+                           class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#16151A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20 focus:border-[#FF5722] transition">
+                    @error('experience')
+                        <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Bio Singkat -->
+                <div class="space-y-1">
+                    <label for="trainer_bio" class="block text-xs font-bold text-[#16151A]">Bio Singkat</label>
+                    <textarea id="trainer_bio" name="bio" rows="3" placeholder="Ceritakan fokus kepelatihan Anda"
+                              class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#16151A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20 focus:border-[#FF5722] transition">{{ old('bio', $profile->bio ?? '') }}</textarea>
+                    @error('bio')
+                        <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" x-bind:disabled="isCompressing"
+                            class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 5. Opsi Pengaturan Keamanan -->
+        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
+            <a href="{{ route('mobile.trainer.profile.index', ['tab' => 'password']) }}" class="flex items-center justify-between group">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -147,7 +314,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             </a>
         </div>
 
-        <!-- 4. Tombol Logout -->
+        <!-- 6. Tombol Logout -->
         <form method="POST" action="{{ route('logout') }}" class="pt-2 pb-6">
             @csrf
             <button type="submit" class="w-full py-3 px-4 rounded-xl border border-rose-200 bg-rose-50/50 hover:bg-rose-50 text-rose-600 font-bold text-xs font-inter flex items-center justify-center gap-2 transition cursor-pointer">
@@ -158,6 +325,57 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             </button>
         </form>
 
+        @else
+        <!-- Tab Ganti Kata Sandi -->
+        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-4">
+            <div class="border-b border-[#E5E7EB] pb-3">
+                <h3 class="font-poppins font-extrabold text-sm text-[#16151A]">Perbarui Kata Sandi</h3>
+                <p class="text-[11px] text-[#565A66]">Gunakan kata sandi yang kuat dengan minimal 8 karakter.</p>
+            </div>
+
+            <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
+                @csrf
+                @method('put')
+
+                <div class="space-y-1">
+                    <label for="current_password" class="block text-xs font-bold text-[#16151A]">Kata Sandi Saat Ini</label>
+                    <input id="current_password" name="current_password" type="password" required autocomplete="current-password"
+                           class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#16151A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20 focus:border-[#FF5722] transition">
+                    @error('current_password', 'updatePassword')
+                        <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="space-y-1">
+                    <label for="password" class="block text-xs font-bold text-[#16151A]">Kata Sandi Baru</label>
+                    <input id="password" name="password" type="password" required autocomplete="new-password"
+                           class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#16151A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20 focus:border-[#FF5722] transition">
+                    @error('password', 'updatePassword')
+                        <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="space-y-1">
+                    <label for="password_confirmation" class="block text-xs font-bold text-[#16151A]">Ulangi Kata Sandi Baru</label>
+                    <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password"
+                           class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#16151A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20 focus:border-[#FF5722] transition">
+                    @error('password_confirmation', 'updatePassword')
+                        <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit"
+                            class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        <span>Perbarui Kata Sandi</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+        @endif
+
     </div>
 </x-layouts.mobile-trainer>
-

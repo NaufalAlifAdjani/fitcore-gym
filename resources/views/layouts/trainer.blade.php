@@ -151,13 +151,18 @@
                                     {{ Auth::user()?->trainerProfile?->specialization ?: 'Master Trainer' }}
                                 </p>
                             </div>
-                            <div
-                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF5722] text-white shadow-sm ring-2 ring-rose-100 group-hover:ring-[#FF5722]/30 transition-all">
-                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                    <circle cx="12" cy="7" r="4" />
-                                </svg>
-                            </div>
+                            @if (Auth::user()?->avatar_url)
+                                <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}"
+                                    class="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-[#FF5722]/20 shadow-sm">
+                            @else
+                                <div
+                                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF5722] text-white shadow-sm ring-2 ring-rose-100 group-hover:ring-[#FF5722]/30 transition-all">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                    </svg>
+                                </div>
+                            @endif
                             <svg class="h-4 w-4 text-[#565A66] hidden sm:block transition-transform duration-200" :class="{ 'rotate-180': profileOpen }" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                 <path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>

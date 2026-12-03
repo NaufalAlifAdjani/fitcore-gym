@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\TrainerProfile;
 use App\Models\User;
+use App\Services\ProfilePhotoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -123,5 +127,124 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_large_dimension_profile_photo_is_compressed_and_stored(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $file = UploadedFile::fake()->image('large-photo.jpg', 1800, 1800);
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'avatar' => $file,
+            ]);
+
+        $response->assertSessionHasNoErrors()->assertRedirect('/profile');
+
+        $user->refresh();
+        $this->assertNotNull($user->avatar);
+        Storage::disk('public')->assertExists($user->avatar);
+    }
+
+    public function test_oversized_profile_photo_is_rejected_with_upload_limit_message(): void
+    {
+        Storage::fake('public');
+
+        $limits = ProfilePhotoService::getUploadLimits();
+        $user = User::factory()->create();
+        $oversizedFile = UploadedFile::fake()->create('huge.jpg', $limits['effective_max_kb'] + 512, 'image/jpeg');
+
+        $response = $this
+            ->actingAs($user)
+            ->from('/profile')
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'avatar' => $oversizedFile,
+            ]);
+
+        $response->assertSessionHasErrors('avatar')
+            ->assertRedirect('/profile');
+    }
+
+    public function test_post_too_large_exception_is_handled_gracefully(): void
+    {
+        Route::post('/_test-post-too-large', function () {
+            throw new PostTooLargeException('Content too large');
+        })->middleware('web');
+
+        $user = User::factory()->create();
+
+        $jsonResponse = $this->actingAs($user)->postJson('/_test-post-too-large');
+        $jsonResponse->assertStatus(413)->assertJsonStructure(['message']);
+
+        $webResponse = $this->actingAs($user)->from('/profile')->post('/_test-post-too-large');
+        $webResponse->assertRedirect('/profile')->assertSessionHasErrors('avatar');
+    }
+
+    public function test_trainer_can_view_and_update_profile_settings_on_desktop_and_mobile(): void
+    {
+        Storage::fake('public');
+
+        $trainer = User::factory()->create([
+            'role' => 'trainer',
+            'name' => 'Coach Dika',
+            'shift' => 'pagi',
+        ]);
+        TrainerProfile::create([
+            'user_id' => $trainer->id,
+            'specialization' => 'Cardio',
+            'experience' => 2,
+            'commission_rate' => 75000,
+        ]);
+
+        $this->actingAs($trainer)->get('/profile')
+            ->assertOk()
+            ->assertSee('Spesialisasi Kepelatihan')
+            ->assertSee('Pengalaman Melatih');
+
+        $avatar = UploadedFile::fake()->image('coach.jpg', 400, 400);
+
+        $desktopResponse = $this->actingAs($trainer)->patch('/profile', [
+            'name' => 'Coach Dika Updated',
+            'email' => $trainer->email,
+            'phone' => '08123456789',
+            'specialization' => 'Strength & Conditioning',
+            'experience' => 6,
+            'bio' => 'Berpengalaman melatih atlet dan pemula.',
+            'avatar' => $avatar,
+        ]);
+
+        $desktopResponse->assertSessionHasNoErrors()->assertRedirect('/profile');
+
+        $trainer->refresh()->load('trainerProfile');
+        $this->assertSame('Coach Dika Updated', $trainer->name);
+        $this->assertSame('08123456789', $trainer->phone);
+        $this->assertNotNull($trainer->avatar);
+        $this->assertSame('Strength & Conditioning', $trainer->trainerProfile->specialization);
+        $this->assertSame(6, $trainer->trainerProfile->experience);
+        $this->assertSame('Berpengalaman melatih atlet dan pemula.', $trainer->trainerProfile->bio);
+        $this->assertSame(75000, $trainer->trainerProfile->commission_rate);
+
+        $mobileResponse = $this->actingAs($trainer)
+            ->from('/m/trainer/profile')
+            ->patch('/profile', [
+                'from_mobile' => '1',
+                'name' => 'Coach Dika Mobile',
+                'email' => $trainer->email,
+                'specialization' => 'Functional Training',
+                'experience' => 7,
+            ]);
+
+        $mobileResponse->assertSessionHasNoErrors()
+            ->assertRedirect(route('mobile.trainer.profile.index'));
+
+        $this->assertSame('Coach Dika Mobile', $trainer->fresh()->name);
+        $this->assertSame('Functional Training', $trainer->trainerProfile->fresh()->specialization);
     }
 }

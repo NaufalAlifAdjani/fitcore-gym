@@ -167,10 +167,10 @@ class AutoRedirectMobile
 
             if ($request->is('profile') || $request->is('profile/*')) {
                 if ($request->user()?->role === 'trainer') {
-                    return redirect()->route('mobile.trainer.profile.index');
+                    return redirect()->route('mobile.trainer.profile.index', $query);
                 }
 
-                return redirect()->route('mobile.member.profile.index');
+                return redirect()->route('mobile.member.profile.index', $query);
             }
         }
 
