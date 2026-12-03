@@ -292,21 +292,43 @@
                                                 </div>
                                             </div>
 
-                                            <!-- Actions: Ubah Jadwal & Batal Sesi -->
+                                            <!-- Actions: Hubungi PT, Ubah Jadwal & Batal Sesi -->
                                             @if($taskSession->can_be_changed)
-                                                <div class="pt-2 border-t border-[#E5E7EB] flex items-center justify-end gap-2">
-                                                    <a href="{{ route('pt-sessions.edit', $taskSession->id) }}" 
-                                                       class="px-3.5 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#16151A] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
-                                                        Ubah Jadwal
-                                                    </a>
-                                                    <button type="button" 
-                                                            wire:click="openCancelModal({{ $taskSession->id }})"
-                                                            class="text-[#FF5722] hover:underline text-xs font-bold px-2 py-1 cursor-pointer">
-                                                        Batal Sesi
-                                                    </button>
+                                                <div class="pt-2 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2">
+                                                    <div>
+                                                        @if($taskSession->trainer)
+                                                            <x-whatsapp-contact-button
+                                                                :user="$taskSession->trainer"
+                                                                label="Hubungi PT"
+                                                                size="sm"
+                                                                :message="'Halo ' . $taskSession->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($taskSession->session_date)->translatedFormat('d M Y') . ' (' . $taskSession->time_range . ').'"
+                                                            />
+                                                        @endif
+                                                    </div>
+                                                    <div class="flex items-center gap-2">
+                                                        <a href="{{ route('pt-sessions.edit', $taskSession->id) }}" 
+                                                           class="px-3.5 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#16151A] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                            Ubah Jadwal
+                                                        </a>
+                                                        <button type="button" 
+                                                                wire:click="openCancelModal({{ $taskSession->id }})"
+                                                                class="text-[#FF5722] hover:underline text-xs font-bold px-2 py-1 cursor-pointer">
+                                                            Batal Sesi
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             @elseif($statusEnum !== \App\Enums\PtSessionStatus::Cancelled)
-                                                <div class="pt-2 border-t border-[#E5E7EB] flex items-center justify-end gap-2">
+                                                <div class="pt-2 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2">
+                                                    <div>
+                                                        @if($taskSession->trainer)
+                                                            <x-whatsapp-contact-button
+                                                                :user="$taskSession->trainer"
+                                                                label="Hubungi PT"
+                                                                size="sm"
+                                                                :message="'Halo ' . $taskSession->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($taskSession->session_date)->translatedFormat('d M Y') . ' (' . $taskSession->time_range . ').'"
+                                                            />
+                                                        @endif
+                                                    </div>
                                                     <span class="text-[11px] text-zinc-400 italic">Batas waktu lewat (&lt; 24 jam)</span>
                                                 </div>
                                             @endif
@@ -449,18 +471,28 @@
                                 <span class="font-bold text-xs text-[#16151A]">Coach {{ $session->trainer->name }}</span>
                                 <span class="px-2 py-0.5 text-[9px] font-bold rounded-full {{ $session->status->badgeClasses() }}">{{ $session->status->label() }}</span>
                             </div>
-                            <div class="text-[11px] text-[#565A66] flex items-center justify-between">
+                            <div class="text-[11px] text-[#565A66] flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-1">
                                     <svg class="w-3.5 h-3.5 text-[#FF5722]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     <span>{{ $session->time_range }}</span>
                                 </div>
-                                @if($session->can_be_changed)
-                                    <button type="button" 
-                                            wire:click="openCancelModal({{ $session->id }})"
-                                            class="text-[#FF5722] hover:underline text-[10px] font-bold cursor-pointer">
-                                        Batal Sesi
-                                    </button>
-                                @endif
+                                <div class="flex items-center gap-2">
+                                    @if($session->trainer)
+                                        <x-whatsapp-contact-button
+                                            :user="$session->trainer"
+                                            label="Hubungi PT"
+                                            size="xs"
+                                            :message="'Halo ' . $session->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($session->session_date)->translatedFormat('d M Y') . ' (' . $session->time_range . ').'"
+                                        />
+                                    @endif
+                                    @if($session->can_be_changed)
+                                        <button type="button" 
+                                                wire:click="openCancelModal({{ $session->id }})"
+                                                class="text-[#FF5722] hover:underline text-[10px] font-bold cursor-pointer">
+                                            Batal Sesi
+                                        </button>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     @empty

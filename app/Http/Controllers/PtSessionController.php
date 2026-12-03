@@ -65,7 +65,8 @@ class PtSessionController extends Controller
         $sessions = $query->paginate(10)->withQueryString();
 
         // Data Kuota: prioritas kuota aktif bersisa sesi (FIFO berdasarkan tanggal terdekat)
-        $quota = MemberPtQuota::where('member_id', $user->id)
+        $quota = MemberPtQuota::with('trainer.trainerProfile')
+            ->where('member_id', $user->id)
             ->where('status', 'active')
             ->where('end_date', '>=', now()->toDateString())
             ->where('remaining_sessions', '>', 0)
@@ -74,7 +75,8 @@ class PtSessionController extends Controller
 
         // Jika tidak ada kuota aktif bersisa, ambil kuota terakhir untuk menampilkan status (habis / kedaluwarsa)
         if (! $quota) {
-            $quota = MemberPtQuota::where('member_id', $user->id)
+            $quota = MemberPtQuota::with('trainer.trainerProfile')
+                ->where('member_id', $user->id)
                 ->latest('end_date')
                 ->first();
         }
@@ -106,24 +108,19 @@ class PtSessionController extends Controller
 
         $this->ptSessionService->cancelExpiredPendingSessions($user->id);
 
-        $quota = MemberPtQuota::where('member_id', $user->id)
+        $quota = MemberPtQuota::with('trainer.trainerProfile')
+            ->where('member_id', $user->id)
             ->where('status', 'active')
             ->where('end_date', '>=', now()->toDateString())
             ->where('remaining_sessions', '>', 0)
             ->orderBy('end_date', 'asc')
             ->first();
 
-        // Trainer terpilih dari parameter, atau kuota aktif yang dibeli, atau fallback
-        $selectedTrainerId = $request->query('trainer_id') ?? $quota?->trainer_id;
-        $trainer = null;
-
-        if ($selectedTrainerId) {
-            $trainer = User::where('role', 'trainer')
-                ->where('id', $selectedTrainerId)
-                ->whereHas('trainerProfile')
-                ->with('trainerProfile')
-                ->first();
-        }
+        // PT terkunci dari kuota aktif FIFO atau penugasan Admin di profil member.
+        // Abaikan query parameter ?trainer_id=... agar member tidak bisa mengganti PT saat booking.
+        $lockedTrainer = $user->getLockedPtTrainer($quota);
+        $isTrainerLocked = $lockedTrainer !== null;
+        $trainer = $lockedTrainer;
 
         if (! $trainer) {
             $trainer = User::where('role', 'trainer')
@@ -137,15 +134,15 @@ class PtSessionController extends Controller
                     ->first();
         }
 
-        $trainers = User::where('role', 'trainer')
-            ->whereHas('trainerProfile')
-            ->with('trainerProfile')
-            ->get();
+        $trainers = $isTrainerLocked
+            ? collect([$trainer])
+            : ($trainer ? collect([$trainer]) : collect());
 
         return view('member.pt-sessions.create', [
             'quota' => $quota,
             'trainer' => $trainer,
             'trainers' => $trainers,
+            'isTrainerLocked' => $isTrainerLocked,
         ]);
     }
 

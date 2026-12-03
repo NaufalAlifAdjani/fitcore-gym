@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\PtSessionStatus;
 use App\Exceptions\ChangeDeadlinePassedException;
+use App\Exceptions\PtBookingException;
 use App\Exceptions\QuotaExceededException;
 use App\Exceptions\SlotUnavailableException;
 use App\Models\MemberPtQuota;
@@ -192,6 +193,12 @@ class PtSessionService
 
         if (! $quota) {
             throw new QuotaExceededException('Kuota sesi Anda telah habis atau tidak memiliki paket aktif.');
+        }
+
+        // 1b. Locked PT validation: member cannot switch trainer when quota/profile has an assigned trainer
+        $assignedTrainerId = $quota->trainer_id ?? $member->memberProfile?->trainer_id;
+        if ($assignedTrainerId !== null && (int) $trainer->id !== (int) $assignedTrainerId) {
+            throw new PtBookingException('Anda tidak dapat mengganti Personal Trainer saat booking. Pergantian Personal Trainer hanya dapat dilakukan oleh Admin.');
         }
 
         // 2. Trainer Shift validation

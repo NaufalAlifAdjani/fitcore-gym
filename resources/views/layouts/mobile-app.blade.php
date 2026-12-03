@@ -38,6 +38,9 @@
         </a>
 
         <div class="flex items-center gap-2">
+            <!-- Notification Bell Icon with Dropdown -->
+            <x-notification-dropdown theme="light" />
+
             <div class="relative" x-data="{ profileOpen: false }">
                 <button type="button" @click="profileOpen = !profileOpen" class="relative block cursor-pointer focus:outline-none" title="Menu Profil">
                     <x-avatar-initial :initials="auth()->user()->name ?? 'MB'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-xs" />

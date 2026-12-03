@@ -63,9 +63,19 @@
                             Jadwalkan sesi latihan bersama pelatih pribadi tersertifikasi NASM / CSCS untuk akselerasi target fisik Anda.
                         </p>
                     </div>
-                    <a href="{{ route('pt-sessions.index') }}" class="block w-full py-2.5 rounded-full text-center text-xs font-bold border-2 border-[#FF5722] text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition shadow-xs cursor-pointer">
-                        Jadwal &amp; Sesi PT &rarr;
-                    </a>
+                    <div class="space-y-2.5">
+                        <a href="{{ route('pt-sessions.index') }}" class="block w-full py-2.5 rounded-full text-center text-xs font-bold border-2 border-[#FF5722] text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition shadow-xs cursor-pointer">
+                            Jadwal &amp; Sesi PT &rarr;
+                        </a>
+                        @if (isset($currentTrainer) && $currentTrainer)
+                            <x-whatsapp-contact-button
+                                :user="$currentTrainer"
+                                label="Hubungi PT"
+                                size="full"
+                                :message="'Halo ' . $currentTrainer->name . ', saya ' . Auth::user()->name . ' dari FitCore Gym. Saya ingin berkoordinasi mengenai jadwal latihan PT.'"
+                            />
+                        @endif
+                    </div>
                 </div>
             </div>
 

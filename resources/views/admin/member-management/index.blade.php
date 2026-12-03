@@ -1046,6 +1046,9 @@
                                     </option>
                                 @endforeach
                             </select>
+                            <p class="mt-1 text-[11px] text-[#565A66]">
+                                Pergantian Personal Trainer hanya dapat dilakukan oleh Admin. Mengubah PT akan otomatis memperbarui PT pada kuota sesi aktif member.
+                            </p>
                         </div>
 
                         <!-- Alamat -->

@@ -81,7 +81,7 @@
                         ? asset("images/trainers/coach-" . strtolower($coachFirstName) . ".jpg")
                         : ($currentTrainer->trainerProfile?->photo_path ? asset('storage/'.$currentTrainer->trainerProfile->photo_path) : ($currentTrainer->avatar_url ?? null));
                 @endphp
-                <div class="bg-gradient-to-r from-orange-50 via-white to-amber-50 border border-orange-200/80 rounded-3xl p-5 sm:p-6 mb-8 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-xs">
+                <div class="bg-gradient-to-r from-orange-50 via-white to-amber-50 border border-orange-200/80 rounded-3xl p-5 sm:p-6 mb-8 shadow-xs">
                     <div class="flex items-center gap-4">
                         <div class="w-14 h-14 rounded-2xl overflow-hidden bg-[#2C2828] border-2 border-[#FF5722] shrink-0 shadow-xs">
                             @if($cPhotoCurrent)
@@ -103,11 +103,6 @@
                                 Anda sudah memiliki pelatih. Beli paket sesi tambahan untuk melanjutkan program latihan bersama <strong>{{ $currentTrainer->name }}</strong> tanpa perlu memilih ulang pelatih.
                             </p>
                         </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                        <a href="{{ route('member.pt-packages.select-trainer', ['package_id' => $packages->first()?->id ?? 1]) }}" class="text-xs font-bold text-[#565A66] hover:text-[#FF5722] hover:underline transition">
-                            Ingin ganti pelatih? &rarr;
-                        </a>
                     </div>
                 </div>
             @endif

@@ -202,11 +202,14 @@ class MobileMemberDashboardTest extends TestCase
         $response = $this->actingAs($member)->get('/m/pt-sessions/booking');
 
         $response->assertStatus(200);
-        $response->assertSee('Booking Sesi PT');
-        $response->assertSee('1. Pilih Trainer');
-        $response->assertSee('2. Waktu');
-        $response->assertSee('3. Konfirmasi');
+        $response->assertSee('Pilih Jadwal &amp; Jam Sesi Personal Trainer', false);
+        $response->assertSee('Pilih Jam Sesi');
+        $response->assertSee('Ringkasan Booking');
+        $response->assertSee('Konfirmasi Booking Sesi');
+        $response->assertSee('PT Terdaftar');
         $response->assertSee('Coach Dimas');
+        $response->assertDontSee('1. PT &amp; Fokus', false);
+        $response->assertDontSee('3. Konfirmasi');
     }
 
     public function test_member_can_access_mobile_pt_sessions_index(): void

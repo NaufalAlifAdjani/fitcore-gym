@@ -17,6 +17,8 @@ class DashboardController extends Controller
             abort(403);
         }
 
-        return view('member.dashboard');
+        $currentTrainer = $request->user()->getCurrentPtTrainer();
+
+        return view('member.dashboard', compact('currentTrainer'));
     }
 }

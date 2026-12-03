@@ -765,6 +765,13 @@ class PtPackagePurchaseController extends Controller
                 'status' => 'active',
             ]);
 
+            if ($payment->trainer_id && ! $user->memberProfile?->trainer_id) {
+                $user->memberProfile()->updateOrCreate(
+                    ['user_id' => $user->id],
+                    ['trainer_id' => $payment->trainer_id]
+                );
+            }
+
             return [$payment, $quota];
         });
 

@@ -25,10 +25,44 @@ class NotificationController extends Controller
 
         $url = $notification->data['url'] ?? null;
         if ($url && filter_var($url, FILTER_VALIDATE_URL)) {
+            $url = $this->resolveMobileRedirectUrl($request, $url);
+
             return redirect($url);
         }
 
         return back();
+    }
+
+    /**
+     * Memetakan URL tujuan notifikasi ke rute mobile (/m/*) apabila aksi dilakukan dari halaman mobile.
+     */
+    protected function resolveMobileRedirectUrl(Request $request, string $url): string
+    {
+        $referer = (string) $request->headers->get('referer', '');
+        $refererPath = (string) parse_url($referer, PHP_URL_PATH);
+
+        if (! str_starts_with($refererPath, '/m/')) {
+            return $url;
+        }
+
+        $targetPath = '/'.ltrim((string) parse_url($url, PHP_URL_PATH), '/');
+        $query = (string) parse_url($url, PHP_URL_QUERY);
+        $queryParams = [];
+        if ($query !== '') {
+            parse_str($query, $queryParams);
+        }
+
+        $mappedUrl = match ($targetPath) {
+            '/pt-sessions/create' => route('mobile.member.pt-sessions.create', $queryParams),
+            '/pt-sessions' => route('mobile.member.pt-sessions.index', $queryParams),
+            '/member/card' => route('mobile.member.card', $queryParams),
+            '/membership/packages' => route('mobile.member.packages', $queryParams),
+            '/member/riwayat-transaksi' => route('mobile.member.riwayat-transaksi.index', $queryParams),
+            '/trainer/jadwal-sesi' => route('mobile.trainer.sessions.index', $queryParams),
+            default => null,
+        };
+
+        return $mappedUrl ?? $url;
     }
 
     /**

@@ -96,6 +96,73 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Mendapatkan Personal Trainer yang terkunci untuk sesi booking member saat ini.
+     * Memprioritaskan trainer_id pada kuota aktif FIFO terlebih dahulu, lalu penugasan di profil member.
+     */
+    public function getLockedPtTrainer(?MemberPtQuota $activeQuota = null): ?self
+    {
+        $quota = $activeQuota ?? $this->ptQuotas()
+            ->where('status', 'active')
+            ->where('end_date', '>=', now()->toDateString())
+            ->where('remaining_sessions', '>', 0)
+            ->with(['trainer.trainerProfile'])
+            ->orderBy('end_date', 'asc')
+            ->first();
+
+        if ($quota?->trainer_id) {
+            $quota->loadMissing('trainer.trainerProfile');
+
+            if ($quota->trainer) {
+                return $quota->trainer;
+            }
+        }
+
+        $this->loadMissing('memberProfile.trainer.trainerProfile');
+
+        return $this->memberProfile?->trainer;
+    }
+
+    /**
+     * Mendapatkan nomor WhatsApp terformat internasional (62xxx) dari kolom phone.
+     */
+    public function getWhatsappNumber(): ?string
+    {
+        $cleanPhone = preg_replace('/[^0-9]/', '', (string) ($this->phone ?? ''));
+
+        if ($cleanPhone === null || $cleanPhone === '') {
+            return null;
+        }
+
+        if (str_starts_with($cleanPhone, '0')) {
+            $cleanPhone = '62'.substr($cleanPhone, 1);
+        } elseif (str_starts_with($cleanPhone, '8')) {
+            $cleanPhone = '62'.$cleanPhone;
+        }
+
+        return $cleanPhone;
+    }
+
+    /**
+     * Membangun tautan WhatsApp (https://wa.me/...) dengan pesan pembuka opsional.
+     */
+    public function getWhatsappUrl(?string $message = null): ?string
+    {
+        $number = $this->getWhatsappNumber();
+
+        if (! $number) {
+            return null;
+        }
+
+        $url = 'https://wa.me/'.$number;
+
+        if ($message !== null && trim($message) !== '') {
+            $url .= '?text='.rawurlencode($message);
+        }
+
+        return $url;
+    }
+
+    /**
      * Mendapatkan pelatih personal trainer aktif atau terakhir dari member.
      */
     public function getCurrentPtTrainer(): ?self

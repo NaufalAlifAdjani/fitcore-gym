@@ -9,7 +9,7 @@
     $isDark = $theme === 'dark';
 @endphp
 
-<div class="relative" x-data="{ notifOpen: false }">
+<div class="relative" x-data="{ notifOpen: false }" @keydown.escape.window="notifOpen = false">
     <!-- Bell Button -->
     <button type="button" @click="notifOpen = !notifOpen" @class([
         'relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors focus:outline-none cursor-pointer',
@@ -34,7 +34,7 @@
         x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 scale-95"
         x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-100"
         x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" @class([
-            'absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl shadow-2xl z-50 overflow-hidden border',
+            'fixed inset-x-3 top-16 sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 w-auto max-w-md mx-auto sm:mx-0 sm:w-96 rounded-2xl shadow-2xl z-50 overflow-hidden border',
             'bg-[#111827] border-slate-800 text-slate-100' => $isDark,
             'bg-white border-[#E5E7EB] text-[#16151A]' => !$isDark,
         ])>
@@ -82,7 +82,7 @@
         </div>
 
         <!-- Notification List -->
-        <div class="max-h-88 overflow-y-auto divide-y {{ $isDark ? 'divide-slate-800' : 'divide-gray-100' }}">
+        <div class="max-h-[65vh] sm:max-h-88 overflow-y-auto divide-y {{ $isDark ? 'divide-slate-800' : 'divide-gray-100' }}">
             @forelse($notifications as $notification)
                 @php
                     $isUnread = $notification->unread();
