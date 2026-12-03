@@ -209,4 +209,90 @@ class AuthenticationTest extends TestCase
         $this->get('/login?redirect='.urlencode($sameHostUrl))
             ->assertSessionHas('url.intended', $sameHostUrl);
     }
+
+    public function test_inactive_trainer_cannot_login_and_receives_deactivated_error_message(): void
+    {
+        $trainer = User::factory()->trainer()->create([
+            'status' => 'inactive',
+            'password' => 'password123',
+        ]);
+
+        $response = $this->from('/login')->post('/login', [
+            'email' => $trainer->email,
+            'password' => 'password123',
+        ]);
+
+        $this->assertGuest();
+        $response->assertRedirect('/login');
+        $response->assertSessionHasErrors([
+            'email' => 'Akun trainer Anda sedang dinonaktifkan oleh admin. Silakan hubungi administrator.',
+        ]);
+
+        $this->followingRedirects()
+            ->from('/login')
+            ->post('/login', [
+                'email' => $trainer->email,
+                'password' => 'password123',
+            ])
+            ->assertOk()
+            ->assertSee('Akun trainer Anda sedang dinonaktifkan oleh admin. Silakan hubungi administrator.');
+    }
+
+    public function test_active_trainer_can_login_normally(): void
+    {
+        $trainer = User::factory()->trainer()->create([
+            'status' => 'active',
+            'password' => 'password123',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $trainer->email,
+            'password' => 'password123',
+        ]);
+
+        $this->assertAuthenticatedAs($trainer);
+        $response->assertRedirect(route('trainer.dashboard', absolute: false));
+    }
+
+    public function test_logged_in_trainer_is_automatically_logged_out_when_status_becomes_inactive(): void
+    {
+        $trainer = User::factory()->trainer()->create([
+            'status' => 'active',
+            'password' => 'password123',
+        ]);
+
+        $this->post('/login', [
+            'email' => $trainer->email,
+            'password' => 'password123',
+        ])->assertRedirect(route('trainer.dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs($trainer);
+        $this->get(route('trainer.dashboard'))->assertOk();
+
+        $trainer->update(['status' => 'inactive']);
+
+        $response = $this->get(route('trainer.dashboard'));
+
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHasErrors([
+            'email' => 'Akun trainer Anda sedang dinonaktifkan oleh admin. Silakan hubungi administrator.',
+        ]);
+        $this->assertGuest();
+    }
+
+    public function test_inactive_member_login_flow_is_unchanged(): void
+    {
+        $member = User::factory()->member()->create([
+            'status' => 'inactive',
+            'password' => 'password123',
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $member->email,
+            'password' => 'password123',
+        ]);
+
+        $this->assertAuthenticatedAs($member);
+        $response->assertRedirect(route('member.dashboard', absolute: false));
+    }
 }

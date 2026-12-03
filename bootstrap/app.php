@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AutoRedirectMobile;
 use App\Http\Middleware\EnsureProfileIsComplete;
+use App\Http\Middleware\EnsureTrainerIsActive;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->web(append: [
+            EnsureTrainerIsActive::class,
             AutoRedirectMobile::class,
         ]);
 

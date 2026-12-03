@@ -77,11 +77,18 @@ class AuthenticatedSessionController extends Controller
             }
         }
 
-        // 5. Lakukan login dan buat sesi baru
+        // 5. Khusus role trainer: tolak login jika status akun sedang dinonaktifkan
+        if ($user->isTrainerInactive()) {
+            return back()->withErrors([
+                'email' => 'Akun trainer Anda sedang dinonaktifkan oleh admin. Silakan hubungi administrator.',
+            ])->onlyInput('email');
+        }
+
+        // 6. Lakukan login dan buat sesi baru
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        // 6. Redirect otomatis berdasarkan Role User
+        // 7. Redirect otomatis berdasarkan Role User
         if ($user->isTrainer()) {
             return redirect()->intended(route('trainer.dashboard', absolute: false));
         } elseif ($user->isMember()) {

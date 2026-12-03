@@ -9,6 +9,7 @@ use App\Models\PtSession;
 use App\Models\TrainerProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -479,5 +480,32 @@ class TrainerManagementTest extends TestCase
         $this->assertStringNotContainsString('=CMD', $content);
         $this->assertStringNotContainsString('+SUM', $content);
         $this->assertStringContainsString("'=HYPERLINK(", $content);
+    }
+
+    public function test_deactivating_trainer_clears_remember_token_and_database_sessions(): void
+    {
+        config(['session.driver' => 'database']);
+
+        $trainer = User::factory()->trainer()->create([
+            'status' => 'active',
+            'remember_token' => 'sample-remember-token',
+        ]);
+        TrainerProfile::factory()->create(['user_id' => $trainer->id, 'status' => 'active']);
+
+        DB::table('sessions')->insert([
+            'id' => 'trainer-session-123',
+            'user_id' => $trainer->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+            'payload' => base64_encode('a:0:{}'),
+            'last_activity' => time(),
+        ]);
+
+        $response = $this->actingAs($this->admin)->patch(route('admin.trainers.toggle-status', $trainer));
+
+        $response->assertRedirect(route('admin.trainers.index'));
+        $this->assertEquals('inactive', $trainer->fresh()->status);
+        $this->assertNull($trainer->fresh()->remember_token);
+        $this->assertDatabaseMissing('sessions', ['id' => 'trainer-session-123']);
     }
 }

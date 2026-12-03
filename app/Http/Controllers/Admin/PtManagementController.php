@@ -17,13 +17,11 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-<<<<<<< Updated upstream
 use Symfony\Component\HttpFoundation\StreamedResponse;
-=======
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
->>>>>>> Stashed changes
 
 class PtManagementController extends Controller
 {
@@ -438,6 +436,10 @@ class PtManagementController extends Controller
             );
         });
 
+        if ($validated['status'] === 'inactive') {
+            $this->invalidateTrainerSessions($trainer);
+        }
+
         return redirect()->route('admin.trainers.index')
             ->with('success', "Perubahan data akun pelatih {$trainer->name} berhasil disimpan.");
     }
@@ -458,10 +460,30 @@ class PtManagementController extends Controller
             $trainer->trainerProfile()->update(['status' => $newStatus]);
         });
 
+        if ($newStatus === 'inactive') {
+            $this->invalidateTrainerSessions($trainer);
+        }
+
         $statusLabel = $newStatus === 'active' ? 'diaktifkan kembali' : 'dinonaktifkan';
 
         return redirect()->route('admin.trainers.index')
             ->with('success', "Status akun pelatih {$trainer->name} berhasil {$statusLabel}.");
+    }
+
+    /**
+     * Menghapus sesi aktif dan remember token trainer saat status diubah menjadi nonaktif.
+     */
+    private function invalidateTrainerSessions(User $trainer): void
+    {
+        $trainer->forceFill([
+            'remember_token' => null,
+        ])->save();
+
+        if (config('session.driver') === 'database' && Schema::hasTable((string) config('session.table', 'sessions'))) {
+            DB::table((string) config('session.table', 'sessions'))
+                ->where('user_id', $trainer->id)
+                ->delete();
+        }
     }
 
     /**
