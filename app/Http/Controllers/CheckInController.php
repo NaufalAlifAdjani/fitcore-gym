@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CheckInRequest;
 use App\Models\CheckIn;
+use App\Models\MemberProfile;
 use App\Models\QrToken;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -35,49 +37,62 @@ class CheckInController extends Controller
     }
 
     /**
-     * Process a QR code check-in request.
+     * Process a QR code or manual check-in request (by dynamic QR token, member code, or email).
      * All validation logic is performed on the backend.
      * Returns a structured JSON response for the frontend scanner.
      */
     public function store(CheckInRequest $request): JsonResponse
     {
-        $qrTokenStr = $request->validated()['qr_token'];
+        $rawInput = trim((string) $request->validated()['qr_token']);
 
-        // ── A. Validate Temporary QR Token (atomic) ──────────────────────────
+        // ── A. Validate Temporary QR Token or Manual Member Identifier ──────
         // Use a DB transaction with a row-level lock to prevent race conditions
         // where two simultaneous requests both see the token as unused.
-        $result = DB::transaction(function () use ($qrTokenStr, $request) {
+        $result = DB::transaction(function () use ($rawInput, $request) {
             /** @var QrToken|null $qrToken */
-            $qrToken = QrToken::where('token', $qrTokenStr)->lockForUpdate()->first();
+            $qrToken = QrToken::where('token', $rawInput)->lockForUpdate()->first();
+            $checkInMethod = 'qr_code';
 
-            if (! $qrToken) {
+            if ($qrToken) {
+                if ($qrToken->isExpired()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'QR Code sudah kedaluwarsa. Minta member untuk menampilkan QR baru.',
+                    ], 422);
+                }
+
+                if ($qrToken->isUsed()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'QR Code sudah digunakan. Minta member untuk menampilkan QR baru.',
+                    ], 422);
+                }
+
+                // ── B. Load member ──────────────────────────────────────────
+                $member = $qrToken->member()->with([
+                    'memberProfile',
+                    'memberships.package',
+                    'memberships.payment',
+                    'memberships.payments',
+                ])->first();
+            } else {
+                $member = $this->findMemberByManualInput($rawInput);
+                $checkInMethod = 'manual';
+
+                if (! $member) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'QR Code tidak valid atau tidak terdaftar.',
+                    ], 404);
+                }
+            }
+
+            if (! $member) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'QR Code tidak valid atau tidak terdaftar.',
+                    'message' => 'Data member tidak ditemukan.',
                 ], 404);
             }
-
-            if ($qrToken->isExpired()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'QR Code sudah kedaluwarsa. Minta member untuk menampilkan QR baru.',
-                ], 422);
-            }
-
-            if ($qrToken->isUsed()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'QR Code sudah digunakan. Minta member untuk menampilkan QR baru.',
-                ], 422);
-            }
-
-            // ── B. Load member & validate active membership ──────────────────
-            $member = $qrToken->member()->with([
-                'memberProfile',
-                'memberships.package',
-                'memberships.payment',
-                'memberships.payments',
-            ])->first();
 
             // ── Validate Profile Photo ────────────────────────────────────────
             if (! $member->hasProfilePhoto()) {
@@ -141,31 +156,34 @@ class CheckInController extends Controller
             }
 
             // ── D. Mark token as used (inside the same transaction + lock) ───
-            $qrToken->update(['used_at' => $today]);
+            if ($qrToken) {
+                $qrToken->update(['used_at' => $today]);
+            }
 
             // ── E. Save check-in record ───────────────────────────────────────
             $memberProfile = $member->memberProfile;
             $todayDate = $today->toDateString();
 
-            $checkIn = CheckIn::create([
+            CheckIn::create([
                 'member_id' => $member->id,
                 'membership_id' => $activeMembership->id,
                 'check_in_date' => $todayDate,
                 'checked_in_at' => $today,
-                'method' => 'qr_code',
+                'method' => $checkInMethod,
                 'checked_by' => $request->user()->id,
             ]);
 
             // ── F. Build success response ─────────────────────────────────────
-            $memberCode = $memberProfile->member_code ?? ('MBR-'.str_pad((string) $member->id, 5, '0', STR_PAD_LEFT));
+            $memberCode = $memberProfile?->member_code ?? ('MBR-'.str_pad((string) $member->id, 5, '0', STR_PAD_LEFT));
             $operatorName = $request->user()?->name ?? 'Admin';
-            $packageName = $activeMembership->package->name ?? 'Membership FitCore';
+            $packageName = $activeMembership->package?->name ?? 'Membership FitCore';
             $validUntil = $activeMembership->end_date->locale('id')->translatedFormat('d F Y');
             $checkedInTime = $today->format('H:i');
 
             return response()->json([
                 'success' => true,
                 'message' => 'Check-in berhasil!',
+                'method' => $checkInMethod,
                 'member_name' => $member->name,
                 'member_code' => $memberCode,
                 'member_avatar' => $member->avatar_url,
@@ -177,5 +195,52 @@ class CheckInController extends Controller
         });
 
         return $result;
+    }
+
+    /**
+     * Resolve a member from manual check-in input (member_code or email).
+     */
+    private function findMemberByManualInput(string $rawInput): ?User
+    {
+        $normalized = trim((string) preg_replace('/^id\s*:\s*/i', '', $rawInput));
+
+        if ($normalized === '') {
+            return null;
+        }
+
+        $candidates = array_values(array_unique(array_filter([
+            $normalized,
+            str_starts_with($normalized, '#') ? ltrim($normalized, '#') : '#'.$normalized,
+        ])));
+
+        $profile = MemberProfile::query()
+            ->whereHas('user', fn ($q) => $q->where('role', 'member'))
+            ->where(function ($query) use ($candidates) {
+                foreach ($candidates as $candidate) {
+                    $query->orWhereRaw('LOWER(member_code) = ?', [mb_strtolower($candidate)]);
+                }
+            })
+            ->first();
+
+        $relations = [
+            'memberProfile',
+            'memberships.package',
+            'memberships.payment',
+            'memberships.payments',
+        ];
+
+        if ($profile) {
+            return User::with($relations)->find($profile->user_id);
+        }
+
+        if (str_contains($normalized, '@')) {
+            return User::query()
+                ->where('role', 'member')
+                ->whereRaw('LOWER(email) = ?', [mb_strtolower($normalized)])
+                ->with($relations)
+                ->first();
+        }
+
+        return null;
     }
 }

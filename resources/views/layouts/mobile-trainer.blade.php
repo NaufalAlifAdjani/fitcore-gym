@@ -93,7 +93,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         Pengaturan Profil
                     </a>
 
-                    <a href="{{ route('profile.edit') }}#password"
+                    <a href="{{ route('mobile.trainer.profile.index', ['tab' => 'password']) }}"
                         class="block rounded-xl px-3 py-2 text-xs font-semibold text-[#565A66] hover:bg-orange-50/70 hover:text-[#16151A] transition-colors">
                         Ganti Kata Sandi
                     </a>

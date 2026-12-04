@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MemberPtQuota;
 use App\Models\PtSession;
 use App\Models\User;
+use App\Services\ProfilePhotoService;
 use App\Services\PtSessionService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -510,6 +511,7 @@ class DashboardController extends Controller
             'activeMembersCount' => $activeMembersCount,
             'commissionRate' => $commissionRate,
             'estimatedCommission' => $estimatedCommission,
+            'uploadLimits' => ProfilePhotoService::getUploadLimits(),
         ]);
     }
 }

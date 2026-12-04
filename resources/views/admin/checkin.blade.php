@@ -31,16 +31,16 @@
                             </span>
                             <label for="hardware-scanner-input"
                                 class="font-poppins text-xs font-bold uppercase tracking-wider text-[#16151A]">
-                                Alat Scanner Fisik (USB / Wireless) &amp; Input Token
+                                Alat Scanner Fisik (USB / Wireless) &amp; Input Manual
                             </label>
                         </div>
                         <span
                             class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold font-inter bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
-                            Siap Terima Tembakan Scanner
+                            Siap Terima Scanner / Input Manual
                         </span>
                     </div>
 
-                    <form id="hardware-scanner-form" class="flex flex-col sm:flex-row gap-2.5" onsubmit="return false;">
+                    <form id="hardware-scanner-form" class="flex flex-col sm:flex-row gap-2.5">
                         <div class="relative flex-1">
                             <div
                                 class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -50,7 +50,7 @@
                                 </svg>
                             </div>
                             <input id="hardware-scanner-input" type="text" autocomplete="off" autofocus
-                                placeholder="Tembak QR dengan alat scanner atau masukkan token manual..."
+                                placeholder="Tembak QR dengan alat scanner atau masukkan ID Member / Email / Token..."
                                 class="w-full rounded-xl border border-[#E5E7EB] bg-white py-2.5 pl-10 pr-4 text-sm font-inter text-[#16151A] shadow-xs focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] transition placeholder:text-slate-400" />
                         </div>
                         <button id="btn-submit-hardware" type="submit"
@@ -63,8 +63,7 @@
                         </button>
                     </form>
                     <p class="text-[11px] font-inter text-[#565A66]">
-                        Cukup tembakkan alat scanner ke layar HP member. Hasil scan akan otomatis terkirim tanpa perlu
-                        menekan tombol apa pun.
+                        Untuk scanner fisik, arahkan ke QR Code member. Untuk check-in manual, masukkan <strong>ID Member</strong> (misal <code class="font-mono bg-white px-1 py-0.5 rounded border border-[#E5E7EB]">MEM123456</code>), <strong>Email Member</strong>, atau token QR lalu tekan <strong>Enter</strong> / klik <strong>Verifikasi</strong>.
                     </p>
                 </div>
 

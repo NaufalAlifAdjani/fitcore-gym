@@ -65,16 +65,15 @@
 
                     <!-- Avatar with subtle ring -->
                     <div class="relative shrink-0">
-                        @if($user?->trainerProfile?->photo_path)
+                        @if($user?->avatar_url)
+                            <img src="{{ $user->avatar_url }}" alt="{{ $displayName }}"
+                                class="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF5722]/20 shadow-xs">
+                        @elseif($user?->trainerProfile?->photo_path)
                             <img src="{{ asset('storage/' . $user->trainerProfile->photo_path) }}" alt="{{ $displayName }}"
                                 class="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF5722]/20 shadow-xs">
                         @else
-                            <img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=120&auto=format&fit=crop&q=80"
-                                alt="{{ $displayName }}"
-                                class="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF5722]/20 shadow-xs"
-                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                             <div
-                                class="w-10 h-10 rounded-full bg-[#16151A] text-white font-bold text-xs items-center justify-center ring-2 ring-[#FF5722]/20 shadow-xs hidden">
+                                class="w-10 h-10 rounded-full bg-[#16151A] text-white font-bold text-xs flex items-center justify-center ring-2 ring-[#FF5722]/20 shadow-xs">
                                 {{ strtoupper(substr($displayName, 0, 2)) }}
                             </div>
                         @endif

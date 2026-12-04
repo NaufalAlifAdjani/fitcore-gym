@@ -9,6 +9,7 @@ import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.e
 import { membershipPackageStatus, membershipPackages } from './admin/membership-packages.js';
 import paymentVerification from './admin/payment-verification.js';
 import { ptPackageStatus, ptPackages } from './admin/pt-packages.js';
+import avatarUploader from './avatar-upload.js';
 
 import './push-notifications.js';
 
@@ -54,5 +55,6 @@ Alpine.data('membershipPackageStatus', membershipPackageStatus);
 Alpine.data('paymentVerification', paymentVerification);
 Alpine.data('ptPackages', ptPackages);
 Alpine.data('ptPackageStatus', ptPackageStatus);
+Alpine.data('avatarUploader', avatarUploader);
 
 Livewire.start();
