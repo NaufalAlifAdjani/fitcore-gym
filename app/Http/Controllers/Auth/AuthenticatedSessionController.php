@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use App\Support\RedirectUrlHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,9 +19,7 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(Request $request): View
     {
-        if ($request->has('redirect')) {
-            session()->put('url.intended', $request->query('redirect'));
-        }
+        RedirectUrlHelper::storeIntendedFromRequest($request);
 
         return view('auth.login');
     }
@@ -78,11 +77,18 @@ class AuthenticatedSessionController extends Controller
             }
         }
 
-        // 5. Lakukan login dan buat sesi baru
+        // 5. Khusus role trainer: tolak login jika status akun sedang dinonaktifkan
+        if ($user->isTrainerInactive()) {
+            return back()->withErrors([
+                'email' => 'Akun trainer Anda sedang dinonaktifkan oleh admin. Silakan hubungi administrator.',
+            ])->onlyInput('email');
+        }
+
+        // 6. Lakukan login dan buat sesi baru
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        // 6. Redirect otomatis berdasarkan Role User
+        // 7. Redirect otomatis berdasarkan Role User
         if ($user->isTrainer()) {
             return redirect()->intended(route('trainer.dashboard', absolute: false));
         } elseif ($user->isMember()) {

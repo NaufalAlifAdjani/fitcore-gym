@@ -5,240 +5,132 @@
 | ROLE         : GUEST / PUBLIK (Non-Authenticated)
 | MODUL        : Otentikasi Masuk Akun (Login Mobile Member & Trainer)
 | FILE         : resources/views/mobile/guest/login.blade.php
-| LAYOUT       : layouts/mobile-guest.blade.php
-| AKSES ROUTE  : /m/login atau /login
-| DESKRIPSI    : Tampilan card login mobile bersih sesuai desain Gambar 1 & Gambar 3,
-|                dilengkapi switch role (Member / Personal Trainer), toggle sandi,
-|                error validation, tombol Google/Apple, dan enkripsi 256-bit.
-|                Menggunakan token warna DESIGN.md: primary #FF5722, card 16px,
-|                tombol pill full rounded, tipografi Poppins & Inter.
+| LAYOUT       : layouts/mobile-guest.blade.php (:isAuth="true")
+| AKSES ROUTE  : /m/login (auto-redirect dari /login pada perangkat mobile)
 |--------------------------------------------------------------------------
 --}}
 
-<x-layouts.mobile-guest title="Masuk Akun - FitCore Athletic">
-    <div class="w-full flex flex-col justify-center" x-data="{ role: '{{ old('role', 'member') }}', showPassword: false }">
+<x-layouts.mobile-guest title="Masuk Akun - FitCore Athletic" :isAuth="true">
+    <div class="w-full flex flex-col justify-center">
 
-        <!-- 1. Header & Logo Brand -->
-        <div class="flex flex-col items-center justify-center text-center mb-5">
-            <!-- Brand Logo -->
-            <a href="{{ route('mobile.landing.index') }}" class="inline-flex items-center justify-center mb-3">
-                <img src="{{ asset('images/logo/logo.png') }}" alt="FitCore Athletic" class="h-8 sm:h-9 w-auto object-contain">
+        <!-- Tautan Kembali ke Beranda Mobile -->
+        <div class="mb-4">
+            <a href="{{ route('mobile.landing.index') }}"
+               class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#565A66] hover:text-[#FF5722] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span>Kembali ke Beranda</span>
+            </a>
+        </div>
+
+        <!-- 1. Header & Brand Identity -->
+        <div class="flex flex-col items-center text-center mb-6">
+            <a href="{{ route('mobile.landing.index') }}" class="inline-flex items-center justify-center mb-4">
+                <img src="{{ asset('images/logo/logo.png') }}" alt="FitCore Athletic" class="h-8 w-auto object-contain">
             </a>
 
-            <!-- Page Title & Subtitle Dinamis Berdasarkan Role -->
-            <h1 class="text-2xl sm:text-3xl font-black font-poppins text-[#16151A] tracking-tight leading-tight">
-                Selamat Datang<br>Kembali
+            <h1 class="text-2xl sm:text-3xl font-black font-poppins text-gray-950 leading-tight tracking-tight">
+                Masuk Akun<br>
+                FITCORE GYM
             </h1>
             <p class="mt-1.5 text-xs text-[#565A66] font-medium font-sans">
-                Masuk ke portal <span class="font-bold text-[#16151A]" x-text="role === 'trainer' ? 'Personal Trainer' : 'Member'">Member</span> FitCore Anda
+                Akses portal latihan dan keanggotaan FitCore Anda
             </p>
         </div>
 
-        <!-- 2. Form Card Container (Token: Surface #FFFFFF, Radius 16px rounded-2xl, Border #E5E7EB, Shadow Subtle) -->
+        <!-- 2. Form Card Container (Light Mode & Blaze Orange) -->
         <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_4px_12px_rgba(0,0,0,0.06)] border border-[#E5E7EB]">
 
-            <!-- Role Selector Toggle (Member / Personal Trainer) -->
-            <div class="flex p-1 bg-[#F6F6F7] rounded-xl mb-5 border border-[#E5E7EB]">
-                <button
-                    type="button"
-                    @click="role = 'member'"
-                    :class="role === 'member' ? 'bg-white shadow-xs text-[#FF5722] font-bold' : 'text-[#565A66] font-medium hover:text-[#16151A]'"
-                    class="flex-1 py-2 text-xs rounded-lg transition duration-150 text-center select-none cursor-pointer"
-                >
-                    Member
-                </button>
-                <button
-                    type="button"
-                    @click="role = 'trainer'"
-                    :class="role === 'trainer' ? 'bg-white shadow-xs text-[#FF5722] font-bold' : 'text-[#565A66] font-medium hover:text-[#16151A]'"
-                    class="flex-1 py-2 text-xs rounded-lg transition duration-150 text-center select-none cursor-pointer"
-                >
-                    Personal Trainer
-                </button>
-            </div>
+            <!-- Flash Message Session Status (Card Hijau) -->
+            <x-auth-session-status class="mb-5" :status="session('status')" />
 
-            <!-- Flash Session Status / Alert Verifikasi Email -->
-            <x-auth-session-status class="mb-4" :status="session('status')" />
-
+            <!-- Card Peringatan Verifikasi Email (Card Merah) -->
             @if ($errors->has('email') && in_array('Harap verifikasi email Anda terlebih dahulu sebelum login.', (array) $errors->get('email'), true))
-                <div class="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-900 text-xs">
-                    <svg class="h-4 w-4 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                    <div class="leading-relaxed font-medium">
+                <div class="mb-5 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/95 p-4 text-rose-900 shadow-xs">
+                    <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FF5722] text-white font-bold text-xs mt-0.5">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div class="text-xs font-semibold leading-relaxed">
                         Harap verifikasi email Anda terlebih dahulu sebelum login.
                     </div>
                 </div>
-            @elseif ($errors->any())
-                <div class="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800">
-                    <ul class="list-disc list-inside space-y-0.5 text-rose-700">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
             @endif
 
-            <form method="POST" action="{{ route('login') }}" class="space-y-4">
+            <form method="POST" action="{{ route('login') }}" class="space-y-5">
                 @csrf
-                <!-- Hidden input untuk role yang dipilih -->
-                <input type="hidden" name="role" :value="role">
 
-                <!-- Input: Email Pengguna -->
-                <div class="space-y-1.5">
-                    <label for="email" class="block text-xs font-bold text-[#16151A]">
-                        Email Pengguna
+                <!-- Email atau Nomor WhatsApp -->
+                <x-auth-input
+                    label="Email atau Nomor WhatsApp"
+                    badge="Akun Terdaftar"
+                    icon="at"
+                    type="text"
+                    name="email"
+                    :value="old('email')"
+                    placeholder="nama@email.com atau 081234567890"
+                    required
+                    autofocus />
+
+                <!-- Kata Sandi -->
+                <x-auth-input
+                    label="Kata Sandi"
+                    badge="Min. 8 karakter"
+                    icon="lock"
+                    type="password"
+                    name="password"
+                    placeholder="Masukkan kata sandi akun Anda"
+                    required />
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="flex items-center justify-between text-xs pt-1 font-semibold">
+                    <label for="remember_me" class="inline-flex items-center gap-2 cursor-pointer text-gray-800">
+                        <input id="remember_me" type="checkbox" name="remember" class="w-4 h-4 rounded border-gray-300 text-[#FF5722] focus:ring-[#FF5722]">
+                        <span>Ingat Saya</span>
                     </label>
-                    <div class="relative flex items-center">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                            </svg>
-                        </span>
-                        <input
-                            type="text"
-                            id="email"
-                            name="email"
-                            value="{{ old('email') }}"
-                            placeholder="nama@email.com atau 081234567890"
-                            required
-                            autofocus
-                            class="w-full pl-10 pr-4 py-3 bg-white border border-[#E5E7EB] rounded-[10px] text-xs sm:text-sm text-[#16151A] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5722] focus:border-transparent transition"
-                        />
-                    </div>
-                </div>
-
-                <!-- Input: Kata Sandi -->
-                <div class="space-y-1.5">
-                    <label for="password" class="block text-xs font-bold text-[#16151A]">Kata Sandi</label>
-                    <div class="relative flex items-center">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                            </svg>
-                        </span>
-                        <input
-                            :type="showPassword ? 'text' : 'password'"
-                            id="password"
-                            name="password"
-                            placeholder="Masukkan kata sandi"
-                            required
-                            class="w-full pl-10 pr-10 py-3 bg-white border border-[#E5E7EB] rounded-[10px] text-xs sm:text-sm text-[#16151A] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5722] focus:border-transparent transition"
-                        />
-                        <button
-                            type="button"
-                            @click="showPassword = !showPassword"
-                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none cursor-pointer"
-                        >
-                            <svg x-show="!showPassword" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                            </svg>
-                            <svg x-show="showPassword" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Remember Me & Lupa Kata Sandi -->
-                <div class="flex items-center justify-between pt-1">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            name="remember"
-                            class="w-4 h-4 text-[#FF5722] border-[#E5E7EB] rounded focus:ring-[#FF5722]"
-                        />
-                        <span class="text-xs text-[#565A66] font-medium select-none">Ingat saya</span>
-                    </label>
-
-                    @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="text-xs font-semibold text-[#FF5722] hover:text-[#E64A19] transition">
+                    @if (Route::has('mobile.password.request'))
+                        <a href="{{ route('mobile.password.request') }}" class="text-[#FF5722] hover:underline font-semibold">
                             Lupa Kata Sandi?
                         </a>
                     @endif
                 </div>
 
-                <!-- Tombol Aksi: Masuk ke Akun (Pill Full Radius rounded-full, Blaze Orange #FF5722) -->
-                <div class="pt-2">
-                    <button
-                        type="submit"
-                        class="w-full py-3.5 px-6 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-orange-500/25 transition-all cursor-pointer"
-                    >
-                        <span>Masuk ke Akun</span>
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                <!-- Submit Button (Masuk Sekarang) -->
+                <x-primary-button>
+                    Masuk Sekarang
+                </x-primary-button>
+
+                <!-- Google Login -->
+                <div class="space-y-3 pt-1">
+                    <div class="relative flex items-center justify-center">
+                        <div class="border-t border-gray-200 w-full"></div>
+                        <span class="bg-white px-3 text-xs text-gray-400 font-medium uppercase tracking-wider">atau</span>
+                        <div class="border-t border-gray-200 w-full"></div>
+                    </div>
+
+                    <a href="{{ route('auth.google') }}"
+                       class="w-full flex items-center justify-center gap-3 px-4 py-3 border border-gray-300 rounded-full text-sm font-bold text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 transition shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FF5722] focus:ring-offset-2">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
                         </svg>
-                    </button>
+                        <span>Masuk dengan Google</span>
+                    </a>
+
+                    @error('google')
+                        <p class="text-xs text-[#FF5722] text-center font-medium mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <!-- Social Login Buttons (Hanya untuk Role Member) -->
-                <div x-show="role === 'member'" x-transition class="space-y-3 pt-1">
-                    <!-- Divider: ATAU MASUK DENGAN -->
-                    <div class="relative flex py-2 items-center">
-                        <div class="flex-grow border-t border-[#E5E7EB]"></div>
-                        <span class="shrink-0 mx-3 text-[10px] font-bold text-[#565A66] tracking-wider uppercase">Atau Masuk Dengan</span>
-                        <div class="flex-grow border-t border-[#E5E7EB]"></div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <a
-                            href="{{ route('auth.google') }}"
-                            class="flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-[#E5E7EB] hover:bg-[#F6F6F7] rounded-xl text-xs font-bold text-[#16151A] transition shadow-xs"
-                        >
-                            <svg class="w-4 h-4" viewBox="0 0 24 24">
-                                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
-                                <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.04 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-                                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                            </svg>
-                            <span>Google</span>
-                        </a>
-
-                        <button
-                            type="button"
-                            class="flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-[#E5E7EB] hover:bg-[#F6F6F7] rounded-xl text-xs font-bold text-[#16151A] transition shadow-xs opacity-90 cursor-pointer"
-                        >
-                            <svg class="w-4 h-4 fill-current text-black" viewBox="0 0 24 24">
-                                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.66-.82 1.11-1.96.99-3.1-.96.04-2.12.64-2.8 1.44-.6.69-1.13 1.84-.99 2.95 1.07.08 2.14-.47 2.8-1.29z"/>
-                            </svg>
-                            <span>Apple</span>
-                        </button>
-                    </div>
+                <!-- Link Registrasi Mobile -->
+                <div class="text-center text-xs text-gray-600 pt-2">
+                    <span>Belum memiliki akun member? <a href="{{ route('mobile.register') }}" class="text-[#FF5722] font-bold hover:underline">Daftar di sini</a></span>
                 </div>
-
-                <!-- Info untuk Role Trainer -->
-                <div x-show="role === 'trainer'" x-cloak class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-[11px] text-amber-800 leading-relaxed text-center font-sans">
-                    Masuk sebagai Personal Trainer menggunakan akun email resmi yang didaftarkan oleh manajemen FitCore.
-                </div>
-
             </form>
-        </div>
-
-        <!-- 3. Bottom Links Berdasarkan Role -->
-        <div class="mt-5 text-center text-xs text-[#565A66] font-medium font-sans">
-            <div x-show="role === 'member'">
-                Belum punya akun?
-                <a href="{{ url('/m/register') }}" class="font-bold text-[#FF5722] hover:text-[#E64A19] ml-1 transition">
-                    Daftar Sekarang
-                </a>
-            </div>
-            <div x-show="role === 'trainer'" x-cloak>
-                Belum terdaftar sebagai pelatih?
-                <a href="mailto:admin@fitcore.test" class="font-bold text-[#FF5722] hover:text-[#E64A19] ml-1 transition">
-                    Hubungi Admin
-                </a>
-            </div>
-        </div>
-
-        <!-- 4. Security Encryption Badge -->
-        <div class="mt-4 flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-gray-200/60 text-[#565A66] max-w-xs mx-auto">
-            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-            </svg>
-            <span class="text-[10px] sm:text-[11px] font-semibold text-[#16151A] leading-tight font-sans">
-                Data Anda terlindungi dengan enkripsi end-to-end 256-bit
-            </span>
         </div>
 
     </div>

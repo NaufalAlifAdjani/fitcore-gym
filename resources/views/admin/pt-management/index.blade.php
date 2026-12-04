@@ -73,8 +73,19 @@
                     </p>
                 </div>
 
-                <!-- Tombol Tambah Trainer Baru -->
-                <div class="flex items-center gap-3">
+                <!-- Tombol Unduh Laporan & Tambah Trainer Baru -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <a
+                        href="{{ route('admin.trainers.export', request()->only(['search', 'status', 'shift', 'specialization'])) }}"
+                        class="inline-flex items-center justify-center gap-2 rounded-full border border-[#FF5722]/30 bg-white px-4 py-2.5 font-inter text-xs font-bold text-[#FF5722] shadow-xs transition hover:bg-[#FF5722] hover:text-white hover:border-[#FF5722] cursor-pointer"
+                        title="Unduh data trainer terfilter dalam format CSV"
+                    >
+                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Unduh Laporan (CSV)</span>
+                    </a>
+
                     <button 
                         type="button" 
                         @click="showAddModal = true"
@@ -97,6 +108,18 @@
                     <div class="flex-1 text-sm font-inter">
                         <p class="font-bold">Berhasil!</p>
                         <p class="mt-0.5">{{ session('success') }}</p>
+                    </div>
+                </div>
+            @endif
+
+            @if (session('warning'))
+                <div class="flex items-start gap-3 rounded-2xl bg-[#FEF3C7] border border-[#FDE68A] p-4 text-[#92400E] shadow-xs">
+                    <svg class="h-5 w-5 shrink-0 text-[#D97706] mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div class="flex-1 text-sm font-inter">
+                        <p class="font-bold">Peringatan Pengiriman Email!</p>
+                        <p class="mt-0.5">{{ session('warning') }}</p>
                     </div>
                 </div>
             @endif
@@ -779,6 +802,7 @@
 
                         <!-- Checkbox Kirim Email Kredensial -->
                         <div class="rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] p-3 flex items-center gap-3">
+                            <input type="hidden" name="send_email" value="0" />
                             <input 
                                 type="checkbox" 
                                 name="send_email" 

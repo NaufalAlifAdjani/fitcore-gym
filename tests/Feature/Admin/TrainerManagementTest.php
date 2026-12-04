@@ -9,7 +9,10 @@ use App\Models\PtSession;
 use App\Models\TrainerProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class TrainerManagementTest extends TestCase
@@ -87,6 +90,7 @@ class TrainerManagementTest extends TestCase
 
         $createdTrainer = User::where('email', 'donipratama@fitcore.my.id')->first();
         $this->assertNotNull($createdTrainer);
+        $this->assertNotNull($createdTrainer->email_verified_at);
 
         $this->assertDatabaseHas('trainer_profiles', [
             'user_id' => $createdTrainer->id,
@@ -100,6 +104,86 @@ class TrainerManagementTest extends TestCase
                 $mail->trainer->id === $createdTrainer->id &&
                 $mail->plainPassword === 'RahasiaTrainer123';
         });
+    }
+
+    public function test_admin_trainer_creation_handles_smtp_failure_gracefully_with_warning_and_log(): void
+    {
+        Mail::shouldReceive('to')
+            ->once()
+            ->with('smtpgagal@fitcore.my.id')
+            ->andThrow(new TransportException('Connection to "smtp.gmail.com:587" timed out.'));
+
+        Log::shouldReceive('error')
+            ->once()
+            ->withArgs(function (string $message, array $context): bool {
+                return str_contains($message, 'Gagal mengirimkan email kredensial trainer via SMTP')
+                    && ($context['email'] ?? null) === 'smtpgagal@fitcore.my.id'
+                    && ($context['exception'] ?? null) === TransportException::class
+                    && isset($context['trace']);
+            });
+
+        $payload = [
+            'name' => 'Coach SMTP Gagal',
+            'email' => 'smtpgagal@fitcore.my.id',
+            'phone' => '081234500001',
+            'shift' => 'sore',
+            'specialization' => 'Functional Training',
+            'experience' => 3,
+            'commission_rate' => 65000,
+            'send_email' => '1',
+        ];
+
+        $response = $this->actingAs($this->admin)->post(route('admin.trainers.store'), $payload);
+
+        $response->assertRedirect(route('admin.trainers.index'));
+        $response->assertSessionHas('success');
+        $response->assertSessionHas('warning');
+
+        $createdTrainer = User::where('email', 'smtpgagal@fitcore.my.id')->first();
+        $this->assertNotNull($createdTrainer);
+        $this->assertNotNull($createdTrainer->email_verified_at);
+
+        $this->assertDatabaseHas('trainer_profiles', [
+            'user_id' => $createdTrainer->id,
+            'specialization' => 'Functional Training',
+            'experience' => 3,
+            'commission_rate' => 65000,
+            'status' => 'active',
+        ]);
+
+        $followResponse = $this->actingAs($this->admin)->get(route('admin.trainers.index'));
+        $followResponse->assertOk();
+        $followResponse->assertSee('Peringatan Pengiriman Email!');
+        $followResponse->assertSee('gagal dikirim karena kendala server SMTP');
+    }
+
+    public function test_admin_can_create_trainer_without_sending_email_when_unchecked(): void
+    {
+        Mail::fake();
+
+        $payload = [
+            'name' => 'Coach Tanpa Email',
+            'email' => 'noemail@fitcore.my.id',
+            'phone' => '081234500002',
+            'shift' => 'pagi',
+            'specialization' => 'Cardio Endurance',
+            'experience' => 2,
+            'commission_rate' => 60000,
+            'send_email' => '0',
+        ];
+
+        $response = $this->actingAs($this->admin)->post(route('admin.trainers.store'), $payload);
+
+        $response->assertRedirect(route('admin.trainers.index'));
+        $response->assertSessionHas('success');
+        $response->assertSessionMissing('warning');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'noemail@fitcore.my.id',
+            'role' => 'trainer',
+        ]);
+
+        Mail::assertNothingSent();
     }
 
     public function test_admin_cannot_create_trainer_with_duplicate_email(): void
@@ -258,5 +342,170 @@ class TrainerManagementTest extends TestCase
         $response->assertSessionHas('error');
 
         $this->assertDatabaseHas('users', ['id' => $trainer->id]);
+    }
+
+    public function test_admin_can_export_trainers_csv_with_sessions_and_commissions(): void
+    {
+        $trainer = User::factory()->trainer()->create([
+            'name' => 'Coach Rama Export',
+            'email' => 'rama.export@fitcore.test',
+            'phone' => '081288887777',
+            'shift' => 'sore',
+            'status' => 'active',
+        ]);
+        TrainerProfile::factory()->create([
+            'user_id' => $trainer->id,
+            'specialization' => 'Hypertrophy',
+            'experience' => 7,
+            'commission_rate' => 85000,
+            'status' => 'active',
+        ]);
+
+        $member = User::factory()->member()->create();
+        $quota = MemberPtQuota::factory()->create(['member_id' => $member->id]);
+
+        PtSession::factory()->create([
+            'member_id' => $member->id,
+            'trainer_id' => $trainer->id,
+            'member_pt_quota_id' => $quota->id,
+            'status' => PtSessionStatus::Completed->value,
+            'trainer_earnings' => 85000,
+        ]);
+
+        PtSession::factory()->create([
+            'member_id' => $member->id,
+            'trainer_id' => $trainer->id,
+            'member_pt_quota_id' => $quota->id,
+            'status' => PtSessionStatus::Confirmed->value,
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.trainers.export'));
+
+        $response->assertOk();
+        $this->assertTrue(str_contains((string) $response->headers->get('content-type'), 'text/csv'));
+
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('LAPORAN MANAJEMEN PERSONAL TRAINER FITCORE GYM', $content);
+        $this->assertStringContainsString('Coach Rama Export', $content);
+        $this->assertStringContainsString('Hypertrophy', $content);
+        $this->assertStringContainsString('Sore (14:00 – 22:00 WIB)', $content);
+        $this->assertStringContainsString('85000', $content);
+    }
+
+    public function test_admin_trainer_export_respects_filters(): void
+    {
+        $trainerPagi = User::factory()->trainer()->create([
+            'name' => 'Coach Pagi Aktif',
+            'shift' => 'pagi',
+            'status' => 'active',
+        ]);
+        TrainerProfile::factory()->create([
+            'user_id' => $trainerPagi->id,
+            'specialization' => 'Strength',
+            'status' => 'active',
+        ]);
+
+        $trainerSore = User::factory()->trainer()->create([
+            'name' => 'Coach Sore Nonaktif',
+            'shift' => 'sore',
+            'status' => 'inactive',
+        ]);
+        TrainerProfile::factory()->create([
+            'user_id' => $trainerSore->id,
+            'specialization' => 'Cardio',
+            'status' => 'inactive',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.trainers.export', [
+            'status' => 'active',
+            'shift' => 'pagi',
+            'specialization' => 'Strength',
+        ]));
+
+        $response->assertOk();
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString('Coach Pagi Aktif', $content);
+        $this->assertStringNotContainsString('Coach Sore Nonaktif', $content);
+    }
+
+    public function test_non_admin_cannot_export_trainers_csv(): void
+    {
+        $member = User::factory()->member()->create();
+        $trainer = User::factory()->trainer()->create();
+
+        $this->actingAs($member)
+            ->get(route('admin.trainers.export'))
+            ->assertForbidden();
+
+        $this->actingAs($trainer)
+            ->get(route('admin.trainers.export'))
+            ->assertForbidden();
+    }
+
+    public function test_guest_cannot_export_trainers_csv(): void
+    {
+        $this->get(route('admin.trainers.export'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_trainer_management_page_renders_export_button_with_active_filters(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.trainers.index', [
+            'status' => 'active',
+            'shift' => 'pagi',
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Unduh Laporan (CSV)')
+            ->assertSee(route('admin.trainers.export', [
+                'status' => 'active',
+                'shift' => 'pagi',
+            ]));
+    }
+
+    public function test_admin_trainer_export_neutralizes_malicious_filter_parameters(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.trainers.export', [
+            'status' => '=CMD("calc")',
+            'shift' => '+SUM(1,2)',
+            'specialization' => ' =HYPERLINK("https://evil.test")',
+        ]));
+
+        $response->assertOk();
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString('"Filter Status",ALL', $content);
+        $this->assertStringContainsString('"Filter Shift",ALL', $content);
+        $this->assertStringNotContainsString('=CMD', $content);
+        $this->assertStringNotContainsString('+SUM', $content);
+        $this->assertStringContainsString("'=HYPERLINK(", $content);
+    }
+
+    public function test_deactivating_trainer_clears_remember_token_and_database_sessions(): void
+    {
+        config(['session.driver' => 'database']);
+
+        $trainer = User::factory()->trainer()->create([
+            'status' => 'active',
+            'remember_token' => 'sample-remember-token',
+        ]);
+        TrainerProfile::factory()->create(['user_id' => $trainer->id, 'status' => 'active']);
+
+        DB::table('sessions')->insert([
+            'id' => 'trainer-session-123',
+            'user_id' => $trainer->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+            'payload' => base64_encode('a:0:{}'),
+            'last_activity' => time(),
+        ]);
+
+        $response = $this->actingAs($this->admin)->patch(route('admin.trainers.toggle-status', $trainer));
+
+        $response->assertRedirect(route('admin.trainers.index'));
+        $this->assertEquals('inactive', $trainer->fresh()->status);
+        $this->assertNull($trainer->fresh()->remember_token);
+        $this->assertDatabaseMissing('sessions', ['id' => 'trainer-session-123']);
     }
 }

@@ -24,10 +24,10 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
         <!-- Tab Switcher (Paket Gym vs Sesi PT) -->
         <div class="grid grid-cols-2 p-1 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs">
-            <a href="{{ route('mobile.member.packages') }}" class="py-2.5 text-center text-xs font-bold rounded-xl bg-[#FF5722] text-white shadow-sm shadow-[#FF5722]/25 transition">
+            <a href="{{ route('mobile.member.packages') }}" class="flex items-center justify-center py-2.5 px-2 text-center text-xs font-bold leading-tight rounded-xl bg-[#FF5722] text-white shadow-sm shadow-[#FF5722]/25 transition">
                 Paket Gym
             </a>
-            <a href="{{ route('mobile.member.pt-packages.index') }}" class="py-2.5 text-center text-xs font-bold rounded-xl text-[#565A66] hover:text-[#FF5722] transition">
+            <a href="{{ route('mobile.member.pt-packages.index') }}" class="flex items-center justify-center py-2.5 px-2 text-center text-xs font-bold leading-tight rounded-xl text-[#565A66] hover:text-[#FF5722] transition">
                 Sesi PT
             </a>
         </div>

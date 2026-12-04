@@ -5,289 +5,163 @@
 | ROLE         : GUEST / PUBLIK (Non-Authenticated)
 | MODUL        : Pendaftaran Akun Member (Register Mobile)
 | FILE         : resources/views/mobile/guest/register.blade.php
-| LAYOUT       : layouts/mobile-guest.blade.php
-| AKSES ROUTE  : /m/register atau /register
-| DESKRIPSI    : Tampilan card register mobile bersih sesuai desain Gambar 2,
-|                disinkronkan dengan alur registrasi member web desktop,
-|                nomor WhatsApp (+62), validasi password, syarat & privasi,
-|                serta tombol pendaftaran dengan Google & Apple.
-|                Menggunakan token warna DESIGN.md: primary #FF5722, card 16px,
-|                tombol pill full rounded, tipografi Poppins & Inter.
+| LAYOUT       : layouts/mobile-guest.blade.php (:isAuth="true")
+| AKSES ROUTE  : /m/register (auto-redirect dari /register pada perangkat mobile)
 |--------------------------------------------------------------------------
 --}}
 
-<x-layouts.mobile-guest title="Daftar Member Baru - FitCore Athletic">
+<x-layouts.mobile-guest title="Daftar Membership - FitCore Athletic" :isAuth="true">
     <div class="w-full flex flex-col justify-center">
 
-        <!-- 1. Header & Logo Brand -->
-        <div class="flex flex-col items-center justify-center text-center mb-5">
-            <!-- Brand Logo -->
-            <a href="{{ route('mobile.landing.index') }}" class="inline-flex items-center justify-center mb-3">
-                <img src="{{ asset('images/logo/logo.png') }}" alt="FitCore Athletic" class="h-8 sm:h-9 w-auto object-contain">
+        <!-- Tautan Kembali ke Beranda Mobile -->
+        <div class="mb-4">
+            <a href="{{ route('mobile.landing.index') }}"
+               class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#565A66] hover:text-[#FF5722] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span>Kembali ke Beranda</span>
+            </a>
+        </div>
+
+        <!-- 1. Header & Brand Identity -->
+        <div class="flex flex-col items-center text-center mb-6">
+            <a href="{{ route('mobile.landing.index') }}" class="inline-flex items-center justify-center mb-4">
+                <img src="{{ asset('images/logo/logo.png') }}" alt="FitCore Athletic" class="h-8 w-auto object-contain">
             </a>
 
-            <!-- Page Title & Subtitle -->
-            <h1 class="text-2xl sm:text-3xl font-black font-poppins text-[#16151A] tracking-tight leading-tight">
-                Bergabung dengan FitCore
+            <h1 class="text-2xl sm:text-3xl font-black font-poppins text-gray-950 leading-tight tracking-tight">
+                Daftar Membership<br>
+                FITCORE GYM
             </h1>
-            <p class="mt-1.5 text-xs text-[#565A66] font-medium max-w-xs font-sans">
-                Mulai perjalanan kebugaran dan transformasi Anda hari ini
+            <p class="mt-1.5 text-xs text-[#565A66] font-medium font-sans max-w-xs">
+                Mulai gaya hidup sehatmu sekarang dengan penawaran membership eksklusif.
             </p>
         </div>
 
-        <!-- 2. Form Card Container (Token: Surface #FFFFFF, Radius 16px rounded-2xl, Border #E5E7EB, Shadow Subtle) -->
+        <!-- 2. Form Card Container (Light Mode & Blaze Orange) -->
         <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_4px_12px_rgba(0,0,0,0.06)] border border-[#E5E7EB]">
-            
-            <!-- Error Alert Banners -->
-            @if ($errors->any())
-                <div class="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800">
-                    <div class="flex items-center gap-2 font-bold mb-1">
-                        <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                        </svg>
-                        <span>Terdapat kesalahan pendaftaran:</span>
-                    </div>
-                    <ul class="list-disc list-inside space-y-0.5 text-rose-700">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('register') }}" class="space-y-3.5">
+            <form method="POST" action="{{ route('register') }}" class="space-y-4">
                 @csrf
 
-                <!-- Input: Nama Lengkap -->
-                <div class="space-y-1">
-                    <label for="name" class="block text-xs font-bold text-[#16151A]">
-                        Nama Lengkap
-                    </label>
-                    <div class="relative flex items-center">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                            </svg>
-                        </span>
-                        <input
-                            type="text"
-                            id="name"
-                            name="name"
-                            value="{{ old('name') }}"
-                            placeholder="Alex Pratama"
-                            required
-                            autofocus
-                            class="w-full pl-10 pr-4 py-2.5 bg-white border border-[#E5E7EB] rounded-[10px] text-xs sm:text-sm text-[#16151A] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5722] focus:border-transparent transition"
-                        />
-                    </div>
-                    <x-input-error :messages="$errors->get('name')" class="mt-0.5 text-xs" />
-                </div>
+                <!-- Nama Lengkap -->
+                <x-auth-input
+                    label="Nama Lengkap"
+                    icon="user"
+                    type="text"
+                    name="name"
+                    :value="old('name')"
+                    placeholder="Isi nama sesuai KTP"
+                    required
+                    autofocus />
 
-                <!-- Input: Alamat Email -->
-                <div class="space-y-1">
-                    <label for="email" class="block text-xs font-bold text-[#16151A]">
-                        Alamat Email
-                    </label>
-                    <div class="relative flex items-center">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                            </svg>
-                        </span>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            value="{{ old('email') }}"
-                            placeholder="alex@example.com"
-                            required
-                            class="w-full pl-10 pr-4 py-2.5 bg-white border border-[#E5E7EB] rounded-[10px] text-xs sm:text-sm text-[#16151A] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5722] focus:border-transparent transition"
-                        />
-                    </div>
-                    <x-input-error :messages="$errors->get('email')" class="mt-0.5 text-xs" />
-                </div>
-
-                <!-- Input: Nomor WhatsApp (+62 Prefix) -->
-                <div class="space-y-1">
-                    <label for="phone" class="block text-xs font-bold text-[#16151A]">
+                <!-- Nomor WhatsApp (+62 Prefix) -->
+                <div class="space-y-1.5">
+                    <label for="phone" class="block text-xs font-semibold text-gray-900">
                         Nomor WhatsApp
                     </label>
-                    <div class="relative flex items-center">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none gap-1.5 text-[#16151A] font-bold text-xs">
-                            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-                            </svg>
-                            <span>+62</span>
-                            <span class="text-gray-300">|</span>
-                        </div>
+                    <div class="flex rounded-xl overflow-hidden bg-gray-50 border border-gray-200 focus-within:ring-2 focus-within:ring-[#FF5722] focus-within:border-transparent transition">
+                        <span class="inline-flex items-center px-3.5 bg-gray-100 text-gray-700 text-sm font-semibold border-r border-gray-200 select-none">
+                            +62
+                        </span>
                         <input
-                            type="tel"
                             id="phone"
+                            type="tel"
                             name="phone"
                             value="{{ old('phone') }}"
-                            placeholder="812-3456-7890"
+                            placeholder="81234567890"
                             required
-                            class="w-full pl-20 pr-4 py-2.5 bg-white border border-[#E5E7EB] rounded-[10px] text-xs sm:text-sm text-[#16151A] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5722] focus:border-transparent transition"
+                            class="w-full px-3.5 py-3 bg-gray-50 text-sm text-gray-900 placeholder-gray-400 focus:outline-none border-none"
                         />
                     </div>
-                    <x-input-error :messages="$errors->get('phone')" class="mt-0.5 text-xs" />
+                    <x-input-error :messages="$errors->get('phone')" class="mt-1" />
                 </div>
 
-                <!-- Input: Kata Sandi -->
-                <div class="space-y-1" x-data="{ showPassword: false }">
-                    <div class="flex items-center justify-between">
-                        <label for="password" class="block text-xs font-bold text-[#16151A]">
-                            Kata Sandi
-                        </label>
-                        <span class="text-[10px] text-[#565A66]">Min. 8 karakter</span>
-                    </div>
-                    <div class="relative flex items-center">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                            </svg>
-                        </span>
-                        <input
-                            :type="showPassword ? 'text' : 'password'"
-                            id="password"
-                            name="password"
-                            placeholder="••••••••"
-                            required
-                            class="w-full pl-10 pr-10 py-2.5 bg-white border border-[#E5E7EB] rounded-[10px] text-xs sm:text-sm text-[#16151A] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5722] focus:border-transparent transition"
-                        />
-                        <button
-                            type="button"
-                            @click="showPassword = !showPassword"
-                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none cursor-pointer"
-                        >
-                            <svg x-show="!showPassword" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                            </svg>
-                            <svg x-show="showPassword" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
-                            </svg>
-                        </button>
-                    </div>
-                    <x-input-error :messages="$errors->get('password')" class="mt-0.5 text-xs" />
-                </div>
+                <!-- Alamat Email -->
+                <x-auth-input
+                    label="Alamat Email"
+                    icon="at"
+                    type="email"
+                    name="email"
+                    :value="old('email')"
+                    placeholder="nama@email.com"
+                    required />
 
-                <!-- Input: Konfirmasi Kata Sandi -->
-                <div class="space-y-1" x-data="{ showConfirmPassword: false }">
-                    <label for="password_confirmation" class="block text-xs font-bold text-[#16151A]">
-                        Konfirmasi Kata Sandi
-                    </label>
-                    <div class="relative flex items-center">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                            </svg>
-                        </span>
-                        <input
-                            :type="showConfirmPassword ? 'text' : 'password'"
-                            id="password_confirmation"
-                            name="password_confirmation"
-                            placeholder="••••••••"
-                            required
-                            class="w-full pl-10 pr-10 py-2.5 bg-white border border-[#E5E7EB] rounded-[10px] text-xs sm:text-sm text-[#16151A] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5722] focus:border-transparent transition"
-                        />
-                        <button
-                            type="button"
-                            @click="showConfirmPassword = !showConfirmPassword"
-                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none cursor-pointer"
-                        >
-                            <svg x-show="!showConfirmPassword" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                            </svg>
-                            <svg x-show="showConfirmPassword" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
+                <!-- Kata Sandi -->
+                <x-auth-input
+                    label="Kata Sandi"
+                    badge="Min. 8 karakter"
+                    icon="lock"
+                    type="password"
+                    name="password"
+                    placeholder="Masukkan kata sandi (min. 8 karakter)"
+                    required />
 
-                <!-- Checkbox Syarat & Ketentuan (Gambar 2: "Saya menyetujui Syarat & Ketentuan serta Kebijakan Privasi FitCore.") -->
+                <!-- Konfirmasi Kata Sandi -->
+                <x-auth-input
+                    label="Konfirmasi Kata Sandi"
+                    icon="lock"
+                    type="password"
+                    name="password_confirmation"
+                    placeholder="Ulangi kata sandi Anda"
+                    required />
+
+                <!-- Checkbox Kebijakan Privasi -->
                 <div class="pt-1">
-                    <label class="flex items-start gap-2.5 cursor-pointer">
+                    <label for="terms" class="flex items-start gap-2.5 cursor-pointer text-xs text-gray-700">
                         <input
+                            id="terms"
                             type="checkbox"
-                            required
                             name="terms"
-                            class="w-4 h-4 mt-0.5 text-[#FF5722] border-[#E5E7EB] rounded focus:ring-[#FF5722] shrink-0"
+                            required
+                            class="w-4 h-4 mt-0.5 rounded border-gray-300 text-[#FF5722] focus:ring-[#FF5722] shrink-0"
                         />
-                        <span class="text-[11px] text-[#565A66] leading-tight select-none font-sans">
-                            Saya menyetujui <a href="#" class="font-bold text-[#FF5722] hover:underline">Syarat & Ketentuan</a> serta <a href="#" class="font-bold text-[#FF5722] hover:underline">Kebijakan Privasi</a> FitCore.
+                        <span class="leading-snug">
+                            Saya sudah membaca dan menyetujui
+                            <a href="#" class="text-[#FF5722] font-semibold hover:underline">Syarat &amp; Ketentuan</a>
+                            serta
+                            <a href="#" class="text-[#FF5722] font-semibold hover:underline">Kebijakan Data Privasi</a> FitCore.
                         </span>
                     </label>
-                    <x-input-error :messages="$errors->get('terms')" class="mt-0.5 text-xs" />
+                    <x-input-error :messages="$errors->get('terms')" class="mt-1" />
                 </div>
 
-                <!-- Tombol Aksi: Daftar Member Sekarang (Pill Full Radius rounded-full, Blaze Orange #FF5722) -->
-                <div class="pt-2">
-                    <button
-                        type="submit"
-                        class="w-full py-3.5 px-6 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-orange-500/25 transition-all cursor-pointer"
-                    >
-                        <span>Daftar Member Sekarang</span>
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                <!-- Submit Button (Daftar Sekarang) -->
+                <div class="pt-1">
+                    <x-primary-button>
+                        Daftar Sekarang
+                    </x-primary-button>
+                </div>
+
+                <!-- Google Register -->
+                <div class="space-y-3 pt-1">
+                    <div class="relative flex items-center justify-center">
+                        <div class="border-t border-gray-200 w-full"></div>
+                        <span class="bg-white px-3 text-xs text-gray-400 font-medium uppercase tracking-wider">atau</span>
+                        <div class="border-t border-gray-200 w-full"></div>
+                    </div>
+
+                    <a href="{{ route('auth.google') }}"
+                       class="w-full flex items-center justify-center gap-3 px-4 py-3 border border-gray-300 rounded-full text-sm font-bold text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 transition shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FF5722] focus:ring-offset-2">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
                         </svg>
-                    </button>
-                </div>
-
-                <!-- Divider: ATAU DAFTAR DENGAN -->
-                <div class="relative flex py-2 items-center">
-                    <div class="flex-grow border-t border-[#E5E7EB]"></div>
-                    <span class="shrink-0 mx-3 text-[10px] font-bold text-[#565A66] tracking-wider uppercase">Atau Daftar Dengan</span>
-                    <div class="flex-grow border-t border-[#E5E7EB]"></div>
-                </div>
-
-                <!-- Tombol Social Register (Google & Apple Berdampingan per Gambar 2) -->
-                <div class="grid grid-cols-2 gap-3">
-                    <a
-                        href="{{ route('auth.google') }}"
-                        class="flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-[#E5E7EB] hover:bg-[#F6F6F7] rounded-xl text-xs font-bold text-[#16151A] transition shadow-xs"
-                    >
-                        <svg class="w-4 h-4" viewBox="0 0 24 24">
-                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
-                            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.04 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                        </svg>
-                        <span>Google</span>
+                        <span>Daftar dengan Google</span>
                     </a>
 
-                    <button
-                        type="button"
-                        class="flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-[#E5E7EB] hover:bg-[#F6F6F7] rounded-xl text-xs font-bold text-[#16151A] transition shadow-xs opacity-90 cursor-pointer"
-                    >
-                        <svg class="w-4 h-4 fill-current text-black" viewBox="0 0 24 24">
-                            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.66-.82 1.11-1.96.99-3.1-.96.04-2.12.64-2.8 1.44-.6.69-1.13 1.84-.99 2.95 1.07.08 2.14-.47 2.8-1.29z"/>
-                        </svg>
-                        <span>Apple</span>
-                    </button>
+                    @error('google')
+                        <p class="text-xs text-[#FF5722] text-center font-medium mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
+                <!-- Link Login Mobile -->
+                <div class="text-center text-xs text-gray-600 pt-2">
+                    <span>Sudah memiliki akun? <a href="{{ route('mobile.login') }}" class="text-[#FF5722] font-bold hover:underline">Masuk di sini</a></span>
+                </div>
             </form>
-        </div>
-
-        <!-- 3. Bottom Link: Login (Gambar 2) -->
-        <p class="mt-4 text-center text-xs text-[#565A66] font-medium font-sans">
-            Sudah punya akun?
-            <a href="{{ url('/m/login') }}" class="font-bold text-[#FF5722] hover:text-[#E64A19] ml-1 transition">
-                Masuk di Sini
-            </a>
-        </p>
-
-        <!-- 4. Security Encryption Badge (Gambar 2) -->
-        <div class="mt-4 flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-gray-200/60 text-[#565A66] max-w-xs mx-auto">
-            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-            </svg>
-            <span class="text-[10px] sm:text-[11px] font-semibold text-[#16151A] leading-tight font-sans">
-                Data Anda terlindungi dengan enkripsi end-to-end 256-bit
-            </span>
         </div>
 
     </div>
