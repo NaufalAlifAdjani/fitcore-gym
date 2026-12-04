@@ -24,13 +24,13 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             'Akses Check-in QR FitCore',
         ];
     }
+    $limits = \App\Services\ImageUploadService::getUploadLimits();
 @endphp
 
 <x-layouts.mobile-app title="Checkout Paket - FitCore Athletic" active-tab="packages">
     <div x-data="{
         selectedBankId: '{{ $defaultBankId }}',
         banks: {{ json_encode($banks) }},
-        previewUrl: null,
         copied: false,
         get currentBank() {
             return this.banks.find(b => b.id == this.selectedBankId) || this.banks[0] || {};
@@ -40,29 +40,6 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 navigator.clipboard.writeText(this.currentBank.account_number);
                 this.copied = true;
                 setTimeout(() => this.copied = false, 2000);
-            }
-        },
-        errorMessage: '',
-        handleImageChange(event) {
-            const file = event.target.files[0];
-            this.errorMessage = '';
-            if (file) {
-                const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
-                if (!allowedTypes.includes(file.type)) {
-                    this.errorMessage = 'Format berkas tidak didukung. Harap pilih gambar JPG, JPEG, PNG, atau WEBP.';
-                    event.target.value = '';
-                    this.previewUrl = null;
-                    return;
-                }
-                if (file.size > 2 * 1024 * 1024) {
-                    this.errorMessage = 'Ukuran berkas melebihi 2 MB. Silakan pilih berkas yang lebih kecil.';
-                    event.target.value = '';
-                    this.previewUrl = null;
-                    return;
-                }
-                this.previewUrl = URL.createObjectURL(file);
-            } else {
-                this.previewUrl = null;
             }
         }
     }" class="space-y-4">
@@ -212,7 +189,17 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         <form action="{{ route('member.membership.process-payment', $package->id) }}"
               method="POST"
               enctype="multipart/form-data"
-              class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-4">
+              class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-4"
+              x-data="imageUploader({
+                  fieldName: 'proof_image',
+                  requireFile: true,
+                  subjectLabel: 'bukti transfer',
+                  titlePrefix: 'Bukti Pembayaran',
+                  dimensionSteps: [1440, 1200, 960, 720, 540],
+                  maxBytes: {{ $limits['effective_max_bytes'] }},
+                  maxLabel: @js($limits['effective_max_label'])
+              })"
+              x-on:submit="submitForm($event, $refs.proofInput)">
             @csrf
             <input type="hidden" name="bank_id" :value="selectedBankId">
             <input type="hidden" name="unique_code" value="{{ $uniqueCode }}">
@@ -249,33 +236,37 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                            id="proof_image"
                            accept="image/jpeg,image/png,image/jpg,image/webp"
                            required
-                           @change="handleImageChange"
+                           x-ref="proofInput"
+                           x-on:change="handleFileChange($event)"
                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
 
                     <!-- Preview Mode -->
-                    <template x-if="previewUrl">
+                    <template x-if="photoPreview">
                         <div class="space-y-2">
-                            <img :src="previewUrl" alt="Preview Bukti Transfer" class="max-h-40 mx-auto rounded-lg shadow-sm border border-[#E5E7EB] object-contain">
-                            <span class="text-[10px] text-emerald-600 font-bold block">✓ Gambar berhasil dipilih. Ketuk untuk mengganti.</span>
+                            <img :src="photoPreview" alt="Preview Bukti Transfer" class="max-h-40 mx-auto rounded-lg shadow-sm border border-[#E5E7EB] object-contain">
+                            <span class="text-[10px] text-emerald-600 font-bold block" x-text="statusMessage || '✓ Gambar berhasil dipilih. Ketuk untuk mengganti.'">✓ Gambar berhasil dipilih. Ketuk untuk mengganti.</span>
                         </div>
                     </template>
 
                     <!-- Placeholder Mode -->
-                    <template x-if="!previewUrl">
+                    <template x-if="!photoPreview">
                         <div class="space-y-1.5 py-2">
                             <div class="w-10 h-10 rounded-xl bg-white text-[#FF5722] border border-[#E5E7EB] flex items-center justify-center mx-auto shadow-xs">
                                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                             </div>
-                            <span class="block text-xs font-bold text-[#16151A]">Ambil Foto / Pilih dari Galeri</span>
-                            <span class="block text-[10px] text-[#565A66]">Mendukung JPG, JPEG, PNG, WEBP (Maksimal 2MB)</span>
+                            <span class="block text-xs font-bold text-[#16151A]" x-text="isCompressing ? 'Mengompres foto...' : 'Ambil Foto / Pilih dari Galeri'">Ambil Foto / Pilih dari Galeri</span>
+                            <span class="block text-[10px] text-[#565A66]">Format JPG, JPEG, PNG, WEBP (Maks {{ $limits['effective_max_label'] }}, otomatis dikompres)</span>
                         </div>
                     </template>
                 </div>
 
                 <!-- Pesan Error Client-Side -->
                 <p x-show="errorMessage" x-text="errorMessage" class="mt-2 text-xs text-rose-600 font-bold" x-cloak></p>
+                @error('proof_image')
+                    <p class="mt-1 text-xs text-rose-600 font-bold">{{ $message }}</p>
+                @enderror
             </div>
 
             <!-- Checkbox Kebijakan & Kebenaran Data -->
@@ -290,8 +281,9 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             <!-- Tombol Aksi Utama Pill (DESIGN.md Blaze Orange) -->
             <div class="pt-2">
                 <button type="submit"
-                        class="w-full py-3.5 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-orange-500/25 flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.98]">
-                    <span>Kirim Bukti Pembayaran</span>
+                        x-bind:disabled="isCompressing || isSubmitting"
+                        class="w-full py-3.5 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-orange-500/25 flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.98] disabled:opacity-60">
+                    <span x-text="isSubmitting ? 'Mengirim...' : (isCompressing ? 'Mengompres...' : 'Kirim Bukti Pembayaran')">Kirim Bukti Pembayaran</span>
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                     </svg>

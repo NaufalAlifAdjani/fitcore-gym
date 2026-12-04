@@ -33,7 +33,7 @@
           enctype="multipart/form-data"
           class="mt-6 space-y-6"
           x-data="avatarUploader({ maxBytes: {{ $limits['effective_max_bytes'] }}, maxLabel: @js($limits['effective_max_label']) })"
-          x-on:submit="validateBeforeSubmit($event, $refs.photo)">
+          x-on:submit="submitForm($event, $refs.photo)">
         @csrf
         @method('patch')
 
@@ -54,24 +54,39 @@
                 </div>
 
                 <!-- Live Preview -->
-                <div x-show="photoPreview" style="display: none;" class="shrink-0">
-                    <span class="block h-16 w-16 rounded-full bg-cover bg-no-repeat bg-center border-2 border-[#FF5722] shadow-sm"
-                          :style="'background-image: url(\'' + photoPreview + '\');'">
-                    </span>
-                </div>
+                <template x-if="photoPreview">
+                    <div class="relative shrink-0">
+                        <img :src="photoPreview"
+                             alt="Preview Foto Profil"
+                             class="h-16 w-16 rounded-full object-cover border-2 border-[#FF5722] shadow-sm">
+                        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#FF5722] text-white text-[9px] font-bold leading-none shadow-xs">
+                            Baru
+                        </span>
+                    </div>
+                </template>
 
                 <div class="min-w-0">
                     <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"
                            x-ref="photo"
                            x-on:change="handleFileChange($event)" />
 
-                    <button type="button" x-on:click="$refs.photo.click()" x-bind:disabled="isCompressing" class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#16151A] hover:bg-slate-50 shadow-xs cursor-pointer transition disabled:opacity-60">
-                        <svg class="w-4 h-4 text-[#565A66]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <span x-text="isCompressing ? 'Mengompres foto...' : @js($user->avatar_url ? __('Ganti Foto') : __('Pilih Foto Profil'))"></span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" x-on:click="$refs.photo.click()" x-bind:disabled="isCompressing || isSubmitting" class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#16151A] hover:bg-slate-50 shadow-xs cursor-pointer transition disabled:opacity-60">
+                            <svg class="w-4 h-4 text-[#565A66]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span x-text="isCompressing ? 'Mengompres foto...' : @js($user->avatar_url ? __('Ganti Foto') : __('Pilih Foto Profil'))"></span>
+                        </button>
+
+                        <button type="button"
+                                x-show="photoPreview && !isCompressing && !isSubmitting"
+                                x-cloak
+                                x-on:click="clearFile($refs.photo)"
+                                class="inline-flex items-center px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/70 text-xs font-semibold text-rose-600 hover:bg-rose-100 cursor-pointer transition">
+                            Batal
+                        </button>
+                    </div>
                     <p class="text-[11px] text-[#565A66] mt-1">
                         Format: JPG, PNG, WEBP (Batas server: {{ $limits['effective_max_label'] }}, otomatis dikompres sebelum unggah).
                         @if ($user->role === 'member')
@@ -177,7 +192,9 @@
         @endif
 
         <div class="flex items-center gap-4">
-            <x-primary-button x-bind:disabled="isCompressing">{{ __('Save') }}</x-primary-button>
+            <x-primary-button x-bind:disabled="isCompressing || isSubmitting">
+                <span x-text="isSubmitting ? 'Menyimpan...' : @js(__('Save'))"></span>
+            </x-primary-button>
 
             @if (session('status') === 'profile-updated')
                 <p

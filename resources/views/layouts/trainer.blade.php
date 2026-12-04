@@ -257,6 +257,7 @@
         </div>
 
         <x-email-verified-modal />
+        <x-avatar-error-modal />
     </div>
     @livewireScriptConfig
     @stack('scripts')

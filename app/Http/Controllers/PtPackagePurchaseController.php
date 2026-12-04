@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Models\PtPackage;
 use App\Models\User;
 use App\Notifications\AdminNewPaymentNotification;
+use App\Services\ImageUploadService;
 use App\Services\PtPackageEligibilityService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,7 @@ class PtPackagePurchaseController extends Controller
 {
     public function __construct(
         private readonly PtPackageEligibilityService $eligibilityService,
+        private readonly ImageUploadService $imageUploadService,
     ) {}
 
     /**
@@ -363,58 +365,72 @@ class PtPackagePurchaseController extends Controller
     /**
      * Proses kirim bukti pembayaran (Langkah 4)
      */
-    public function submitPaymentProof(Request $request, $paymentId = null): RedirectResponse
+    public function submitPaymentProof(Request $request, $paymentId = null): RedirectResponse|JsonResponse
     {
+        $limits = ImageUploadService::getUploadLimits();
+
         $request->validate([
-            'proof_image' => ['required', 'file', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
+            'proof_image' => ['required', 'file', 'image', 'mimes:jpeg,jpg,png,webp', 'max:'.$limits['effective_max_kb']],
             'sender_name' => ['required', 'string', 'max:255'],
             'sender_bank' => ['nullable', 'string', 'max:255'],
         ], [
             'proof_image.required' => 'Foto atau berkas bukti transfer wajib diunggah.',
             'proof_image.image' => 'Berkas bukti pembayaran harus berupa gambar.',
             'proof_image.mimes' => 'Format berkas bukti pembayaran harus berupa JPG, JPEG, PNG, atau WEBP.',
-            'proof_image.max' => 'Ukuran berkas bukti pembayaran maksimal 2 MB.',
+            'proof_image.max' => "Ukuran berkas bukti pembayaran maksimal {$limits['effective_max_label']}.",
+            'proof_image.uploaded' => "Berkas bukti pembayaran gagal diunggah karena melebihi batas maksimal server ({$limits['effective_max_label']}).",
             'sender_name.required' => 'Nama pengirim / pemilik rekening wajib diisi.',
         ]);
 
+        $payment = ($paymentId && is_numeric($paymentId))
+            ? Payment::find($paymentId)
+            : null;
+
         $file = $request->file('proof_image');
-        $proofPath = $file ? $file->store('payment-proofs', 'public') : null;
+        $proofPath = $file
+            ? $this->imageUploadService->storeCompressedPaymentProof(
+                file: $file,
+                directory: 'payment-proofs',
+                oldProofPath: $payment?->proof_image_path,
+                fallbackToRawStore: true
+            )
+            : null;
         $proofUrl = $proofPath ? Storage::url($proofPath) : null;
         $bankSender = $request->filled('sender_bank')
             ? $request->input('sender_name').' ('.$request->input('sender_bank').')'
             : $request->input('sender_name');
 
-        $payment = null;
-        if ($paymentId && is_numeric($paymentId)) {
-            $payment = Payment::find($paymentId);
-            if ($payment) {
-                $payment->update([
-                    'proof_image_path' => $proofPath,
-                    'proof_image_url' => $proofUrl,
-                    'bank_sender' => $bankSender,
-                    'transfer_date' => now(),
-                ]);
+        if ($payment) {
+            $payment->update([
+                'proof_image_path' => $proofPath,
+                'proof_image_url' => $proofUrl,
+                'bank_sender' => $bankSender,
+                'transfer_date' => now(),
+            ]);
 
-                $admins = User::where('role', 'admin')->get();
-                if ($admins->isNotEmpty()) {
-                    Notification::send($admins, new AdminNewPaymentNotification($payment));
-                }
+            $admins = User::where('role', 'admin')->get();
+            if ($admins->isNotEmpty()) {
+                Notification::send($admins, new AdminNewPaymentNotification($payment));
             }
         }
 
         $isMobile = $this->isMobileFlow($request);
+        $successMessage = 'Bukti pembayaran berhasil diunggah! Tim finance akan memverifikasi dalam 1×24 jam.';
+        $redirectUrl = $payment
+            ? route($isMobile ? 'mobile.member.packages.payment-status' : 'member.membership.payment-status', $payment->id)
+            : route($this->ptPackagesIndexRoute($request));
 
-        if ($payment) {
-            $targetRoute = $isMobile
-                ? 'mobile.member.packages.payment-status'
-                : 'member.membership.payment-status';
+        if ($request->expectsJson()) {
+            $request->session()->flash('success', $successMessage);
 
-            return redirect()->route($targetRoute, $payment->id)
-                ->with('success', 'Bukti pembayaran berhasil diunggah! Tim finance akan memverifikasi dalam 1×24 jam.');
+            return response()->json([
+                'status' => 'success',
+                'message' => $successMessage,
+                'redirect' => $redirectUrl,
+            ]);
         }
 
-        return redirect()->route($this->ptPackagesIndexRoute($request))
-            ->with('success', 'Bukti pembayaran berhasil diunggah! Tim finance akan memverifikasi dalam 1×24 jam.');
+        return redirect()->to($redirectUrl)->with('success', $successMessage);
     }
 
     /**
@@ -474,7 +490,11 @@ class PtPackagePurchaseController extends Controller
 
         $proofPath = null;
         if ($request->hasFile('proof_image')) {
-            $proofPath = $request->file('proof_image')->store('payment-proofs', 'public');
+            $proofPath = $this->imageUploadService->storeCompressedPaymentProof(
+                file: $request->file('proof_image'),
+                directory: 'payment-proofs',
+                fallbackToRawStore: true
+            );
         }
 
         [$payment, $quota] = DB::transaction(function () use (

@@ -175,6 +175,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
     <!-- Global Toast -->
     <x-toast />
+    <x-avatar-error-modal />
 
     @livewireScriptConfig
     @stack('scripts')

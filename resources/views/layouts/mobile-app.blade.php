@@ -204,6 +204,7 @@
     <!-- Global Toast & Verification Modal -->
     <x-toast />
     <x-email-verified-modal />
+    <x-avatar-error-modal />
 
     @livewireScriptConfig
     @stack('scripts')

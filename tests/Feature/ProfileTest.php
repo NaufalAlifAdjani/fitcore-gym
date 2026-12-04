@@ -181,10 +181,17 @@ class ProfileTest extends TestCase
         $user = User::factory()->create();
 
         $jsonResponse = $this->actingAs($user)->postJson('/_test-post-too-large');
-        $jsonResponse->assertStatus(413)->assertJsonStructure(['message']);
+        $jsonResponse->assertStatus(413)->assertJsonStructure(['message', 'errors' => ['avatar']]);
 
         $webResponse = $this->actingAs($user)->from('/profile')->post('/_test-post-too-large');
         $webResponse->assertRedirect('/profile')->assertSessionHasErrors('avatar');
+
+        Route::post('/_test-payment-post-too-large', function () {
+            throw new PostTooLargeException('Content too large');
+        })->middleware('web');
+
+        $paymentJsonResponse = $this->actingAs($user)->postJson('/_test-payment-post-too-large');
+        $paymentJsonResponse->assertStatus(413)->assertJsonStructure(['message', 'errors' => ['proof_image']]);
     }
 
     public function test_trainer_can_view_and_update_profile_settings_on_desktop_and_mobile(): void
@@ -246,5 +253,36 @@ class ProfileTest extends TestCase
 
         $this->assertSame('Coach Dika Mobile', $trainer->fresh()->name);
         $this->assertSame('Functional Training', $trainer->trainerProfile->fresh()->specialization);
+    }
+
+    public function test_profile_photo_update_returns_json_redirect_when_requested(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['role' => 'member']);
+        $file = UploadedFile::fake()->image('avatar.jpg', 400, 400);
+
+        $response = $this
+            ->actingAs($user)
+            ->postJson('/profile', [
+                '_method' => 'PATCH',
+                'from_mobile' => '1',
+                'name' => 'Member JSON',
+                'email' => $user->email,
+                'avatar' => $file,
+            ]);
+
+        $response
+            ->assertOk()
+            ->assertJson([
+                'status' => 'profile-updated',
+                'redirect' => route('mobile.member.profile.index'),
+            ])
+            ->assertSessionHas('status', 'profile-updated');
+
+        $user->refresh();
+        $this->assertSame('Member JSON', $user->name);
+        $this->assertNotNull($user->avatar);
+        Storage::disk('public')->assertExists($user->avatar);
     }
 }
