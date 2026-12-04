@@ -481,4 +481,85 @@ class CheckInTest extends TestCase
             ->assertSee($member->avatar_url, false)
             ->assertSee($member->name);
     }
+
+    /**
+     * TC-12: Manual check-in by member_code (case-insensitive, with/without # or ID: prefix) -> succeeds.
+     */
+    public function test_manual_check_in_by_member_code_succeeds(): void
+    {
+        $admin = $this->adminUser();
+        $member = User::factory()->create([
+            'role' => 'member',
+            'avatar' => 'avatars/manual-member.jpg',
+        ]);
+        MemberProfile::create([
+            'user_id' => $member->id,
+            'member_code' => '#FC-4321',
+        ]);
+        $this->activeMembership($member);
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.checkin.store'), ['qr_token' => 'id: fc-4321']);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'method' => 'manual',
+                'member_code' => '#FC-4321',
+            ]);
+
+        $this->assertDatabaseHas('check_ins', [
+            'member_id' => $member->id,
+            'method' => 'manual',
+            'checked_by' => $admin->id,
+        ]);
+    }
+
+    /**
+     * TC-13: Manual check-in by member email -> succeeds and enforces cooldown.
+     */
+    public function test_manual_check_in_by_email_succeeds_and_enforces_cooldown(): void
+    {
+        $admin = $this->adminUser();
+        $member = $this->memberWithProfile(['email' => 'member.manual@fitcore.test']);
+        $this->activeMembership($member);
+
+        $first = $this->actingAs($admin)
+            ->postJson(route('admin.checkin.store'), ['qr_token' => 'MEMBER.MANUAL@fitcore.test']);
+
+        $first->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'method' => 'manual',
+            ]);
+
+        $second = $this->actingAs($admin)
+            ->postJson(route('admin.checkin.store'), ['qr_token' => 'member.manual@fitcore.test']);
+
+        $second->assertStatus(429)
+            ->assertJson(['success' => false]);
+    }
+
+    /**
+     * TC-14: Manual check-in still rejects member without profile photo or active membership.
+     */
+    public function test_manual_check_in_rejects_member_without_photo(): void
+    {
+        $admin = $this->adminUser();
+        $member = User::factory()->create([
+            'role' => 'member',
+            'avatar' => null,
+        ]);
+        MemberProfile::create([
+            'user_id' => $member->id,
+            'member_code' => 'MEM998877',
+        ]);
+        $this->activeMembership($member);
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.checkin.store'), ['qr_token' => 'MEM998877']);
+
+        $response->assertStatus(422)
+            ->assertJson(['success' => false]);
+    }
 }

@@ -3,22 +3,30 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\ProfilePhotoService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+    public function __construct(
+        private readonly ProfilePhotoService $profilePhotoService
+    ) {}
+
     /**
      * Display the user's profile form.
      */
     public function edit(Request $request): View
     {
+        $user = $request->user()->load(['memberProfile', 'trainerProfile']);
+
         return view('profile.edit', [
-            'user' => $request->user(),
+            'user' => $user,
+            'uploadLimits' => ProfilePhotoService::getUploadLimits(),
         ]);
     }
 
@@ -49,22 +57,22 @@ class ProfileController extends Controller
             'activeMembership' => $activeMembership,
             'maxEndDate' => $maxEndDate,
             'memberProfile' => $memberProfile,
+            'uploadLimits' => ProfilePhotoService::getUploadLimits(),
         ]);
     }
 
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request): RedirectResponse|JsonResponse
     {
         $user = $request->user();
-        if ($request->hasFile('avatar')) {
-            if ($user->avatar && ! str_starts_with($user->avatar, 'http') && Storage::disk('public')->exists($user->avatar)) {
-                Storage::disk('public')->delete($user->avatar);
-            }
 
-            $path = $request->file('avatar')->store('avatars', 'public');
-            $user->avatar = $path;
+        if ($request->hasFile('avatar')) {
+            $user->avatar = $this->profilePhotoService->storeCompressedAvatar(
+                $request->file('avatar'),
+                $user->avatar
+            );
         }
 
         $user->fill($request->safe()->only(['name', 'email', 'phone']));
@@ -93,13 +101,49 @@ class ProfileController extends Controller
                     ], $profileAttributes));
                 }
             }
+        } elseif ($user->role === 'trainer') {
+            $trainerAttributes = [];
+            if ($request->has('specialization')) {
+                $specialization = trim((string) $request->input('specialization', ''));
+                $trainerAttributes['specialization'] = $specialization !== '' ? $specialization : null;
+            }
+            if ($request->has('experience')) {
+                $trainerAttributes['experience'] = (int) $request->input('experience', 0);
+            }
+            if ($request->has('bio')) {
+                $bio = trim((string) $request->input('bio', ''));
+                $trainerAttributes['bio'] = $bio !== '' ? $bio : null;
+            }
+
+            if (! empty($trainerAttributes)) {
+                $user->trainerProfile()->updateOrCreate(
+                    ['user_id' => $user->id],
+                    $trainerAttributes
+                );
+            }
         }
 
-        if (str_contains($request->header('referer', ''), '/m/')) {
-            return Redirect::route('mobile.member.profile.index')->with('status', 'profile-updated');
+        $redirectUrl = route('profile.edit');
+
+        if (str_contains($request->header('referer', ''), '/m/') || $request->boolean('from_mobile')) {
+            $targetRoute = $user->role === 'trainer'
+                ? 'mobile.trainer.profile.index'
+                : 'mobile.member.profile.index';
+
+            $redirectUrl = route($targetRoute);
         }
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        if ($request->expectsJson()) {
+            $request->session()->flash('status', 'profile-updated');
+
+            return response()->json([
+                'status' => 'profile-updated',
+                'message' => 'Informasi profil berhasil diperbarui!',
+                'redirect' => $redirectUrl,
+            ]);
+        }
+
+        return Redirect::to($redirectUrl)->with('status', 'profile-updated');
     }
 
     /**

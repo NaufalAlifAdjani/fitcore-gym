@@ -53,5 +53,6 @@
 
         <x-toast />
         <x-email-verified-modal />
+        <x-avatar-error-modal />
     </body>
 </html>

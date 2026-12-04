@@ -64,7 +64,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             <div class="flex items-start justify-between border-b border-[#E5E7EB] pb-2.5">
                 <div>
                     <span class="inline-flex px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-orange-50 text-[#FF5722] border border-orange-200">
-                        {{ $sessionCount }} SESI PERSONAL TRAINER
+                        {{ $sessionCount }} SESI PT • MASA AKTIF {{ $validityDays ?? 30 }} HARI
                     </span>
                     <h2 class="font-poppins font-black text-base text-[#16151A] mt-1">
                         {{ $packageName }}

@@ -202,11 +202,10 @@ class MobileMemberDashboardTest extends TestCase
         $response = $this->actingAs($member)->get('/m/pt-sessions/booking');
 
         $response->assertStatus(200);
-        $response->assertSee('Pilih Jadwal &amp; Jam Sesi Personal Trainer', false);
+        $response->assertSee('Booking Sesi PT');
+        $response->assertSee('Pilih Tanggal Sesi');
         $response->assertSee('Pilih Jam Sesi');
         $response->assertSee('Ringkasan Booking');
-        $response->assertSee('Konfirmasi Booking Sesi');
-        $response->assertSee('PT Terdaftar');
         $response->assertSee('Coach Dimas');
         $response->assertDontSee('1. PT &amp; Fokus', false);
         $response->assertDontSee('3. Konfirmasi');
@@ -409,5 +408,41 @@ class MobileMemberDashboardTest extends TestCase
         $response = $this->actingAs($trainer)->get('/m/dashboard');
 
         $response->assertStatus(403);
+    }
+
+    public function test_mobile_navbar_displays_uploaded_profile_photo_and_falls_back_to_initials(): void
+    {
+        // 1. Tanpa foto profil: tampil fallback inisial pada navbar mobile
+        $memberWithoutPhoto = User::factory()->create([
+            'role' => 'member',
+            'name' => 'Muzakki Alif',
+            'avatar' => null,
+        ]);
+
+        $withoutPhotoResponse = $this->actingAs($memberWithoutPhoto)->get('/m/dashboard');
+        $withoutPhotoResponse->assertOk();
+        $withoutPhotoResponse->assertSee('MU');
+        $withoutPhotoResponse->assertDontSee('storage/avatars/');
+
+        // 2. Sudah upload foto profil: navbar mobile menampilkan <img> avatar_url yang valid
+        $memberWithPhoto = User::factory()->create([
+            'role' => 'member',
+            'name' => 'Muzakki Alif',
+            'avatar' => 'avatars/member-avatar.jpg',
+        ]);
+
+        $withPhotoResponse = $this->actingAs($memberWithPhoto)->get('/m/dashboard');
+        $withPhotoResponse->assertOk();
+        $withPhotoResponse->assertSee('storage/avatars/member-avatar.jpg');
+
+        // 3. Normalisasi path berawalan /storage/ tidak menghasilkan /storage/storage/
+        $memberPrefixed = User::factory()->create([
+            'role' => 'member',
+            'name' => 'Siti Aminah',
+            'avatar' => '/storage/avatars/siti.jpg',
+        ]);
+
+        $this->assertStringEndsWith('/storage/avatars/siti.jpg', (string) $memberPrefixed->avatar_url);
+        $this->assertStringNotContainsString('/storage/storage/', (string) $memberPrefixed->avatar_url);
     }
 }

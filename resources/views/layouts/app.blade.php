@@ -93,23 +93,24 @@
                         </div>
                     </div>
 
-                    <!-- Main Content Area -->
-                    <main class="flex-1 min-w-0 flex flex-col">
-                        <x-toast />
-                        {{ $slot }}
-                    </main>
+                    <!-- Main Content Area & Footer -->
+                    <div class="flex-1 min-w-0 flex flex-col">
+                        <main class="flex-1">
+                            {{ $slot }}
+                        </main>
 
-                    <!-- Trainer Footer -->
-                    <footer class="mt-auto border-t border-[#E5E7EB] bg-white py-4 px-6 sm:px-10">
-                        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#565A66] max-w-7xl mx-auto">
-                            <p>© {{ date('Y') }} FitCore Athletic Gym Indonesia. Seluruh Hak Cipta Dilindungi.</p>
-                            <div class="flex items-center gap-6">
-                                <span class="text-gray-400">Personal Trainer Portal</span>
-                                <a href="#" class="hover:text-[#FF5722] transition">SOP Pelatih</a>
-                                <a href="#" class="hover:text-[#FF5722] transition">Bantuan</a>
+                        <!-- Trainer Footer -->
+                        <footer class="mt-auto border-t border-[#E5E7EB] bg-white py-4 px-6 sm:px-10">
+                            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#565A66] max-w-7xl mx-auto">
+                                <p>© {{ date('Y') }} FitCore Athletic Gym Indonesia. Seluruh Hak Cipta Dilindungi.</p>
+                                <div class="flex items-center gap-6">
+                                    <span class="text-gray-400">Personal Trainer Portal</span>
+                                    <a href="#" class="hover:text-[#FF5722] transition">SOP Pelatih</a>
+                                    <a href="#" class="hover:text-[#FF5722] transition">Bantuan</a>
+                                </div>
                             </div>
-                        </div>
-                    </footer>
+                        </footer>
+                    </div>
                 </div>
             @else
                 <!-- Member Navbar -->
@@ -204,7 +205,9 @@
                 </section>
             </div>
 
+            <x-toast />
             <x-email-verified-modal />
+            <x-avatar-error-modal />
         </div>
 
         @livewireScriptConfig

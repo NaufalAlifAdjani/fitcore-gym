@@ -115,7 +115,7 @@ class GoogleAuthController extends Controller
             ]);
 
             return redirect()->route('login')->withErrors([
-                'google' => 'Terjadi kendala saat memproses login Google: '.$errorMessage,
+                'google' => 'Terjadi kendala saat memproses login Google. Silakan coba beberapa saat lagi.',
             ]);
         }
     }

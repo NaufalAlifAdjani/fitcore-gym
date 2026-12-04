@@ -236,7 +236,14 @@ class MobileTrainerTest extends TestCase
         $response->assertSee('Coach Sarah');
         $response->assertSee('sarah@fitcore.test');
         $response->assertSee('Fat Loss Specialist');
+        $response->assertSee('Pengaturan Profil');
+        $response->assertSee('Simpan Perubahan');
         $response->assertSee('Keluar dari Akun');
+
+        $passwordTabResponse = $this->actingAs($trainer)->get(route('mobile.trainer.profile.index', ['tab' => 'password']));
+        $passwordTabResponse->assertStatus(200)
+            ->assertSee('Ganti Kata Sandi')
+            ->assertSee('Perbarui Kata Sandi');
     }
 
     public function test_trainer_on_mobile_is_auto_redirected_from_desktop_routes(): void

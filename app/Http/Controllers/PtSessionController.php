@@ -7,6 +7,7 @@ use App\Exceptions\PtBookingException;
 use App\Http\Requests\StorePtSessionRequest;
 use App\Http\Requests\UpdatePtSessionRequest;
 use App\Models\MemberPtQuota;
+use App\Models\Membership;
 use App\Models\PtSession;
 use App\Models\User;
 use App\Services\PtSessionService;
@@ -116,12 +117,23 @@ class PtSessionController extends Controller
             ->orderBy('end_date', 'asc')
             ->first();
 
-        // PT terkunci dari kuota aktif FIFO atau penugasan Admin di profil member.
+        // PT terkunci dari kuota aktif FIFO, penugasan Admin di profil member, atau pembayaran paket PT terverifikasi.
         // Abaikan query parameter ?trainer_id=... agar member tidak bisa mengganti PT saat booking.
         $lockedTrainer = $user->getLockedPtTrainer($quota);
         $isTrainerLocked = $lockedTrainer !== null;
         $trainer = $lockedTrainer;
 
+        // 2. Query param trainer_id hanya jika belum memiliki pelatih terkunci
+        $selectedTrainerId = $request->query('trainer_id');
+        if (! $trainer && $selectedTrainerId) {
+            $trainer = User::where('role', 'trainer')
+                ->where('id', $selectedTrainerId)
+                ->whereHas('trainerProfile')
+                ->with('trainerProfile')
+                ->first();
+        }
+
+        // 3. Fallback jika belum ada pelatih terikat
         if (! $trainer) {
             $trainer = User::where('role', 'trainer')
                 ->whereHas('trainerProfile')
@@ -138,11 +150,18 @@ class PtSessionController extends Controller
             ? collect([$trainer])
             : ($trainer ? collect([$trainer]) : collect());
 
+        $activeMembership = Membership::where('member_id', $user->id)
+            ->where('status', 'active')
+            ->whereDate('end_date', '>=', now()->toDateString())
+            ->latest('end_date')
+            ->first();
+
         return view('member.pt-sessions.create', [
             'quota' => $quota,
             'trainer' => $trainer,
             'trainers' => $trainers,
             'isTrainerLocked' => $isTrainerLocked,
+            'activeMembership' => $activeMembership,
         ]);
     }
 
@@ -157,8 +176,16 @@ class PtSessionController extends Controller
                 $request->validated()
             );
 
+            $isMobile = $request->input('redirect_to') === 'mobile'
+                || $request->filled('from_mobile')
+                || str_contains((string) $request->header('referer'), '/m/');
+
+            $redirectRoute = $isMobile
+                ? 'mobile.member.pt-sessions.index'
+                : 'pt-sessions.index';
+
             return redirect()
-                ->route('pt-sessions.index', [
+                ->route($redirectRoute, $isMobile ? [] : [
                     'd' => $session->session_date->toDateString(),
                     'm' => 'tasks',
                     'booked' => $session->id,

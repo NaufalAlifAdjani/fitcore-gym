@@ -67,15 +67,17 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             <div class="relative" x-data="{ profileOpen: false }">
                 <button type="button" @click="profileOpen = !profileOpen" class="relative block cursor-pointer focus:outline-none" title="Menu Profil">
                     @php
-                        $userFirstName = strtolower(explode(' ', trim(str_replace('Coach ', '', auth()->user()->name ?? '')))[0] ?? '');
-                        $userPhoto = ($userFirstName && file_exists(public_path("images/trainers/coach-{$userFirstName}.jpg")))
-                            ? asset("images/trainers/coach-{$userFirstName}.jpg")
-                            : (auth()->user()->trainerProfile?->photo_path ? asset('storage/' . auth()->user()->trainerProfile->photo_path) : null);
+                        $trainerNavUser = auth()->user();
+                        $userFirstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $trainerNavUser?->name ?? '')))[0] ?? '');
+                        $userPhoto = $trainerNavUser?->avatar_url
+                            ?? (($userFirstName && file_exists(public_path("images/trainers/coach-{$userFirstName}.jpg")))
+                                ? asset("images/trainers/coach-{$userFirstName}.jpg")
+                                : null);
                     @endphp
                     @if ($userPhoto)
-                        <img src="{{ $userPhoto }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shadow-xs">
+                        <img src="{{ $userPhoto }}" alt="{{ $trainerNavUser?->name ?? 'Trainer' }}" class="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shadow-xs">
                     @else
-                        <x-avatar-initial :initials="auth()->user()->name ?? 'PT'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-xs" />
+                        <x-avatar-initial :initials="$trainerNavUser?->name ?? 'PT'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-xs" />
                     @endif
                 </button>
 
@@ -89,12 +91,12 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         <p class="truncate text-xs font-bold text-[#16151A]">{{ Auth::user()?->name }}</p>
                     </div>
 
-                    <a href="{{ route('profile.edit') }}"
+                    <a href="{{ route('mobile.trainer.profile.index') }}"
                         class="block rounded-xl px-3 py-2 text-xs font-semibold text-[#565A66] hover:bg-orange-50/70 hover:text-[#16151A] transition-colors">
                         Pengaturan Profil
                     </a>
 
-                    <a href="{{ route('profile.edit') }}#password"
+                    <a href="{{ route('mobile.trainer.profile.index', ['tab' => 'password']) }}"
                         class="block rounded-xl px-3 py-2 text-xs font-semibold text-[#565A66] hover:bg-orange-50/70 hover:text-[#16151A] transition-colors">
                         Ganti Kata Sandi
                     </a>
@@ -176,6 +178,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
     <!-- Global Toast -->
     <x-toast />
+    <x-avatar-error-modal />
 
     @livewireScriptConfig
     @stack('scripts')

@@ -69,18 +69,14 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-pt-sessions', fn (User $user): bool => $user->isAdmin() || $user->isTrainer());
         Gate::define('book-pt-session', fn (User $user): bool => $user->isMember());
 
-        // Kustomisasi Tampilan dan Konten Email Verifikasi (Bahasa Indonesia)
+        // Kustomisasi Tampilan dan Konten Email Verifikasi (Bahasa Indonesia, Selaras Template Trainer)
         VerifyEmail::toMailUsing(function (object $notifiable, string $url) {
-            $appName = config('app.name', 'FitCore Gym');
-
             return (new MailMessage)
-                ->subject("Verifikasi Alamat Email - {$appName}")
-                ->greeting("Halo, {$notifiable->name}!")
-                ->line("Terima kasih telah mendaftar di {$appName}. Silakan klik tombol di bawah ini untuk memverifikasi alamat email Anda:")
-                ->action('Verifikasi Email Saya', $url)
-                ->line('Tautan verifikasi ini berlaku selama 60 menit.')
-                ->line("Jika Anda tidak merasa mendaftar akun di {$appName}, Anda dapat mengabaikan email ini.")
-                ->salutation("Salam hangat,\nTim {$appName}");
+                ->subject('Verifikasi Alamat Email - FitCore Gym')
+                ->view('emails.verify-email', [
+                    'user' => $notifiable,
+                    'verificationUrl' => $url,
+                ]);
         });
     }
 }

@@ -58,7 +58,7 @@ class PtBookingLockNotificationContactTest extends TestCase
         $desktopResponse->assertStatus(200);
         $desktopResponse->assertSee('Coach Rama Terkunci');
         $desktopResponse->assertDontSee('Coach Dimas Lain');
-        $desktopResponse->assertSee('PT Terdaftar');
+        $desktopResponse->assertSee('Ringkasan Booking');
         $desktopResponse->assertDontSee('Pilih Pelatih');
 
         // Mobile booking page with manipulated ?trainer_id
@@ -68,7 +68,7 @@ class PtBookingLockNotificationContactTest extends TestCase
         $mobileResponse->assertStatus(200);
         $mobileResponse->assertSee('Coach Rama Terkunci');
         $mobileResponse->assertDontSee('Coach Dimas Lain');
-        $mobileResponse->assertSee('PT Terdaftar');
+        $mobileResponse->assertSee('Pelatih Paket Anda');
         $mobileResponse->assertDontSee('1. Pilih Trainer');
     }
 

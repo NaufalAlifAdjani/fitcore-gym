@@ -32,8 +32,8 @@ class CheckInRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'qr_token.required' => 'Token QR Code diperlukan.',
-            'qr_token.string' => 'Format token QR Code tidak valid.',
+            'qr_token.required' => 'Token QR Code atau ID Member diperlukan.',
+            'qr_token.string' => 'Format token QR Code atau ID Member tidak valid.',
         ];
     }
 

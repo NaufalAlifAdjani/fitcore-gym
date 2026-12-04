@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 
 #[Fillable(['name', 'email', 'password', 'role', 'shift', 'phone', 'status', 'google_id', 'avatar'])]
@@ -119,7 +120,59 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $this->loadMissing('memberProfile.trainer.trainerProfile');
 
-        return $this->memberProfile?->trainer;
+        if ($this->memberProfile?->trainer) {
+            return $this->memberProfile->trainer;
+        }
+
+        if ($quota) {
+            $ptPayment = Payment::where('member_id', $this->id)
+                ->where('status', 'verified')
+                ->where(function ($q) use ($quota) {
+                    $q->where('pt_package_id', $quota->pt_package_id)
+                        ->orWhere('package_id', $quota->pt_package_id)
+                        ->orWhere('payment_type', 'pt_package')
+                        ->orWhere('package_type', 'pt_package');
+                })
+                ->whereNotNull('trainer_id')
+                ->latest()
+                ->first();
+
+            if ($ptPayment?->trainer_id) {
+                return self::where('role', 'trainer')
+                    ->where('id', $ptPayment->trainer_id)
+                    ->whereHas('trainerProfile')
+                    ->with('trainerProfile')
+                    ->first();
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Menyematkan Personal Trainer pada profil member (membuat profil beserta member_code bila belum ada).
+     */
+    public function assignPtTrainer(int $trainerId, bool $force = false): void
+    {
+        $this->loadMissing('memberProfile');
+
+        if ($this->memberProfile) {
+            if ($force || ! $this->memberProfile->trainer_id) {
+                $this->memberProfile->update(['trainer_id' => $trainerId]);
+            }
+
+            return;
+        }
+
+        $baseCode = 'MBR-'.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+        $memberCode = MemberProfile::where('member_code', $baseCode)->exists()
+            ? 'MBR-'.strtoupper(Str::random(6))
+            : $baseCode;
+
+        $this->memberProfile()->create([
+            'member_code' => $memberCode,
+            'trainer_id' => $trainerId,
+        ]);
     }
 
     /**
@@ -241,6 +294,12 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $avatar = $this->avatar;
 
+        if (! $avatar && $this->isMember()) {
+            $avatar = $this->memberProfile?->photo_path;
+        } elseif (! $avatar && $this->isTrainer()) {
+            $avatar = $this->trainerProfile?->photo_path;
+        }
+
         if (! $avatar) {
             return null;
         }
@@ -249,7 +308,13 @@ class User extends Authenticatable implements MustVerifyEmail
             return $avatar;
         }
 
-        return asset('storage/'.$avatar);
+        $cleanPath = ltrim($avatar, '/');
+
+        if (str_starts_with($cleanPath, 'storage/')) {
+            return asset($cleanPath);
+        }
+
+        return asset('storage/'.$cleanPath);
     }
 
     public function hasProfilePhoto(): bool
@@ -302,6 +367,12 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isTrainer(): bool
     {
         return $this->role === 'trainer';
+    }
+
+    public function isTrainerInactive(): bool
+    {
+        return $this->isTrainer()
+            && ($this->status !== 'active' || $this->trainerProfile?->status === 'inactive');
     }
 
     public function isMember(): bool

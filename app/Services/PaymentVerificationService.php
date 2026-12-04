@@ -200,7 +200,7 @@ class PaymentVerificationService
     private function activatePtPackage(Payment $payment): void
     {
         $package = PtPackage::query()->findOrFail($payment->package_id ?? $payment->pt_package_id);
-        $today = CarbonImmutable::today();
+        $today = CarbonImmutable::today('Asia/Jakarta');
 
         // 1. Mark existing quotas that have 0 remaining sessions as completed
         MemberPtQuota::query()
@@ -226,11 +226,11 @@ class PaymentVerificationService
         } else {
             // FRESH START: Start from today with full package validity
             $startDate = $today;
-            $endDate = $startDate->addDays($package->validity_days - 1);
+            $endDate = $startDate->addDays(max(0, $package->validity_days - 1));
         }
-
         $memberQuota = MemberPtQuota::query()->create([
             'member_id' => $payment->member_id,
+            'membership_id' => $payment->membership_id,
             'pt_package_id' => $package->id,
             'trainer_id' => $payment->trainer_id,
             'source' => 'purchase',
@@ -245,10 +245,7 @@ class PaymentVerificationService
         $member = User::query()->findOrFail($payment->member_id);
 
         if ($payment->trainer_id && (! $latestActiveQuota || ! $member->memberProfile?->trainer_id)) {
-            $member->memberProfile()->updateOrCreate(
-                ['user_id' => $member->id],
-                ['trainer_id' => $payment->trainer_id]
-            );
+            $member->assignPtTrainer((int) $payment->trainer_id, force: ! $latestActiveQuota);
         }
 
         $member->notify(new ChoosePtScheduleNotification(

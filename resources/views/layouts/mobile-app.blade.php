@@ -41,9 +41,19 @@
             <!-- Notification Bell Icon with Dropdown -->
             <x-notification-dropdown theme="light" />
 
+            @php
+                $navUser = auth()->user();
+                $navAvatarUrl = $navUser?->avatar_url;
+            @endphp
             <div class="relative" x-data="{ profileOpen: false }">
                 <button type="button" @click="profileOpen = !profileOpen" class="relative block cursor-pointer focus:outline-none" title="Menu Profil">
-                    <x-avatar-initial :initials="auth()->user()->name ?? 'MB'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-xs" />
+                    @if ($navAvatarUrl)
+                        <img src="{{ $navAvatarUrl }}"
+                             alt="{{ $navUser->name }}"
+                             class="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shadow-xs">
+                    @else
+                        <x-avatar-initial :initials="$navUser?->name ?? 'MB'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-xs" />
+                    @endif
                 </button>
 
                 <!-- Profile Dropdown -->
@@ -197,6 +207,7 @@
     <!-- Global Toast & Verification Modal -->
     <x-toast />
     <x-email-verified-modal />
+    <x-avatar-error-modal />
 
     @livewireScriptConfig
     @stack('scripts')
