@@ -548,4 +548,44 @@ class MembershipCheckoutTest extends TestCase
         $response = $this->actingAs($member)->get(route('member.membership.checkout', $silverPackage));
         $response->assertOk();
     }
+
+    public function test_membership_proof_upload_returns_json_redirect_when_requested(): void
+    {
+        Storage::fake('public');
+
+        $member = $this->createMember();
+        $bank = Bank::create([
+            'name' => 'BCA',
+            'account_number' => '1234567890',
+            'account_holder' => 'PT FitCore Gym',
+            'status' => 'active',
+        ]);
+        $package = MembershipPackage::create([
+            'name' => 'FitCore Silver',
+            'tier' => 'Basic',
+            'price' => 450000,
+            'duration_in_days' => 30,
+            'is_active' => true,
+        ]);
+
+        $file = UploadedFile::fake()->image('proof.jpg', 1200, 900);
+
+        $response = $this->actingAs($member)->postJson(route('member.membership.process-payment', $package), [
+            'bank_id' => $bank->id,
+            'sender_name' => 'Member JSON',
+            'proof_image' => $file,
+        ]);
+
+        $payment = Payment::query()->latest('id')->first();
+        $this->assertNotNull($payment);
+
+        $response->assertOk()
+            ->assertJson([
+                'status' => 'success',
+                'redirect' => route('member.membership.payment-status', $payment->id),
+            ])
+            ->assertSessionHas('success');
+
+        Storage::disk('public')->assertExists($payment->proof_image_path);
+    }
 }

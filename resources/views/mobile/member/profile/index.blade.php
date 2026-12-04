@@ -180,7 +180,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                   enctype="multipart/form-data"
                   class="space-y-4"
                   x-data="avatarUploader({ maxBytes: {{ $limits['effective_max_bytes'] }}, maxLabel: @js($limits['effective_max_label']) })"
-                  x-on:submit="validateBeforeSubmit($event, $refs.mobilePhoto)">
+                  x-on:submit="submitForm($event, $refs.mobilePhoto)">
                 @csrf
                 @method('patch')
                 <input type="hidden" name="from_mobile" value="1">
@@ -204,25 +204,40 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                             @endif
                         </div>
 
-                        <div x-show="photoPreview" style="display: none;" class="shrink-0">
-                            <span class="block w-14 h-14 rounded-2xl bg-cover bg-no-repeat bg-center border-2 border-[#FF5722] shadow-sm"
-                                  :style="'background-image: url(\'' + photoPreview + '\');'">
-                            </span>
-                        </div>
+                        <template x-if="photoPreview">
+                            <div class="relative shrink-0">
+                                <img :src="photoPreview"
+                                     alt="Preview Foto Profil"
+                                     class="w-14 h-14 rounded-2xl object-cover border-2 border-[#FF5722] shadow-sm">
+                                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#FF5722] text-white text-[9px] font-bold leading-none shadow-xs">
+                                    Baru
+                                </span>
+                            </div>
+                        </template>
 
                         <div class="flex-1 min-w-0">
                             <input id="mobile_avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"
                                    x-ref="mobilePhoto"
                                    x-on:change="handleFileChange($event)" />
 
-                            <button type="button" x-on:click="$refs.mobilePhoto.click()" x-bind:disabled="isCompressing"
-                                    class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] hover:bg-white text-xs font-semibold text-[#16151A] transition shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
-                                <svg class="w-3.5 h-3.5 text-[#565A66]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                                <span x-text="isCompressing ? 'Mengompres...' : @js($user->avatar_url ? 'Ganti Foto' : 'Unggah Foto')"></span>
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" x-on:click="$refs.mobilePhoto.click()" x-bind:disabled="isCompressing || isSubmitting"
+                                        class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] hover:bg-white text-xs font-semibold text-[#16151A] transition shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
+                                    <svg class="w-3.5 h-3.5 text-[#565A66]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span x-text="isCompressing ? 'Mengompres...' : @js($user->avatar_url ? 'Ganti Foto' : 'Unggah Foto')"></span>
+                                </button>
+
+                                <button type="button"
+                                        x-show="photoPreview && !isCompressing && !isSubmitting"
+                                        x-cloak
+                                        x-on:click="clearFile($refs.mobilePhoto)"
+                                        class="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50/70 text-[11px] font-semibold text-rose-600 hover:bg-rose-100 cursor-pointer transition">
+                                    Batal
+                                </button>
+                            </div>
                             <p class="text-[10px] text-[#565A66] mt-1">Format JPG, PNG, WEBP (Maks {{ $limits['effective_max_label'] }}, dikompres otomatis). Dicocokkan staf saat check-in.</p>
                             <p x-show="statusMessage" x-text="statusMessage" style="display: none;" class="text-[10px] font-medium text-emerald-600 mt-1"></p>
                             <p x-show="errorMessage" x-text="errorMessage" style="display: none;" class="text-[10px] font-semibold text-red-600 mt-1"></p>
@@ -332,12 +347,12 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
                 <div class="pt-2">
                     <button type="submit"
-                            x-bind:disabled="isCompressing"
+                            x-bind:disabled="isCompressing || isSubmitting"
                             class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 disabled:opacity-60">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
-                        <span>Simpan Perubahan</span>
+                        <span x-text="isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'"></span>
                     </button>
                 </div>
             </form>

@@ -96,7 +96,6 @@
                     <!-- Main Content Area & Footer -->
                     <div class="flex-1 min-w-0 flex flex-col">
                         <main class="flex-1">
-                            <x-toast />
                             {{ $slot }}
                         </main>
 
@@ -206,7 +205,9 @@
                 </section>
             </div>
 
+            <x-toast />
             <x-email-verified-modal />
+            <x-avatar-error-modal />
         </div>
 
         @livewireScriptConfig

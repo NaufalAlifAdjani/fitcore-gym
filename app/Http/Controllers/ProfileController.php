@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Services\ProfilePhotoService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -63,7 +64,7 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request): RedirectResponse|JsonResponse
     {
         $user = $request->user();
 
@@ -122,15 +123,27 @@ class ProfileController extends Controller
             }
         }
 
+        $redirectUrl = route('profile.edit');
+
         if (str_contains($request->header('referer', ''), '/m/') || $request->boolean('from_mobile')) {
             $targetRoute = $user->role === 'trainer'
                 ? 'mobile.trainer.profile.index'
                 : 'mobile.member.profile.index';
 
-            return Redirect::route($targetRoute)->with('status', 'profile-updated');
+            $redirectUrl = route($targetRoute);
         }
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        if ($request->expectsJson()) {
+            $request->session()->flash('status', 'profile-updated');
+
+            return response()->json([
+                'status' => 'profile-updated',
+                'message' => 'Informasi profil berhasil diperbarui!',
+                'redirect' => $redirectUrl,
+            ]);
+        }
+
+        return Redirect::to($redirectUrl)->with('status', 'profile-updated');
     }
 
     /**

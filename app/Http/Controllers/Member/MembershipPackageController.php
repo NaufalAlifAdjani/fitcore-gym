@@ -9,16 +9,14 @@ use App\Models\MembershipPackage;
 use App\Models\Payment;
 use App\Models\User;
 use App\Notifications\AdminNewPaymentNotification;
+use App\Services\ImageUploadService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Intervention\Image\Drivers\Gd\Driver;
-use Intervention\Image\Encoders\JpegEncoder;
-use Intervention\Image\Encoders\WebpEncoder;
-use Intervention\Image\ImageManager;
 use Throwable;
 
 class MembershipPackageController extends Controller
@@ -29,6 +27,10 @@ class MembershipPackageController extends Controller
         'Standard' => 2,
         'Premium & VIP' => 3,
     ];
+
+    public function __construct(
+        private readonly ImageUploadService $imageUploadService
+    ) {}
 
     /**
      * Menampilkan katalog paket membership untuk member.
@@ -259,7 +261,7 @@ class MembershipPackageController extends Controller
     /**
      * Memproses upload bukti bayar dan membuat entri payment.
      */
-    public function processPayment(StoreMembershipPaymentRequest $request, MembershipPackage $package): RedirectResponse
+    public function processPayment(StoreMembershipPaymentRequest $request, MembershipPackage $package): RedirectResponse|JsonResponse
     {
         if (auth()->check() && ! auth()->user()->isProfileComplete()) {
             $message = 'Mohon lengkapi biodata (Nomor Telepon, Alamat, dll) Anda terlebih dahulu sebelum melakukan pembelian paket.';
@@ -267,15 +269,35 @@ class MembershipPackageController extends Controller
                 ? 'mobile.member.profile.index'
                 : 'profile.edit';
 
+            if ($request->expectsJson()) {
+                $request->session()->flash('warning', $message);
+                $request->session()->flash('profile_incomplete', true);
+
+                return response()->json([
+                    'message' => $message,
+                    'redirect' => route($redirectRoute),
+                ]);
+            }
+
             return redirect()->route($redirectRoute)
                 ->with('warning', $message)
                 ->with('profile_incomplete', true);
         }
 
         if (! $package->is_active) {
+            $message = 'Paket membership yang dipilih sedang tidak aktif.';
+            if ($request->expectsJson()) {
+                $request->session()->flash('error', $message);
+
+                return response()->json([
+                    'message' => $message,
+                    'redirect' => route('member.membership.packages'),
+                ]);
+            }
+
             return redirect()
                 ->route('member.membership.packages')
-                ->with('error', 'Paket membership yang dipilih sedang tidak aktif.');
+                ->with('error', $message);
         }
 
         // Proteksi Tier (Pilihan 2): Dilarang downgrade saat masih memiliki membership tier lebih tinggi yang aktif
@@ -297,9 +319,19 @@ class MembershipPackageController extends Controller
             $targetRoute = ($request->is('m/*') || $request->routeIs('mobile.*'))
                 ? 'mobile.packages.index'
                 : 'member.membership.packages';
+            $message = "Anda saat ini memiliki keanggotaan aktif {$currentTierName}. Pembelian tier yang lebih rendah hanya dapat dilakukan setelah masa aktif membership Anda berakhir.";
+
+            if ($request->expectsJson()) {
+                $request->session()->flash('error', $message);
+
+                return response()->json([
+                    'message' => $message,
+                    'redirect' => route($targetRoute),
+                ]);
+            }
 
             return redirect()->route($targetRoute)
-                ->with('error', "Anda saat ini memiliki keanggotaan aktif {$currentTierName}. Pembelian tier yang lebih rendah hanya dapat dilakukan setelah masa aktif membership Anda berakhir.");
+                ->with('error', $message);
         }
 
         $validated = $request->validated();
@@ -308,38 +340,25 @@ class MembershipPackageController extends Controller
         $file = $request->file('proof_image');
 
         try {
-            $manager = new ImageManager(new Driver);
-            $image = method_exists($manager, 'read')
-                ? $manager->read($file)
-                : $manager->decode($file);
-
-            $image->scaleDown(width: 800);
-
-            if (class_exists(WebpEncoder::class)) {
-                $encoded = $image->encode(new WebpEncoder(quality: 80));
-                $extension = 'webp';
-            } elseif (method_exists($image, 'toWebp')) {
-                $encoded = $image->toWebp(80);
-                $extension = 'webp';
-            } elseif (class_exists(JpegEncoder::class)) {
-                $encoded = $image->encode(new JpegEncoder(quality: 80));
-                $extension = 'jpg';
-            } else {
-                $encoded = method_exists($image, 'toJpeg')
-                    ? $image->toJpeg(80)
-                    : $image->encode();
-                $extension = 'jpg';
-            }
-
-            $path = 'payments/'.Str::uuid().'.'.$extension;
-            Storage::disk('public')->put($path, (string) $encoded);
+            $path = $this->imageUploadService->storeCompressedPaymentProof(
+                file: $file,
+                directory: 'payments',
+                fallbackToRawStore: false
+            );
             $url = Storage::url($path);
-        } catch (Throwable $e) {
-            report($e);
+        } catch (Throwable) {
+            $errorMsg = 'Gagal memproses dan mengompres berkas bukti pembayaran. Pastikan berkas adalah gambar yang valid.';
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $errorMsg,
+                    'errors' => ['proof_image' => [$errorMsg]],
+                ], 422);
+            }
 
             return back()
                 ->withInput()
-                ->withErrors(['proof_image' => 'Gagal memproses dan mengompres berkas bukti pembayaran. Pastikan berkas adalah gambar yang valid.'])
+                ->withErrors(['proof_image' => $errorMsg])
                 ->with('error', 'Terjadi kesalahan saat memproses bukti pembayaran.');
         }
 
@@ -409,9 +428,22 @@ class MembershipPackageController extends Controller
         $admins = User::where('role', 'admin')->get();
         Notification::send($admins, new AdminNewPaymentNotification($payment));
 
+        $successMessage = 'Bukti pembayaran berhasil dikirim. Tim kami akan segera melakukan verifikasi.';
+        $redirectUrl = route('member.membership.payment-status', $payment->id);
+
+        if ($request->expectsJson()) {
+            $request->session()->flash('success', $successMessage);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $successMessage,
+                'redirect' => $redirectUrl,
+            ]);
+        }
+
         return redirect()
-            ->route('member.membership.payment-status', $payment->id)
-            ->with('success', 'Bukti pembayaran berhasil dikirim. Tim kami akan segera melakukan verifikasi.');
+            ->to($redirectUrl)
+            ->with('success', $successMessage);
     }
 
     /**

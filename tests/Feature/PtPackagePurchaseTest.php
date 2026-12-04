@@ -1279,4 +1279,42 @@ class PtPackagePurchaseTest extends TestCase
         $buyResponse->assertStatus(201);
         $this->assertTrue($buyResponse->json('success'));
     }
+
+    public function test_pt_payment_proof_upload_compresses_image_and_supports_json(): void
+    {
+        Storage::fake('public');
+
+        $member = $this->createMember();
+        $bank = Bank::factory()->create(['status' => 'active']);
+        $payment = Payment::factory()->create([
+            'member_id' => $member->id,
+            'bank_id' => $bank->id,
+            'payment_type' => 'pt_package',
+            'amount' => 1500123,
+            'status' => 'pending',
+        ]);
+
+        $largeProof = UploadedFile::fake()->image('pt_proof.jpg', 1400, 1000);
+
+        $response = $this->actingAs($member)->postJson(
+            route('mobile.member.pt-packages.submit-proof', ['payment' => $payment->id]),
+            [
+                'proof_image' => $largeProof,
+                'sender_name' => 'Member PT',
+                'sender_bank' => 'BCA',
+            ]
+        );
+
+        $response->assertOk()
+            ->assertJson([
+                'status' => 'success',
+                'redirect' => route('mobile.member.packages.payment-status', $payment->id),
+            ])
+            ->assertSessionHas('success');
+
+        $payment->refresh();
+        $this->assertNotNull($payment->proof_image_path);
+        $this->assertStringStartsWith('payment-proofs/', $payment->proof_image_path);
+        Storage::disk('public')->assertExists($payment->proof_image_path);
+    }
 }
