@@ -249,6 +249,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->role === 'trainer';
     }
 
+    public function isTrainerInactive(): bool
+    {
+        return $this->isTrainer()
+            && ($this->status !== 'active' || $this->trainerProfile?->status === 'inactive');
+    }
+
     public function isMember(): bool
     {
         return $this->role === 'member';

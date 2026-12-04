@@ -17,9 +17,11 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class PtManagementController extends Controller
 {
@@ -261,8 +263,11 @@ class PtManagementController extends Controller
                 'role' => 'trainer',
                 'shift' => $validated['shift'],
                 'status' => 'active',
-                'email_verified_at' => now(),
             ]);
+
+            $trainer->forceFill([
+                'email_verified_at' => now(),
+            ])->save();
 
             TrainerProfile::create([
                 'user_id' => $trainer->id,
@@ -274,23 +279,49 @@ class PtManagementController extends Controller
             ]);
         });
 
-        // Kirim email kredensial ke pelatih baru
-        $emailStatusMessage = '';
+        // Kirim email kredensial ke pelatih baru secara terpisah agar kegagalan SMTP tidak memicu error 500
+        $emailSent = false;
+        $emailWarningMessage = null;
+
         if ($shouldSendEmail) {
             try {
+                if (config('mail.default') === 'smtp' && config('mail.mailers.smtp.timeout') === null) {
+                    config(['mail.mailers.smtp.timeout' => 10]);
+                }
+
+                $trainer->load('trainerProfile');
+
                 Mail::to($trainer->email)->send(new TrainerCredentialsMail($trainer, $plainPassword, route('login')));
-                $emailStatusMessage = " Informasi akses dan kredensial telah dikirimkan ke email {$trainer->email}.";
-            } catch (\Throwable $e) {
-                Log::error('Gagal mengirimkan email kredensial trainer: '.$e->getMessage(), [
+                $emailSent = true;
+            } catch (TransportExceptionInterface|\Throwable $e) {
+                Log::error('Gagal mengirimkan email kredensial trainer via SMTP: '.$e->getMessage(), [
                     'trainer_id' => $trainer->id,
                     'email' => $trainer->email,
+                    'mailer' => config('mail.default'),
+                    'host' => config('mail.mailers.smtp.host'),
+                    'port' => config('mail.mailers.smtp.port'),
+                    'exception' => $e::class,
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                    'trace' => $e->getTraceAsString(),
                 ]);
-                $emailStatusMessage = ' Namun, pengiriman email kredensial mengalami kendala (periksa konfigurasi mail server).';
+
+                $emailWarningMessage = "Data trainer berhasil disimpan, tetapi email kredensial ke {$trainer->email} gagal dikirim karena kendala server SMTP. Silakan periksa konfigurasi mail server atau sampaikan kata sandi awal secara manual.";
             }
         }
 
-        return redirect()->route('admin.trainers.index')
-            ->with('success', "Akun pelatih {$trainer->name} berhasil disimpan ke database.{$emailStatusMessage}");
+        $successMessage = $emailSent
+            ? "Akun pelatih {$trainer->name} berhasil disimpan ke database. Informasi akses dan kredensial telah dikirimkan ke email {$trainer->email}."
+            : "Akun pelatih {$trainer->name} berhasil disimpan ke database.";
+
+        $redirect = redirect()->route('admin.trainers.index')
+            ->with('success', $successMessage);
+
+        if ($emailWarningMessage !== null) {
+            $redirect->with('warning', $emailWarningMessage);
+        }
+
+        return $redirect;
     }
 
     /**
@@ -405,6 +436,10 @@ class PtManagementController extends Controller
             );
         });
 
+        if ($validated['status'] === 'inactive') {
+            $this->invalidateTrainerSessions($trainer);
+        }
+
         return redirect()->route('admin.trainers.index')
             ->with('success', "Perubahan data akun pelatih {$trainer->name} berhasil disimpan.");
     }
@@ -425,10 +460,30 @@ class PtManagementController extends Controller
             $trainer->trainerProfile()->update(['status' => $newStatus]);
         });
 
+        if ($newStatus === 'inactive') {
+            $this->invalidateTrainerSessions($trainer);
+        }
+
         $statusLabel = $newStatus === 'active' ? 'diaktifkan kembali' : 'dinonaktifkan';
 
         return redirect()->route('admin.trainers.index')
             ->with('success', "Status akun pelatih {$trainer->name} berhasil {$statusLabel}.");
+    }
+
+    /**
+     * Menghapus sesi aktif dan remember token trainer saat status diubah menjadi nonaktif.
+     */
+    private function invalidateTrainerSessions(User $trainer): void
+    {
+        $trainer->forceFill([
+            'remember_token' => null,
+        ])->save();
+
+        if (config('session.driver') === 'database' && Schema::hasTable((string) config('session.table', 'sessions'))) {
+            DB::table((string) config('session.table', 'sessions'))
+                ->where('user_id', $trainer->id)
+                ->delete();
+        }
     }
 
     /**

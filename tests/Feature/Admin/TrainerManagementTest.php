@@ -9,7 +9,10 @@ use App\Models\PtSession;
 use App\Models\TrainerProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class TrainerManagementTest extends TestCase
@@ -87,6 +90,7 @@ class TrainerManagementTest extends TestCase
 
         $createdTrainer = User::where('email', 'donipratama@fitcore.my.id')->first();
         $this->assertNotNull($createdTrainer);
+        $this->assertNotNull($createdTrainer->email_verified_at);
 
         $this->assertDatabaseHas('trainer_profiles', [
             'user_id' => $createdTrainer->id,
@@ -100,6 +104,86 @@ class TrainerManagementTest extends TestCase
                 $mail->trainer->id === $createdTrainer->id &&
                 $mail->plainPassword === 'RahasiaTrainer123';
         });
+    }
+
+    public function test_admin_trainer_creation_handles_smtp_failure_gracefully_with_warning_and_log(): void
+    {
+        Mail::shouldReceive('to')
+            ->once()
+            ->with('smtpgagal@fitcore.my.id')
+            ->andThrow(new TransportException('Connection to "smtp.gmail.com:587" timed out.'));
+
+        Log::shouldReceive('error')
+            ->once()
+            ->withArgs(function (string $message, array $context): bool {
+                return str_contains($message, 'Gagal mengirimkan email kredensial trainer via SMTP')
+                    && ($context['email'] ?? null) === 'smtpgagal@fitcore.my.id'
+                    && ($context['exception'] ?? null) === TransportException::class
+                    && isset($context['trace']);
+            });
+
+        $payload = [
+            'name' => 'Coach SMTP Gagal',
+            'email' => 'smtpgagal@fitcore.my.id',
+            'phone' => '081234500001',
+            'shift' => 'sore',
+            'specialization' => 'Functional Training',
+            'experience' => 3,
+            'commission_rate' => 65000,
+            'send_email' => '1',
+        ];
+
+        $response = $this->actingAs($this->admin)->post(route('admin.trainers.store'), $payload);
+
+        $response->assertRedirect(route('admin.trainers.index'));
+        $response->assertSessionHas('success');
+        $response->assertSessionHas('warning');
+
+        $createdTrainer = User::where('email', 'smtpgagal@fitcore.my.id')->first();
+        $this->assertNotNull($createdTrainer);
+        $this->assertNotNull($createdTrainer->email_verified_at);
+
+        $this->assertDatabaseHas('trainer_profiles', [
+            'user_id' => $createdTrainer->id,
+            'specialization' => 'Functional Training',
+            'experience' => 3,
+            'commission_rate' => 65000,
+            'status' => 'active',
+        ]);
+
+        $followResponse = $this->actingAs($this->admin)->get(route('admin.trainers.index'));
+        $followResponse->assertOk();
+        $followResponse->assertSee('Peringatan Pengiriman Email!');
+        $followResponse->assertSee('gagal dikirim karena kendala server SMTP');
+    }
+
+    public function test_admin_can_create_trainer_without_sending_email_when_unchecked(): void
+    {
+        Mail::fake();
+
+        $payload = [
+            'name' => 'Coach Tanpa Email',
+            'email' => 'noemail@fitcore.my.id',
+            'phone' => '081234500002',
+            'shift' => 'pagi',
+            'specialization' => 'Cardio Endurance',
+            'experience' => 2,
+            'commission_rate' => 60000,
+            'send_email' => '0',
+        ];
+
+        $response = $this->actingAs($this->admin)->post(route('admin.trainers.store'), $payload);
+
+        $response->assertRedirect(route('admin.trainers.index'));
+        $response->assertSessionHas('success');
+        $response->assertSessionMissing('warning');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'noemail@fitcore.my.id',
+            'role' => 'trainer',
+        ]);
+
+        Mail::assertNothingSent();
     }
 
     public function test_admin_cannot_create_trainer_with_duplicate_email(): void
@@ -396,5 +480,32 @@ class TrainerManagementTest extends TestCase
         $this->assertStringNotContainsString('=CMD', $content);
         $this->assertStringNotContainsString('+SUM', $content);
         $this->assertStringContainsString("'=HYPERLINK(", $content);
+    }
+
+    public function test_deactivating_trainer_clears_remember_token_and_database_sessions(): void
+    {
+        config(['session.driver' => 'database']);
+
+        $trainer = User::factory()->trainer()->create([
+            'status' => 'active',
+            'remember_token' => 'sample-remember-token',
+        ]);
+        TrainerProfile::factory()->create(['user_id' => $trainer->id, 'status' => 'active']);
+
+        DB::table('sessions')->insert([
+            'id' => 'trainer-session-123',
+            'user_id' => $trainer->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+            'payload' => base64_encode('a:0:{}'),
+            'last_activity' => time(),
+        ]);
+
+        $response = $this->actingAs($this->admin)->patch(route('admin.trainers.toggle-status', $trainer));
+
+        $response->assertRedirect(route('admin.trainers.index'));
+        $this->assertEquals('inactive', $trainer->fresh()->status);
+        $this->assertNull($trainer->fresh()->remember_token);
+        $this->assertDatabaseMissing('sessions', ['id' => 'trainer-session-123']);
     }
 }
