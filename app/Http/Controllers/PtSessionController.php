@@ -8,7 +8,6 @@ use App\Http\Requests\StorePtSessionRequest;
 use App\Http\Requests\UpdatePtSessionRequest;
 use App\Models\MemberPtQuota;
 use App\Models\Membership;
-use App\Models\Payment;
 use App\Models\PtSession;
 use App\Models\User;
 use App\Services\PtSessionService;
@@ -67,7 +66,8 @@ class PtSessionController extends Controller
         $sessions = $query->paginate(10)->withQueryString();
 
         // Data Kuota: prioritas kuota aktif bersisa sesi (FIFO berdasarkan tanggal terdekat)
-        $quota = MemberPtQuota::where('member_id', $user->id)
+        $quota = MemberPtQuota::with('trainer.trainerProfile')
+            ->where('member_id', $user->id)
             ->where('status', 'active')
             ->where('end_date', '>=', now()->toDateString())
             ->where('remaining_sessions', '>', 0)
@@ -76,7 +76,8 @@ class PtSessionController extends Controller
 
         // Jika tidak ada kuota aktif bersisa, ambil kuota terakhir untuk menampilkan status (habis / kedaluwarsa)
         if (! $quota) {
-            $quota = MemberPtQuota::where('member_id', $user->id)
+            $quota = MemberPtQuota::with('trainer.trainerProfile')
+                ->where('member_id', $user->id)
                 ->latest('end_date')
                 ->first();
         }
@@ -108,41 +109,21 @@ class PtSessionController extends Controller
 
         $this->ptSessionService->cancelExpiredPendingSessions($user->id);
 
-        $quota = MemberPtQuota::where('member_id', $user->id)
+        $quota = MemberPtQuota::with('trainer.trainerProfile')
+            ->where('member_id', $user->id)
             ->where('status', 'active')
             ->where('end_date', '>=', now()->toDateString())
             ->where('remaining_sessions', '>', 0)
             ->orderBy('end_date', 'asc')
             ->first();
 
-        // Trainer terpilih dari parameter, atau kuota aktif yang dibeli, atau fallback
-        $selectedTrainerId = $request->query('trainer_id') ?? $quota?->trainer_id;
-        $trainer = null;
+        // PT terkunci dari kuota aktif FIFO, penugasan Admin di profil member, atau pembayaran paket PT terverifikasi.
+        // Abaikan query parameter ?trainer_id=... agar member tidak bisa mengganti PT saat booking.
+        $lockedTrainer = $user->getLockedPtTrainer($quota);
+        $isTrainerLocked = $lockedTrainer !== null;
+        $trainer = $lockedTrainer;
 
-        // 1. Ambil pelatih yang terikat dari paket PT aktif milik member
-        if ($quota) {
-            $ptPayment = Payment::where('member_id', $user->id)
-                ->where('status', 'verified')
-                ->where(function ($q) use ($quota) {
-                    $q->where('pt_package_id', $quota->pt_package_id)
-                        ->orWhere('package_id', $quota->pt_package_id)
-                        ->orWhere('payment_type', 'pt_package')
-                        ->orWhere('package_type', 'pt_package');
-                })
-                ->whereNotNull('trainer_id')
-                ->latest()
-                ->first();
-
-            if ($ptPayment?->trainer_id) {
-                $trainer = User::where('role', 'trainer')
-                    ->where('id', $ptPayment->trainer_id)
-                    ->whereHas('trainerProfile')
-                    ->with('trainerProfile')
-                    ->first();
-            }
-        }
-
-        // 2. Query param trainer_id (jika di-pass eksplisit, misalnya dalam pengujian)
+        // 2. Query param trainer_id hanya jika belum memiliki pelatih terkunci
         $selectedTrainerId = $request->query('trainer_id');
         if (! $trainer && $selectedTrainerId) {
             $trainer = User::where('role', 'trainer')
@@ -165,10 +146,9 @@ class PtSessionController extends Controller
                     ->first();
         }
 
-        $trainers = User::where('role', 'trainer')
-            ->whereHas('trainerProfile')
-            ->with('trainerProfile')
-            ->get();
+        $trainers = $isTrainerLocked
+            ? collect([$trainer])
+            : ($trainer ? collect([$trainer]) : collect());
 
         $activeMembership = Membership::where('member_id', $user->id)
             ->where('status', 'active')
@@ -180,6 +160,7 @@ class PtSessionController extends Controller
             'quota' => $quota,
             'trainer' => $trainer,
             'trainers' => $trainers,
+            'isTrainerLocked' => $isTrainerLocked,
             'activeMembership' => $activeMembership,
         ]);
     }

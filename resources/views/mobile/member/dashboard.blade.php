@@ -226,6 +226,16 @@
                                 Pukul {{ substr($upcomingSession->start_time, 0, 5) }} - {{ substr($upcomingSession->end_time, 0, 5) }} WIB
                             </p>
                         </div>
+
+                        @if ($upcomingSession->trainer)
+                            <x-whatsapp-contact-button
+                                :user="$upcomingSession->trainer"
+                                label="Hubungi PT"
+                                size="sm"
+                                class="shrink-0"
+                                :message="'Halo ' . $upcomingSession->trainer->name . ', saya ' . $user->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($upcomingSession->session_date)->translatedFormat('d M Y') . ' pukul ' . substr($upcomingSession->start_time, 0, 5) . ' WIB.'"
+                            />
+                        @endif
                     </div>
                 </div>
             @else
@@ -240,8 +250,8 @@
                     <p class="text-[11px] text-[#565A66] max-w-xs mx-auto">
                         Gunakan kuota Anda untuk menjadwalkan latihan bersama Personal Trainer pilihan.
                     </p>
-                    <div class="pt-1">
-                        @if (($ptQuota->remaining_sessions ?? 0) > 0)
+                    <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
+                        @if (($quota->remaining_sessions ?? 0) > 0)
                             <a href="{{ route('mobile.member.pt-sessions.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF5722] text-white text-xs font-bold shadow-md shadow-orange-500/20 hover:bg-[#E64A19] transition">
                                 <span>+ Booking Sesi Baru</span>
                             </a>
@@ -249,6 +259,15 @@
                             <a href="{{ route('mobile.member.pt-packages.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF5722] text-white text-xs font-bold shadow-md shadow-orange-500/20 hover:bg-[#E64A19] transition">
                                 <span>Beli Paket Sesi PT Dulu &rarr;</span>
                             </a>
+                        @endif
+
+                        @if (isset($currentTrainer) && $currentTrainer)
+                            <x-whatsapp-contact-button
+                                :user="$currentTrainer"
+                                label="Hubungi PT"
+                                size="sm"
+                                :message="'Halo ' . $currentTrainer->name . ', saya ' . $user->name . ' dari FitCore Gym. Saya ingin berkoordinasi mengenai jadwal latihan PT.'"
+                            />
                         @endif
                     </div>
                 </div>

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 
 #[Fillable(['name', 'email', 'password', 'role', 'shift', 'phone', 'status', 'google_id', 'avatar'])]
@@ -93,6 +94,125 @@ class User extends Authenticatable implements MustVerifyEmail
     public function trainerSessions(): HasMany
     {
         return $this->hasMany(PtSession::class, 'trainer_id');
+    }
+
+    /**
+     * Mendapatkan Personal Trainer yang terkunci untuk sesi booking member saat ini.
+     * Memprioritaskan trainer_id pada kuota aktif FIFO terlebih dahulu, lalu penugasan di profil member.
+     */
+    public function getLockedPtTrainer(?MemberPtQuota $activeQuota = null): ?self
+    {
+        $quota = $activeQuota ?? $this->ptQuotas()
+            ->where('status', 'active')
+            ->where('end_date', '>=', now()->toDateString())
+            ->where('remaining_sessions', '>', 0)
+            ->with(['trainer.trainerProfile'])
+            ->orderBy('end_date', 'asc')
+            ->first();
+
+        if ($quota?->trainer_id) {
+            $quota->loadMissing('trainer.trainerProfile');
+
+            if ($quota->trainer) {
+                return $quota->trainer;
+            }
+        }
+
+        $this->loadMissing('memberProfile.trainer.trainerProfile');
+
+        if ($this->memberProfile?->trainer) {
+            return $this->memberProfile->trainer;
+        }
+
+        if ($quota) {
+            $ptPayment = Payment::where('member_id', $this->id)
+                ->where('status', 'verified')
+                ->where(function ($q) use ($quota) {
+                    $q->where('pt_package_id', $quota->pt_package_id)
+                        ->orWhere('package_id', $quota->pt_package_id)
+                        ->orWhere('payment_type', 'pt_package')
+                        ->orWhere('package_type', 'pt_package');
+                })
+                ->whereNotNull('trainer_id')
+                ->latest()
+                ->first();
+
+            if ($ptPayment?->trainer_id) {
+                return self::where('role', 'trainer')
+                    ->where('id', $ptPayment->trainer_id)
+                    ->whereHas('trainerProfile')
+                    ->with('trainerProfile')
+                    ->first();
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Menyematkan Personal Trainer pada profil member (membuat profil beserta member_code bila belum ada).
+     */
+    public function assignPtTrainer(int $trainerId, bool $force = false): void
+    {
+        $this->loadMissing('memberProfile');
+
+        if ($this->memberProfile) {
+            if ($force || ! $this->memberProfile->trainer_id) {
+                $this->memberProfile->update(['trainer_id' => $trainerId]);
+            }
+
+            return;
+        }
+
+        $baseCode = 'MBR-'.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+        $memberCode = MemberProfile::where('member_code', $baseCode)->exists()
+            ? 'MBR-'.strtoupper(Str::random(6))
+            : $baseCode;
+
+        $this->memberProfile()->create([
+            'member_code' => $memberCode,
+            'trainer_id' => $trainerId,
+        ]);
+    }
+
+    /**
+     * Mendapatkan nomor WhatsApp terformat internasional (62xxx) dari kolom phone.
+     */
+    public function getWhatsappNumber(): ?string
+    {
+        $cleanPhone = preg_replace('/[^0-9]/', '', (string) ($this->phone ?? ''));
+
+        if ($cleanPhone === null || $cleanPhone === '') {
+            return null;
+        }
+
+        if (str_starts_with($cleanPhone, '0')) {
+            $cleanPhone = '62'.substr($cleanPhone, 1);
+        } elseif (str_starts_with($cleanPhone, '8')) {
+            $cleanPhone = '62'.$cleanPhone;
+        }
+
+        return $cleanPhone;
+    }
+
+    /**
+     * Membangun tautan WhatsApp (https://wa.me/...) dengan pesan pembuka opsional.
+     */
+    public function getWhatsappUrl(?string $message = null): ?string
+    {
+        $number = $this->getWhatsappNumber();
+
+        if (! $number) {
+            return null;
+        }
+
+        $url = 'https://wa.me/'.$number;
+
+        if ($message !== null && trim($message) !== '') {
+            $url .= '?text='.rawurlencode($message);
+        }
+
+        return $url;
     }
 
     /**

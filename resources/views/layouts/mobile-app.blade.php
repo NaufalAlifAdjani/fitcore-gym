@@ -38,6 +38,9 @@
         </a>
 
         <div class="flex items-center gap-2">
+            <!-- Notification Bell Icon with Dropdown -->
+            <x-notification-dropdown theme="light" />
+
             @php
                 $navUser = auth()->user();
                 $navAvatarUrl = $navUser?->avatar_url;

@@ -155,7 +155,7 @@ class AutoRedirectMobile
             }
 
             if ($request->is('pt-sessions')) {
-                return redirect()->route('mobile.member.pt-sessions.index');
+                return redirect()->route('mobile.member.pt-sessions.index', $query);
             }
 
             if ($request->is('pt-sessions/create')) {

@@ -61,6 +61,9 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         </a>
 
         <div class="flex items-center gap-2">
+            <!-- Notification Bell Icon with Dropdown -->
+            <x-notification-dropdown theme="light" />
+
             <div class="relative" x-data="{ profileOpen: false }">
                 <button type="button" @click="profileOpen = !profileOpen" class="relative block cursor-pointer focus:outline-none" title="Menu Profil">
                     @php

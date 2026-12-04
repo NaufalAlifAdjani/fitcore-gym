@@ -134,12 +134,14 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     </div>
                 </div>
 
-                @if ($profile && $profile->phone)
-                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $profile->phone) }}?text=Halo%20Coach%20{{ urlencode($trainer->name) }}%2C%20saya%20member%20FitCore%20untuk%20sesi%20tanggal%20{{ urlencode(\Carbon\Carbon::parse($ptSession->session_date)->translatedFormat('d M Y')) }}"
-                       target="_blank"
-                       class="px-3 py-1.5 rounded-full text-[10px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-xs flex items-center gap-1">
-                        <span>Chat WA</span>
-                    </a>
+                @if ($trainer)
+                    <x-whatsapp-contact-button
+                        :user="$trainer"
+                        label="Hubungi PT"
+                        size="sm"
+                        class="shrink-0"
+                        :message="'Halo ' . $trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($ptSession->session_date)->translatedFormat('d M Y') . ' pukul ' . substr($ptSession->start_time, 0, 5) . ' WIB.'"
+                    />
                 @endif
             </div>
         </div>

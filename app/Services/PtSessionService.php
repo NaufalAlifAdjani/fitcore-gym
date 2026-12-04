@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\PtSessionStatus;
 use App\Exceptions\ChangeDeadlinePassedException;
+use App\Exceptions\PtBookingException;
 use App\Exceptions\QuotaExceededException;
 use App\Exceptions\SlotUnavailableException;
 use App\Models\MemberPtQuota;
@@ -254,21 +255,24 @@ class PtSessionService
             }
         }
 
-        // 3. Bound Personal Trainer validation (locked to trainer chosen during package purchase)
-        $paymentTrainerId = Payment::where('member_id', $member->id)
-            ->where('status', 'verified')
-            ->where(function ($q) use ($quota) {
-                $q->where('pt_package_id', $quota->pt_package_id)
-                    ->orWhere('package_id', $quota->pt_package_id)
-                    ->orWhere('payment_type', 'pt_package')
-                    ->orWhere('package_type', 'pt_package');
-            })
-            ->whereNotNull('trainer_id')
-            ->latest()
-            ->value('trainer_id');
+        // 3. Locked PT validation: member cannot switch trainer when quota/profile/verified payment has an assigned trainer
+        $assignedTrainerId = $quota->trainer_id ?? $member->memberProfile?->trainer_id;
+        if ($assignedTrainerId === null) {
+            $assignedTrainerId = Payment::where('member_id', $member->id)
+                ->where('status', 'verified')
+                ->where(function ($q) use ($quota) {
+                    $q->where('pt_package_id', $quota->pt_package_id)
+                        ->orWhere('package_id', $quota->pt_package_id)
+                        ->orWhere('payment_type', 'pt_package')
+                        ->orWhere('package_type', 'pt_package');
+                })
+                ->whereNotNull('trainer_id')
+                ->latest()
+                ->value('trainer_id');
+        }
 
-        if ($paymentTrainerId && (int) $trainer->id !== (int) $paymentTrainerId) {
-            throw new SlotUnavailableException('Sesi latihan hanya dapat dibooking dengan Personal Trainer yang terikat pada paket Anda.');
+        if ($assignedTrainerId !== null && (int) $trainer->id !== (int) $assignedTrainerId) {
+            throw new PtBookingException('Anda tidak dapat mengganti Personal Trainer saat booking. Pergantian Personal Trainer hanya dapat dilakukan oleh Admin.');
         }
 
         // 4. Trainer Shift validation

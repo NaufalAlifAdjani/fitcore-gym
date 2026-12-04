@@ -243,6 +243,11 @@ class PaymentVerificationService
         ]);
 
         $member = User::query()->findOrFail($payment->member_id);
+
+        if ($payment->trainer_id && (! $latestActiveQuota || ! $member->memberProfile?->trainer_id)) {
+            $member->assignPtTrainer((int) $payment->trainer_id, force: ! $latestActiveQuota);
+        }
+
         $member->notify(new ChoosePtScheduleNotification(
             $memberQuota->id,
             $package->name,

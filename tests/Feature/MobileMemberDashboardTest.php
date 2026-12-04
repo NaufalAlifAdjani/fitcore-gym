@@ -207,6 +207,8 @@ class MobileMemberDashboardTest extends TestCase
         $response->assertSee('Pilih Jam Sesi');
         $response->assertSee('Ringkasan Booking');
         $response->assertSee('Coach Dimas');
+        $response->assertDontSee('1. PT &amp; Fokus', false);
+        $response->assertDontSee('3. Konfirmasi');
     }
 
     public function test_member_can_access_mobile_pt_sessions_index(): void

@@ -249,10 +249,13 @@ Route::prefix('m')->middleware(['auth', 'role:member'])->group(function () {
             ->where('end_date', '>=', $today)
             ->max('end_date');
 
-        $quota = MemberPtQuota::where('member_id', $user->id)
+        $quota = MemberPtQuota::with('trainer.trainerProfile')
+            ->where('member_id', $user->id)
             ->where('status', 'active')
             ->where('end_date', '>=', now()->toDateString())
             ->first();
+
+        $currentTrainer = $quota?->trainer ?? $user->getCurrentPtTrainer();
 
         $upcomingSession = PtSession::with('trainer.trainerProfile')
             ->where('member_id', $user->id)
@@ -262,7 +265,7 @@ Route::prefix('m')->middleware(['auth', 'role:member'])->group(function () {
             ->orderBy('start_time', 'asc')
             ->first();
 
-        return view('mobile.member.dashboard', compact('user', 'activeMembership', 'maxEndDate', 'quota', 'upcomingSession'));
+        return view('mobile.member.dashboard', compact('user', 'activeMembership', 'maxEndDate', 'quota', 'upcomingSession', 'currentTrainer'));
     })->name('mobile.member.dashboard');
 
     Route::get('/card', function (Request $request, MemberCardController $controller) {

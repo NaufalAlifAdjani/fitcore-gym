@@ -13,14 +13,14 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
     };
 
     $boundTrainer = $trainer ?? $trainers->first();
-    $initialDate = now()->toDateString();
-    $initialDateLabel = now()->locale('id')->translatedFormat('l, d F Y');
+    $initialDate = now()->addDay()->toDateString();
+    $initialDateLabel = now()->addDay()->locale('id')->translatedFormat('l, d F Y');
     $remainingQuota = $quota->remaining_sessions ?? 0;
 
     $firstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $boundTrainer?->name ?? '')))[0]);
     $trainerPhoto = file_exists(public_path("images/trainers/coach-{$firstName}.jpg"))
         ? asset("images/trainers/coach-{$firstName}.jpg")
-        : ($boundTrainer?->trainerProfile?->photo_path ? asset('storage/' . $boundTrainer->trainerProfile->photo_path) : null);
+        : ($boundTrainer?->trainerProfile?->photo_path ? asset('storage/' . $boundTrainer->trainerProfile->photo_path) : $boundTrainer?->avatar_url);
 @endphp
 
 <x-layouts.mobile-app title="Booking Sesi PT - FitCore Athletic" active-tab="pt-sessions">
@@ -38,15 +38,14 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
         <!-- Top Header with Back Button -->
         <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-            <button type="button"
-                    @click="window.history.back()"
-                    class="p-1.5 text-[#565A66] hover:text-[#16151A] transition flex items-center gap-1 cursor-pointer"
-                    aria-label="Kembali">
+            <a href="{{ route('mobile.member.pt-sessions.index') }}"
+               class="p-1.5 text-[#565A66] hover:text-[#16151A] transition flex items-center gap-1 cursor-pointer"
+               aria-label="Kembali">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
                 <span class="text-xs font-semibold">Kembali</span>
-            </button>
+            </a>
             <h1 class="text-sm font-black font-poppins text-[#16151A] tracking-wide">
                 Booking Sesi PT
             </h1>

@@ -231,17 +231,12 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                             <span>Lihat Riwayat</span>
                         </a>
 
-                        @if ($cleanPhone)
-                            <a href="https://wa.me/{{ $cleanPhone }}?text=Halo%20{{ urlencode($client->name) }},%20saya%20Coach%20{{ urlencode($trainer->name) }}%20dari%20FitCore%20Gym"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold transition">
-                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.699c.974.554 1.769.82 2.796.82 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.766-5.768-5.766zm9.969 5.766c0 5.508-4.462 9.969-9.969 9.969-1.758 0-3.417-.463-4.871-1.272l-5.16 1.353 1.378-5.034c-.9-1.517-1.416-3.292-1.416-5.016 0-5.508 4.462-9.969 9.969-9.969 5.507 0 9.969 4.461 9.969 9.969z"/>
-                                </svg>
-                                <span>Hubungi</span>
-                            </a>
-                        @endif
+                        <x-whatsapp-contact-button
+                            :user="$client"
+                            label="Hubungi"
+                            size="sm"
+                            :message="'Halo ' . $client->name . ', saya Coach ' . $trainer->name . ' dari FitCore Gym'"
+                        />
                     </div>
                 </div>
             @empty

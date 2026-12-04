@@ -32,6 +32,21 @@ class PtSessionSlotController extends Controller
         $date = isset($validated['date']) ? Carbon::parse($validated['date']) : now();
         $ignoreSession = isset($validated['ignore_session_id']) ? PtSession::find($validated['ignore_session_id']) : null;
 
+        // Untuk member yang sudah memiliki PT terkunci, paksa gunakan PT terkunci
+        // kecuali sedang reschedule sesi lama milik member tersebut.
+        if ($request->user()?->isMember()) {
+            $isOwnReschedule = $ignoreSession !== null
+                && (int) $ignoreSession->member_id === (int) $request->user()->id
+                && (int) $ignoreSession->trainer_id === (int) $trainer->id;
+
+            if (! $isOwnReschedule) {
+                $lockedTrainer = $request->user()->getLockedPtTrainer();
+                if ($lockedTrainer) {
+                    $trainer = $lockedTrainer;
+                }
+            }
+        }
+
         $groups = $this->ptSessionService->getAvailableSlots($trainer, $date, $ignoreSession);
 
         return new PtSessionSlotResource([
@@ -53,6 +68,14 @@ class PtSessionSlotController extends Controller
         ]);
 
         $trainer = User::findOrFail($validated['trainer_id']);
+
+        if ($request->user()?->isMember()) {
+            $lockedTrainer = $request->user()->getLockedPtTrainer();
+            if ($lockedTrainer) {
+                $trainer = $lockedTrainer;
+            }
+        }
+
         $startDate = isset($validated['start_date']) ? Carbon::parse($validated['start_date']) : now();
         $days = (int) ($validated['days'] ?? 7);
 
