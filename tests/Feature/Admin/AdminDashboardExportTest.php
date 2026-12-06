@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Bank;
 use App\Models\CheckIn;
+use App\Models\MemberProfile;
 use App\Models\Membership;
 use App\Models\MembershipPackage;
 use App\Models\Payment;
@@ -11,16 +12,20 @@ use App\Models\PtPackage;
 use App\Models\User;
 use App\Support\CsvExportHelper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Tests\TestCase;
 
 class AdminDashboardExportTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_can_download_dashboard_report_csv_with_summary_and_verified_transactions(): void
+    public function test_admin_can_download_multi_sheet_dashboard_excel_workbook(): void
     {
         $admin = User::factory()->create(['name' => 'Admin FitCore', 'role' => 'admin']);
         $member = User::factory()->create(['name' => 'Budi Santoso', 'email' => 'budi@fitcore.test', 'role' => 'member']);
+        MemberProfile::create(['user_id' => $member->id, 'member_code' => '#FC-2026']);
         $trainer = User::factory()->create(['name' => 'Coach Rama', 'role' => 'trainer', 'status' => 'active']);
 
         $bank = Bank::create([
@@ -57,7 +62,9 @@ class AdminDashboardExportTest extends TestCase
             'member_id' => $member->id,
             'membership_id' => $membership->id,
             'checked_in_at' => now(),
-            'method' => 'manual',
+            'check_in_date' => today()->toDateString(),
+            'method' => 'qr',
+            'checked_by' => $admin->id,
         ]);
 
         // Verified membership payment
@@ -90,12 +97,11 @@ class AdminDashboardExportTest extends TestCase
             'bank_sender' => 'Mandiri',
             'bank_destination' => 'BCA FitCore',
             'status' => 'verified',
-            'payout_status' => 'pending',
             'verified_by' => $admin->id,
             'verified_at' => now(),
         ]);
 
-        // Pending payment (must NOT appear in verified transactions section)
+        // Pending payment in period
         Payment::create([
             'invoice_id' => 'INV-PENDING-303',
             'member_id' => $member->id,
@@ -104,41 +110,85 @@ class AdminDashboardExportTest extends TestCase
             'package_type' => 'membership',
             'payment_type' => 'membership',
             'amount' => 250000,
+            'bank_sender' => 'BRI',
             'status' => 'pending',
+            'transfer_date' => now(),
         ]);
 
         $response = $this->actingAs($admin)->get(route('admin.dashboard.export'));
 
         $response->assertOk();
-        $this->assertStringContainsString('text/csv', (string) $response->headers->get('content-type'));
-        $this->assertStringContainsString('laporan-dashboard-fitcore-', (string) $response->headers->get('content-disposition'));
+        $this->assertStringContainsString(
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            (string) $response->headers->get('content-type')
+        );
+        $disposition = (string) $response->headers->get('content-disposition');
+        $this->assertStringContainsString('laporan-dashboard-fitcore-', $disposition);
+        $this->assertStringContainsString('.xlsx', $disposition);
 
-        $content = $response->streamedContent();
-        $rows = $this->parseCsvRows($content);
+        $spreadsheet = $this->loadSpreadsheet($response->streamedContent());
+        $sheetNames = $spreadsheet->getSheetNames();
 
-        $this->assertContains(['LAPORAN PERFORMA & PENDAPATAN DASHBOARD ADMIN FITCORE GYM'], $rows);
-        $this->assertContains(['Diekspor Oleh', 'Admin FitCore'], $rows);
-        $this->assertContains(['Total Member Aktif', '1', '1 Member'], $rows);
-        $this->assertContains(['Total Trainer Aktif', '1', '1 Trainer'], $rows);
-        $this->assertContains(['Total Check-in Periode', '1', '1 Presensi'], $rows);
-        $this->assertContains(['Total Pendapatan Bruto Terverifikasi', '1500000', 'Rp 1.500.000'], $rows);
-        $this->assertContains(['Total Komisi Personal Trainer (70%)', '700000', 'Rp 700.000'], $rows);
-        $this->assertContains(['Total Porsi Gym dari Sesi PT (30%)', '300000', 'Rp 300.000'], $rows);
-        $this->assertContains(['Estimasi Pendapatan Bersih Gym', '800000', 'Rp 800.000'], $rows);
-        $this->assertContains(['Antrean Pembayaran Menunggu Verifikasi', '1', '1 Transaksi Pending'], $rows);
+        $this->assertSame([
+            'Ringkasan',
+            'Pendapatan & Tren',
+            'Transaksi Membership',
+            'Transaksi Paket PT',
+            'Menunggu Verifikasi',
+            'Aktivitas Check-In',
+        ], $sheetNames);
 
-        // Verified transactions included
-        $this->assertStringContainsString('INV-MBR-101', $content);
-        $this->assertStringContainsString('Gold Membership', $content);
-        $this->assertStringContainsString('INV-PT-202', $content);
-        $this->assertStringContainsString('Pro PT 8 Sesi', $content);
-        $this->assertStringContainsString('Coach Rama', $content);
+        foreach ($sheetNames as $name) {
+            $this->assertLessThanOrEqual(31, mb_strlen($name));
+        }
 
-        // Pending transaction excluded from verified rows
-        $this->assertStringNotContainsString('INV-PENDING-303', $content);
+        // Sheet 1: Ringkasan
+        $summarySheet = $spreadsheet->getSheetByName('Ringkasan');
+        $summaryRawText = $this->flattenSheetText($summarySheet?->toArray(null, true, false) ?? []);
+        $this->assertStringContainsString('LAPORAN PERFORMA & PENDAPATAN DASHBOARD ADMIN FITCORE GYM', $summaryRawText);
+        $this->assertStringContainsString('Admin FitCore', $summaryRawText);
+        $this->assertStringContainsString('1500000', $summaryRawText);
+        $this->assertStringContainsString('Rp 1.500.000', $summaryRawText);
+        $this->assertStringContainsString('700000', $summaryRawText);
+        $this->assertStringContainsString('300000', $summaryRawText);
+        $this->assertStringContainsString('800000', $summaryRawText);
+
+        // Sheet 2: Pendapatan & Tren
+        $trendText = $this->flattenSheetText($spreadsheet->getSheetByName('Pendapatan & Tren')?->toArray(null, true, false) ?? []);
+        $this->assertStringContainsString('KOMPOSISI PENDAPATAN (GYM VS PERSONAL TRAINER)', $trendText);
+        $this->assertStringContainsString('Gold Membership', $trendText);
+        $this->assertStringContainsString('Pro PT 8 Sesi', $trendText);
+
+        // Sheet 3: Transaksi Membership
+        $membershipText = $this->flattenSheetText($spreadsheet->getSheetByName('Transaksi Membership')?->toArray(null, true, false) ?? []);
+        $this->assertStringContainsString('INV-MBR-101', $membershipText);
+        $this->assertStringContainsString('Gold Membership', $membershipText);
+        $this->assertStringNotContainsString('INV-PT-202', $membershipText);
+        $this->assertStringNotContainsString('INV-PENDING-303', $membershipText);
+
+        // Sheet 4: Transaksi Paket PT (must NOT include deprecated payout_status column)
+        $ptRows = $spreadsheet->getSheetByName('Transaksi Paket PT')?->toArray(null, true, false) ?? [];
+        $ptText = $this->flattenSheetText($ptRows);
+        $this->assertStringContainsString('INV-PT-202', $ptText);
+        $this->assertStringContainsString('Pro PT 8 Sesi', $ptText);
+        $this->assertStringContainsString('Coach Rama', $ptText);
+        $this->assertStringNotContainsString('Status Pencairan Komisi', $ptText);
+        $this->assertStringNotContainsString('INV-MBR-101', $ptText);
+
+        // Sheet 5: Menunggu Verifikasi
+        $pendingText = $this->flattenSheetText($spreadsheet->getSheetByName('Menunggu Verifikasi')?->toArray(null, true, false) ?? []);
+        $this->assertStringContainsString('INV-PENDING-303', $pendingText);
+        $this->assertStringNotContainsString('INV-MBR-101', $pendingText);
+
+        // Sheet 6: Aktivitas Check-In
+        $checkInText = $this->flattenSheetText($spreadsheet->getSheetByName('Aktivitas Check-In')?->toArray(null, true, false) ?? []);
+        $this->assertStringContainsString('#FC-2026', $checkInText);
+        $this->assertStringContainsString('Budi Santoso', $checkInText);
+        $this->assertStringContainsString('QR Code', $checkInText);
+        $this->assertStringContainsString('Admin FitCore', $checkInText);
     }
 
-    public function test_dashboard_export_respects_date_filter_parameters(): void
+    public function test_dashboard_export_respects_date_filter_parameters_across_sheets(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $member = User::factory()->create(['name' => 'Sari Dewi', 'role' => 'member']);
@@ -148,13 +198,30 @@ class AdminDashboardExportTest extends TestCase
             'account_holder' => 'FitCore Gym',
             'status' => 'active',
         ]);
+        $package = MembershipPackage::create([
+            'name' => 'Silver Membership',
+            'tier' => 'Standard',
+            'price' => 450000,
+            'duration_in_days' => 30,
+            'facilities' => ['Gym access'],
+            'is_active' => true,
+        ]);
 
         $twoMonthsAgo = now()->subMonths(2);
+
+        $membership = Membership::create([
+            'member_id' => $member->id,
+            'membership_package_id' => $package->id,
+            'start_date' => $twoMonthsAgo->toDateString(),
+            'end_date' => $twoMonthsAgo->copy()->addDays(30)->toDateString(),
+            'status' => 'expired',
+        ]);
 
         Payment::create([
             'invoice_id' => 'INV-OLD-404',
             'member_id' => $member->id,
             'bank_id' => $bank->id,
+            'package_id' => $package->id,
             'package_type' => 'membership',
             'payment_type' => 'membership',
             'amount' => 450000,
@@ -167,12 +234,47 @@ class AdminDashboardExportTest extends TestCase
             'invoice_id' => 'INV-NOW-505',
             'member_id' => $member->id,
             'bank_id' => $bank->id,
+            'package_id' => $package->id,
             'package_type' => 'membership',
             'payment_type' => 'membership',
             'amount' => 600000,
             'status' => 'verified',
             'verified_at' => now(),
             'created_at' => now(),
+        ]);
+
+        Payment::create([
+            'invoice_id' => 'INV-OLD-PEND',
+            'member_id' => $member->id,
+            'bank_id' => $bank->id,
+            'package_id' => $package->id,
+            'package_type' => 'membership',
+            'payment_type' => 'membership',
+            'amount' => 350000,
+            'status' => 'pending',
+            'transfer_date' => $twoMonthsAgo,
+            'created_at' => $twoMonthsAgo,
+        ]);
+
+        Payment::create([
+            'invoice_id' => 'INV-NOW-PEND',
+            'member_id' => $member->id,
+            'bank_id' => $bank->id,
+            'package_id' => $package->id,
+            'package_type' => 'membership',
+            'payment_type' => 'membership',
+            'amount' => 350000,
+            'status' => 'pending',
+            'transfer_date' => now(),
+            'created_at' => now(),
+        ]);
+
+        CheckIn::create([
+            'member_id' => $member->id,
+            'membership_id' => $membership->id,
+            'checked_in_at' => $twoMonthsAgo,
+            'check_in_date' => $twoMonthsAgo->toDateString(),
+            'method' => 'manual',
         ]);
 
         $start = $twoMonthsAgo->copy()->startOfMonth()->toDateString();
@@ -185,15 +287,24 @@ class AdminDashboardExportTest extends TestCase
         ]));
 
         $response->assertOk();
-        $content = $response->streamedContent();
-        $rows = $this->parseCsvRows($content);
+        $spreadsheet = $this->loadSpreadsheet($response->streamedContent());
 
-        $this->assertStringContainsString('INV-OLD-404', $content);
-        $this->assertContains(['Total Pendapatan Bruto Terverifikasi', '450000', 'Rp 450.000'], $rows);
-        $this->assertStringNotContainsString('INV-NOW-505', $content);
+        $summaryText = $this->flattenSheetText($spreadsheet->getSheetByName('Ringkasan')?->toArray(null, true, false) ?? []);
+        $this->assertStringContainsString('450000', $summaryText);
+
+        $membershipText = $this->flattenSheetText($spreadsheet->getSheetByName('Transaksi Membership')?->toArray(null, true, false) ?? []);
+        $this->assertStringContainsString('INV-OLD-404', $membershipText);
+        $this->assertStringNotContainsString('INV-NOW-505', $membershipText);
+
+        $pendingText = $this->flattenSheetText($spreadsheet->getSheetByName('Menunggu Verifikasi')?->toArray(null, true, false) ?? []);
+        $this->assertStringContainsString('INV-OLD-PEND', $pendingText);
+        $this->assertStringNotContainsString('INV-NOW-PEND', $pendingText);
+
+        $checkInText = $this->flattenSheetText($spreadsheet->getSheetByName('Aktivitas Check-In')?->toArray(null, true, false) ?? []);
+        $this->assertStringContainsString('Sari Dewi', $checkInText);
     }
 
-    public function test_dashboard_page_renders_export_button_with_active_filters(): void
+    public function test_dashboard_page_renders_excel_export_button_with_active_filters(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $start = now()->subDays(6)->toDateString();
@@ -206,7 +317,7 @@ class AdminDashboardExportTest extends TestCase
         ]));
 
         $response->assertOk()
-            ->assertSee('Unduh Laporan (CSV)')
+            ->assertSee('Unduh Laporan (Excel)')
             ->assertSee(route('admin.dashboard.export', [
                 'period' => '7_days',
                 'start_date' => $start,
@@ -234,7 +345,7 @@ class AdminDashboardExportTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
-    public function test_dashboard_export_neutralizes_whitespace_and_control_char_csv_formulas(): void
+    public function test_dashboard_excel_export_neutralizes_whitespace_and_control_char_formulas(): void
     {
         $admin = User::factory()->create([
             'name' => "\t=CMD('calc')",
@@ -262,10 +373,11 @@ class AdminDashboardExportTest extends TestCase
 
         Payment::create([
             'member_id' => $member->id,
-            'membership_package_id' => $package->id,
+            'package_id' => $package->id,
             'bank_id' => $bank->id,
             'invoice_id' => '-1+1',
             'payment_type' => 'membership',
+            'package_type' => 'membership',
             'amount' => 150000,
             'status' => 'verified',
             'bank_sender' => "\r+SUM(1,2)",
@@ -276,25 +388,58 @@ class AdminDashboardExportTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.dashboard.export'));
         $response->assertOk();
 
-        $content = $response->streamedContent();
-        $this->assertStringContainsString("'\t=CMD('calc')", $content);
-        $this->assertStringContainsString("' =HYPERLINK(", $content);
-        $this->assertStringContainsString("'-1+1", $content);
-        $this->assertStringContainsString("'\r+SUM(1,2)", $content);
+        $spreadsheet = $this->loadSpreadsheet($response->streamedContent());
+
+        $summarySheet = $spreadsheet->getSheetByName('Ringkasan');
+        $this->assertNotNull($summarySheet);
+        $this->assertSame("'\t=CMD('calc')", $summarySheet->getCell('B6')->getValue());
+        $this->assertSame(DataType::TYPE_STRING, $summarySheet->getCell('B6')->getDataType());
+
+        $membershipSheet = $spreadsheet->getSheetByName('Transaksi Membership');
+        $this->assertNotNull($membershipSheet);
+        $this->assertSame("'-1+1", $membershipSheet->getCell('B5')->getValue());
+        $this->assertSame(DataType::TYPE_STRING, $membershipSheet->getCell('B5')->getDataType());
+        $this->assertSame("' =HYPERLINK(\"https://evil.test\")", $membershipSheet->getCell('D5')->getValue());
+        $this->assertSame(DataType::TYPE_STRING, $membershipSheet->getCell('D5')->getDataType());
+        // XML parser normalizes bare CR (\r) to LF (\n) when reading .xlsx back
+        $this->assertSame("'\n+SUM(1,2)", $membershipSheet->getCell('H5')->getValue());
+        $this->assertSame(DataType::TYPE_STRING, $membershipSheet->getCell('H5')->getDataType());
+        $this->assertSame("'\r+SUM(1,2)", CsvExportHelper::sanitizeCell("\r+SUM(1,2)"));
         $this->assertSame('-', CsvExportHelper::sanitizeCell('-'));
         $this->assertSame("'\n=1+1", CsvExportHelper::sanitizeCell("\n=1+1"));
     }
 
     /**
-     * Parse raw UTF-8 CSV content (stripping BOM) into array rows.
-     *
-     * @return array<int, array<int, string|null>>
+     * Load streamed .xlsx binary content into a PhpSpreadsheet instance.
      */
-    private function parseCsvRows(string $content): array
+    private function loadSpreadsheet(string $binary): Spreadsheet
     {
-        $clean = ltrim($content, "\xEF\xBB\xBF");
-        $lines = preg_split("/\r\n|\n|\r/", trim($clean)) ?: [];
+        $tmpPath = tempnam(sys_get_temp_dir(), 'fitcore_xlsx_');
+        file_put_contents($tmpPath, $binary);
 
-        return array_map(static fn (string $line): array => str_getcsv($line), $lines);
+        try {
+            return IOFactory::load($tmpPath);
+        } finally {
+            @unlink($tmpPath);
+        }
+    }
+
+    /**
+     * Flatten worksheet cells into a searchable string for assertions.
+     *
+     * @param  array<int, array<int, mixed>>  $rows
+     */
+    private function flattenSheetText(array $rows): string
+    {
+        $parts = [];
+        foreach ($rows as $row) {
+            foreach ($row as $cell) {
+                if ($cell !== null && $cell !== '') {
+                    $parts[] = (string) $cell;
+                }
+            }
+        }
+
+        return implode(' | ', $parts);
     }
 }

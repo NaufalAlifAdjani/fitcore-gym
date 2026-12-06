@@ -83,12 +83,12 @@
                         id="export-dashboard-report-btn"
                         href="{{ route('admin.dashboard.export', request()->only(['period', 'range', 'start_date', 'end_date'])) }}"
                         class="inline-flex items-center gap-2 rounded-2xl border border-[#FF5722]/30 bg-white px-4 py-3 text-xs font-bold text-[#FF5722] shadow-sm transition hover:bg-[#FF5722] hover:text-white hover:border-[#FF5722] font-inter cursor-pointer"
-                        title="Unduh ringkasan metrik dan rincian transaksi periode aktif dalam format CSV"
+                        title="Unduh ringkasan metrik dan rincian laporan multi-tab periode aktif dalam format Excel (.xlsx)"
                     >
                         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
-                        <span>Unduh Laporan (CSV)</span>
+                        <span>Unduh Laporan (Excel)</span>
                     </a>
                 </div>
             </header>

@@ -148,20 +148,13 @@ class AdminDashboardReportService
         $totalPtGymRevenue = 0.0;
 
         foreach ($payments as $payment) {
-            if ($this->isPtPayment($payment)) {
-                $amount = (float) $payment->amount;
-                $trainerShare = (float) $payment->trainer_revenue > 0
-                    ? (float) $payment->trainer_revenue
-                    : round($amount * 0.70, 2);
-                $gymShare = (float) $payment->gym_revenue > 0
-                    ? (float) $payment->gym_revenue
-                    : round($amount - $trainerShare, 2);
-
-                $ptRevenue += $amount;
-                $totalTrainerCommission += $trainerShare;
-                $totalPtGymRevenue += $gymShare;
+            $split = $this->resolvePaymentRevenueSplit($payment);
+            if ($split['is_pt']) {
+                $ptRevenue += $split['amount'];
+                $totalTrainerCommission += $split['trainer_share'];
+                $totalPtGymRevenue += $split['gym_share'];
             } else {
-                $membershipRevenue += (float) $payment->amount;
+                $membershipRevenue += $split['amount'];
             }
         }
 
@@ -219,11 +212,195 @@ class AdminDashboardReportService
     }
 
     /**
+     * Retrieve pending payments within the specified date range with eager-loaded relations.
+     *
+     * @return Collection<int, Payment>
+     */
+    public function getPendingPayments(Carbon $startDate, Carbon $endDate): Collection
+    {
+        return Payment::query()
+            ->with(['member', 'trainer', 'membershipPackage', 'ptPackage', 'bank'])
+            ->where('status', 'pending')
+            ->where(function (Builder $query) use ($startDate, $endDate): void {
+                $query->whereBetween('transfer_date', [$startDate, $endDate])
+                    ->orWhere(function (Builder $q) use ($startDate, $endDate): void {
+                        $q->whereNull('transfer_date')
+                            ->whereBetween('created_at', [$startDate, $endDate]);
+                    });
+            })
+            ->orderByRaw('COALESCE(transfer_date, created_at) DESC')
+            ->latest('id')
+            ->get();
+    }
+
+    /**
+     * Retrieve check-in activities within the specified date range with eager-loaded relations.
+     *
+     * @return Collection<int, CheckIn>
+     */
+    public function getCheckIns(Carbon $startDate, Carbon $endDate): Collection
+    {
+        return CheckIn::query()
+            ->with(['member.memberProfile', 'membership.package', 'checkedBy'])
+            ->where(function (Builder $query) use ($startDate, $endDate): void {
+                $query->whereBetween('checked_in_at', [$startDate, $endDate])
+                    ->orWhere(function (Builder $q) use ($startDate, $endDate): void {
+                        $q->whereNull('checked_in_at')
+                            ->whereBetween('created_at', [$startDate, $endDate]);
+                    });
+            })
+            ->orderByRaw('COALESCE(checked_in_at, created_at) DESC')
+            ->latest('id')
+            ->get();
+    }
+
+    /**
+     * Aggregate verified payments per package category and package name.
+     *
+     * @return array<int, array{category: string, package_name: string, transactions_count: int, gross_revenue: float, trainer_share: float, gym_share: float}>
+     */
+    public function getPackageRevenueBreakdown(Collection $verifiedPayments): array
+    {
+        $grouped = [];
+
+        foreach ($verifiedPayments as $payment) {
+            $isPt = $this->isPtPayment($payment);
+            $category = $isPt ? 'Paket Sesi PT' : 'Paket Membership';
+            $packageName = $isPt
+                ? ($payment->ptPackage?->name ?? 'Paket Sesi PT')
+                : ($payment->membershipPackage?->name ?? 'Paket Membership');
+
+            $key = $category.'|'.$packageName;
+            if (! isset($grouped[$key])) {
+                $grouped[$key] = [
+                    'category' => $category,
+                    'package_name' => $packageName,
+                    'transactions_count' => 0,
+                    'gross_revenue' => 0.0,
+                    'trainer_share' => 0.0,
+                    'gym_share' => 0.0,
+                ];
+            }
+
+            $split = $this->resolvePaymentRevenueSplit($payment);
+            $grouped[$key]['transactions_count']++;
+            $grouped[$key]['gross_revenue'] += $split['amount'];
+            $grouped[$key]['trainer_share'] += $split['trainer_share'];
+            $grouped[$key]['gym_share'] += $split['gym_share'];
+        }
+
+        usort($grouped, static fn (array $a, array $b): int => $b['gross_revenue'] <=> $a['gross_revenue']);
+
+        return array_values($grouped);
+    }
+
+    /**
+     * Build revenue trend rows (label, transactions count, and revenue totals) matching the active date range.
+     *
+     * @return array{title: string, rows: array<int, array{label: string, transactions_count: int, gross_revenue: float, trainer_share: float, gym_share: float}>}
+     */
+    public function getRevenueTrendRows(
+        Carbon $startDate,
+        Carbon $endDate,
+        string $period,
+        string $rangeLabel,
+        ?Collection $verifiedPayments = null
+    ): array {
+        $intervals = $this->buildDateIntervals($startDate, $endDate);
+        $chartTitle = $this->resolveChartTitle($startDate, $period, $rangeLabel);
+        $payments = $this->resolvePaymentsForIntervals($intervals, $startDate, $endDate, $verifiedPayments);
+
+        $rows = [];
+        foreach ($intervals as $interval) {
+            $matched = $payments->filter(function (Payment $payment) use ($interval): bool {
+                $effectiveDate = $payment->verified_at
+                    ? Carbon::parse($payment->verified_at)
+                    : ($payment->created_at ? Carbon::parse($payment->created_at) : null);
+
+                return $effectiveDate && $effectiveDate->between($interval['start'], $interval['end']);
+            });
+
+            $gross = 0.0;
+            $trainerShare = 0.0;
+            $gymShare = 0.0;
+            foreach ($matched as $payment) {
+                $split = $this->resolvePaymentRevenueSplit($payment);
+                $gross += $split['amount'];
+                $trainerShare += $split['trainer_share'];
+                $gymShare += $split['gym_share'];
+            }
+
+            $rows[] = [
+                'label' => $interval['label'],
+                'transactions_count' => $matched->count(),
+                'gross_revenue' => $gross,
+                'trainer_share' => $trainerShare,
+                'gym_share' => $gymShare,
+            ];
+        }
+
+        return [
+            'title' => $chartTitle,
+            'rows' => $rows,
+        ];
+    }
+
+    /**
+     * Resolve revenue split (gross amount, trainer commission 70%, gym share) for a single verified payment.
+     *
+     * @return array{is_pt: bool, amount: float, trainer_share: float, gym_share: float}
+     */
+    public function resolvePaymentRevenueSplit(Payment $payment): array
+    {
+        $isPt = $this->isPtPayment($payment);
+        $amount = (float) $payment->amount;
+
+        if (! $isPt) {
+            return [
+                'is_pt' => false,
+                'amount' => $amount,
+                'trainer_share' => 0.0,
+                'gym_share' => $amount,
+            ];
+        }
+
+        $trainerShare = (float) $payment->trainer_revenue > 0
+            ? (float) $payment->trainer_revenue
+            : round($amount * 0.70, 2);
+        $gymShare = (float) $payment->gym_revenue > 0
+            ? (float) $payment->gym_revenue
+            : round($amount - $trainerShare, 2);
+
+        return [
+            'is_pt' => true,
+            'amount' => $amount,
+            'trainer_share' => $trainerShare,
+            'gym_share' => $gymShare,
+        ];
+    }
+
+    /**
      * Build revenue chart labels, series data, and contextual title for the given date range.
      *
      * @return array{labels: array<int, string>, data: array<int, float>, title: string}
      */
     public function buildChartSeries(Carbon $startDate, Carbon $endDate, string $period, string $rangeLabel, ?Collection $verifiedPayments = null): array
+    {
+        $trend = $this->getRevenueTrendRows($startDate, $endDate, $period, $rangeLabel, $verifiedPayments);
+
+        return [
+            'labels' => array_column($trend['rows'], 'label'),
+            'data' => array_column($trend['rows'], 'gross_revenue'),
+            'title' => $trend['title'],
+        ];
+    }
+
+    /**
+     * Build ordered time intervals covering the active date range.
+     *
+     * @return array<int, array{label: string, start: Carbon, end: Carbon}>
+     */
+    private function buildDateIntervals(Carbon $startDate, Carbon $endDate): array
     {
         $intervals = [];
 
@@ -235,85 +412,96 @@ class AdminDashboardReportService
                     'end' => $startDate->copy()->setTime($h + 1, 59, 59),
                 ];
             }
-        } else {
-            $diffDays = $startDate->copy()->startOfDay()->diffInDays($endDate->copy()->startOfDay()) + 1;
 
-            if ($diffDays <= 31) {
-                $cursor = $startDate->copy()->startOfDay();
-                $endCursor = $endDate->copy()->startOfDay();
-                while ($cursor->lte($endCursor)) {
-                    $intervals[] = [
-                        'label' => $cursor->format('d M'),
-                        'start' => $cursor->copy()->startOfDay(),
-                        'end' => $cursor->copy()->endOfDay(),
-                    ];
-                    $cursor->addDay();
-                }
-            } elseif ($diffDays <= 366) {
-                $cursor = $startDate->copy()->startOfMonth();
-                $endCursor = $endDate->copy()->startOfMonth();
-                while ($cursor->lte($endCursor)) {
-                    $intervals[] = [
-                        'label' => $cursor->translatedFormat('M') ?: $cursor->format('M'),
-                        'start' => $cursor->copy()->startOfMonth(),
-                        'end' => $cursor->copy()->endOfMonth(),
-                    ];
-                    $cursor->addMonth();
-                }
-            } else {
-                $cursor = $startDate->copy()->startOfYear();
-                $endCursor = $endDate->copy()->startOfYear();
-                while ($cursor->lte($endCursor)) {
-                    $intervals[] = [
-                        'label' => (string) $cursor->year,
-                        'start' => $cursor->copy()->startOfYear(),
-                        'end' => $cursor->copy()->endOfYear(),
-                    ];
-                    $cursor->addYear();
-                }
+            return $intervals;
+        }
+
+        $diffDays = $startDate->copy()->startOfDay()->diffInDays($endDate->copy()->startOfDay()) + 1;
+
+        if ($diffDays <= 31) {
+            $cursor = $startDate->copy()->startOfDay();
+            $endCursor = $endDate->copy()->startOfDay();
+            while ($cursor->lte($endCursor)) {
+                $intervals[] = [
+                    'label' => $cursor->format('d M'),
+                    'start' => $cursor->copy()->startOfDay(),
+                    'end' => $cursor->copy()->endOfDay(),
+                ];
+                $cursor->addDay();
             }
+
+            return $intervals;
         }
 
+        if ($diffDays <= 366) {
+            $cursor = $startDate->copy()->startOfMonth();
+            $endCursor = $endDate->copy()->startOfMonth();
+            while ($cursor->lte($endCursor)) {
+                $intervals[] = [
+                    'label' => $cursor->translatedFormat('M') ?: $cursor->format('M'),
+                    'start' => $cursor->copy()->startOfMonth(),
+                    'end' => $cursor->copy()->endOfMonth(),
+                ];
+                $cursor->addMonth();
+            }
+
+            return $intervals;
+        }
+
+        $cursor = $startDate->copy()->startOfYear();
+        $endCursor = $endDate->copy()->startOfYear();
+        while ($cursor->lte($endCursor)) {
+            $intervals[] = [
+                'label' => (string) $cursor->year,
+                'start' => $cursor->copy()->startOfYear(),
+                'end' => $cursor->copy()->endOfYear(),
+            ];
+            $cursor->addYear();
+        }
+
+        return $intervals;
+    }
+
+    /**
+     * Resolve chart heading matching the selected period filter.
+     */
+    private function resolveChartTitle(Carbon $startDate, string $period, string $rangeLabel): string
+    {
         if ($period === '7_days') {
-            $chartTitle = 'Pendapatan 7 Hari Terakhir';
-        } elseif ($period === '30_days') {
-            $chartTitle = 'Pendapatan 30 Hari Terakhir';
-        } elseif ($period === 'this_year') {
-            $chartTitle = 'Pendapatan Tahun Ini';
-        } elseif ($period === 'today') {
-            $chartTitle = 'Pendapatan Hari Ini ('.$startDate->translatedFormat('d M Y').')';
-        } elseif ($period === 'this_month') {
-            $chartTitle = 'Pendapatan Bulan Ini ('.$startDate->translatedFormat('F Y').')';
-        } else {
-            $chartTitle = 'Pendapatan Periode '.$rangeLabel;
+            return 'Pendapatan 7 Hari Terakhir';
+        }
+        if ($period === '30_days') {
+            return 'Pendapatan 30 Hari Terakhir';
+        }
+        if ($period === 'this_year') {
+            return 'Pendapatan Tahun Ini';
+        }
+        if ($period === 'today') {
+            return 'Pendapatan Hari Ini ('.$startDate->translatedFormat('d M Y').')';
+        }
+        if ($period === 'this_month') {
+            return 'Pendapatan Bulan Ini ('.$startDate->translatedFormat('F Y').')';
         }
 
+        return 'Pendapatan Periode '.$rangeLabel;
+    }
+
+    /**
+     * Fetch verified payments covering full interval bounds, reusing already loaded payments when bounds match.
+     *
+     * @param  array<int, array{label: string, start: Carbon, end: Carbon}>  $intervals
+     * @return Collection<int, Payment>
+     */
+    private function resolvePaymentsForIntervals(array $intervals, Carbon $startDate, Carbon $endDate, ?Collection $verifiedPayments): Collection
+    {
         $chartStartDate = $intervals[0]['start'];
         $chartEndDate = end($intervals)['end'];
 
-        $payments = ($verifiedPayments !== null && $chartStartDate->equalTo($startDate) && $chartEndDate->equalTo($endDate))
-            ? $verifiedPayments
-            : $this->getVerifiedPayments($chartStartDate, $chartEndDate);
-
-        $chartLabels = [];
-        $chartData = [];
-
-        foreach ($intervals as $interval) {
-            $chartLabels[] = $interval['label'];
-            $chartData[] = (float) $payments->filter(function (Payment $payment) use ($interval): bool {
-                $effectiveDate = $payment->verified_at
-                    ? Carbon::parse($payment->verified_at)
-                    : ($payment->created_at ? Carbon::parse($payment->created_at) : null);
-
-                return $effectiveDate && $effectiveDate->between($interval['start'], $interval['end']);
-            })->sum('amount');
+        if ($verifiedPayments !== null && $chartStartDate->equalTo($startDate) && $chartEndDate->equalTo($endDate)) {
+            return $verifiedPayments;
         }
 
-        return [
-            'labels' => $chartLabels,
-            'data' => $chartData,
-            'title' => $chartTitle,
-        ];
+        return $this->getVerifiedPayments($chartStartDate, $chartEndDate);
     }
 
     /**
