@@ -3,9 +3,9 @@
     'currentActive' => null,
     'isMobile' => false,
     'showHeader' => true,
-    'titlePrimary' => 'All You Can Fit with',
-    'titleHighlight' => 'One Membership',
-    'footnote' => '*Harga sudah termasuk pajak & akses penuh fasilitas gym',
+    'titlePrimary' => 'Pilihan Paket',
+    'titleHighlight' => 'Membership FitCore',
+    'footnote' => '*Masa aktif dimulai sejak pembayaran terverifikasi oleh admin.',
     'rounded' => false,
 ])
 
@@ -109,7 +109,7 @@
                                 || str_contains(strtoupper($package->badge ?? ''), 'POPULER')
                                 || ($loop->count === 3 && $loop->iteration === 2);
 
-                            $badgeText = $package->badge ?: ($isFeatured ? 'Best Value' : null);
+                            $badgeText = $package->badge ?: ($isFeatured ? 'Pilihan Populer' : null);
 
                             $checkoutUrl = $isMobile
                                 ? route('mobile.member.packages.checkout', $package->id)
@@ -163,6 +163,32 @@
                                     <span>{{ $package->tier ?? $package->type ?? 'Membership' }}</span>
                                     <span class="text-[#16151A] font-semibold">&bull; {{ $durationDays }} Hari</span>
                                 </div>
+
+                                @if ($package->description)
+                                    <p class="mt-3 text-xs text-[#565A66] leading-relaxed line-clamp-2">
+                                        {{ $package->description }}
+                                    </p>
+                                @endif
+
+                                @php
+                                    $packageFacilities = is_array($package->facilities) ? array_filter($package->facilities) : [];
+                                @endphp
+                                @if (! empty($packageFacilities) || ($package->pt_session_count ?? 0) > 0)
+                                    <ul class="mt-3.5 space-y-1.5 text-xs text-[#565A66]">
+                                        @if (($package->pt_session_count ?? 0) > 0)
+                                            <li class="flex items-start gap-2 font-semibold text-[#16151A]">
+                                                <span class="text-[#FF5722] font-black shrink-0">&check;</span>
+                                                <span>Termasuk {{ $package->pt_session_count }} Sesi Personal Trainer</span>
+                                            </li>
+                                        @endif
+                                        @foreach (array_slice($packageFacilities, 0, 4) as $facility)
+                                            <li class="flex items-start gap-2">
+                                                <span class="text-[#FF5722] font-black shrink-0">&check;</span>
+                                                <span>{{ $facility }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @endif
                             </div>
 
                             <!-- Bottom Block: Divider, Total Price, Discount Badge, CTA -->
@@ -194,7 +220,11 @@
                                 <!-- Context-Aware CTA Button -->
                                 <div class="mt-4">
                                     @auth
-                                        @if (! auth()->user()->isProfileComplete())
+                                        @if (auth()->user()->role !== 'member')
+                                            <span class="block w-full rounded-xl bg-[#F6F6F7] border border-[#E5E7EB] py-2.5 px-3 text-center text-xs font-bold text-[#565A66] cursor-default">
+                                                Khusus Akun Member
+                                            </span>
+                                        @elseif (! auth()->user()->isProfileComplete())
                                             <a
                                                 href="{{ $checkoutUrl }}"
                                                 class="block w-full rounded-xl bg-[#FF5722] py-2.5 px-3 text-center text-xs font-bold text-white shadow-sm shadow-orange-500/25 transition hover:bg-[#E64A19] active:scale-[0.98]"
@@ -233,15 +263,15 @@
                                                 href="{{ $checkoutUrl }}"
                                                 class="block w-full rounded-xl bg-[#FF5722] py-2.5 px-3 text-center text-xs font-bold text-white shadow-sm shadow-orange-500/25 transition hover:bg-[#E64A19] active:scale-[0.98]"
                                             >
-                                                {{ $isFeatured ? 'Pilih Paket Terbaik' : 'Daftar' }}
+                                                Pilih Paket
                                             </a>
                                         @endif
                                     @else
                                         <a
                                             href="{{ $loginUrl }}"
-                                            class="block w-full rounded-xl bg-[#FF5722] py-2.5 px-3 text-center text-xs font-bold text-white shadow-sm shadow-orange-500/25 transition hover:bg-[#E64A19] active:scale-[0.98]"
+                                            class="block w-full rounded-xl py-2.5 px-3 text-center text-xs font-bold transition active:scale-[0.98] {{ $isFeatured ? 'bg-[#FF5722] text-white shadow-sm shadow-orange-500/25 hover:bg-[#E64A19]' : 'bg-[#F6F6F7] text-[#16151A] border border-[#E5E7EB] hover:bg-[#FF5722] hover:text-white hover:border-[#FF5722]' }}"
                                         >
-                                            {{ $isFeatured ? 'Klaim Paket Ini' : 'Daftar' }}
+                                            Pilih Paket
                                         </a>
                                     @endauth
                                 </div>

@@ -68,9 +68,15 @@ class PublicLandingTest extends TestCase
         $response = $this->get('/packages');
 
         $response->assertStatus(200);
-        $response->assertSee('Katalog Paket Membership');
+        $response->assertSee('Membership FitCore');
+        $response->assertSee('Fasilitas &amp; Keunggulan Studio', false);
         $response->assertSee('Silver Athletic');
+        $response->assertSee('Gym Access');
+        $response->assertSee('Locker');
         $response->assertSee('350.000');
+        $response->assertDontSee('InBody');
+        $response->assertDontSee('Pro Grade');
+        $response->assertDontSee('Klaim Paket Ini');
     }
 
     public function test_guest_can_access_desktop_trainers_list(): void
@@ -107,12 +113,15 @@ class PublicLandingTest extends TestCase
         $response = $this->get('/m/packages-info');
 
         $response->assertStatus(200);
-        $response->assertSee('One Membership');
-        $response->assertSee('Our Gym Benefits');
+        $response->assertSee('Membership FitCore');
+        $response->assertSee('Fasilitas &amp; Keunggulan Studio', false);
         $response->assertSee('Fasilitas');
         $response->assertSee('Alat Gym');
         $response->assertSee('Sertifikasi PT');
         $response->assertSee('Silver Athletic');
+        $response->assertSee('Gym Access');
+        $response->assertDontSee('InBody');
+        $response->assertDontSee('Klaim Paket Ini');
     }
 
     public function test_guest_can_access_mobile_trainers_list(): void

@@ -1,6 +1,6 @@
 @props([
     'isMobile' => false,
-    'title' => 'Our Gym Benefits',
+    'title' => 'Fasilitas & Keunggulan Studio',
 ])
 
 @php
@@ -10,13 +10,13 @@
             'items' => [
                 [
                     'title' => 'Akses Gym 24/7',
-                    'desc' => 'Latihan lebih fleksibel kapan saja dengan area latihan luas dan nyaman.',
+                    'desc' => 'Latihan lebih fleksibel kapan saja selama membership aktif.',
                     'badge' => '24 Jam',
                     'icon' => 'clock',
                 ],
                 [
-                    'title' => 'Loker Elektronik & Shower',
-                    'desc' => 'Kamar mandi bersih dengan air panas, hair dryer, dan loker pribadi aman.',
+                    'title' => 'Loker Harian & Ruang Bilas',
+                    'desc' => 'Kamar mandi air panas, ruang ganti bersih, dan loker harian untuk member.',
                     'badge' => null,
                     'icon' => 'lock',
                 ],
@@ -28,19 +28,19 @@
                 ],
                 [
                     'title' => 'QR Pass Digital',
-                    'desc' => 'Check-in instan tanpa kartu fisik langsung melalui aplikasi FitCore.',
+                    'desc' => 'Check-in instan tanpa kartu fisik melalui QR dinamis di portal member.',
                     'badge' => 'Aplikasi',
                     'icon' => 'qr',
                 ],
                 [
-                    'title' => 'Lounge & Free Water Station',
-                    'desc' => 'Ruang tunggu ber-AC, dispenser air mineral gratis, dan charging station.',
+                    'title' => 'Area Tunggu Nyaman',
+                    'desc' => 'Ruang tunggu ber-AC untuk bersiap sebelum dan sesudah sesi latihan.',
                     'badge' => null,
                     'icon' => 'drop',
                 ],
                 [
-                    'title' => 'Wi-Fi Cepat & Area Parkir',
-                    'desc' => 'Koneksi internet stabil dan area parkir luas yang mudah diakses.',
+                    'title' => 'Wi-Fi Studio & Area Parkir',
+                    'desc' => 'Koneksi Wi-Fi studio dan akses parkir untuk kenyamanan kunjungan harian.',
                     'badge' => null,
                     'icon' => 'wifi',
                 ],
@@ -52,30 +52,30 @@
                 [
                     'title' => 'Free Weights & Olympic Plates',
                     'desc' => 'Barbell, bumper plates, dan dumbbell dengan pilihan beban lengkap.',
-                    'badge' => 'Pro Grade',
+                    'badge' => null,
                     'icon' => 'dumbbell',
                 ],
                 [
-                    'title' => 'Plate-Loaded Machines',
-                    'desc' => 'Mesin beban biomekanis presisi untuk isolasi dan kekuatan otot maksimal.',
+                    'title' => 'Plate-Loaded & Mesin Beban',
+                    'desc' => 'Mesin beban untuk melatih otot tubuh atas maupun bawah secara terukur.',
                     'badge' => null,
                     'icon' => 'cog',
                 ],
                 [
-                    'title' => 'Cardio Zone Lengkap',
-                    'desc' => 'Treadmill komersial, StairMaster, Assault Bike, dan Rowing Machine.',
+                    'title' => 'Zona Kardio',
+                    'desc' => 'Treadmill dan sepeda statis untuk pemanasan serta latihan daya tahan jantung.',
                     'badge' => null,
                     'icon' => 'heart',
                 ],
                 [
-                    'title' => 'Functional & Turf Area',
-                    'desc' => 'Jalur sled push, kettlebell, battle rope, dan rig latihan fungsional.',
+                    'title' => 'Area Latihan Fungsional',
+                    'desc' => 'Ruang latihan terbuka untuk mobilitas, latihan core, dan gerakan bebas.',
                     'badge' => null,
                     'icon' => 'bolt',
                 ],
                 [
                     'title' => 'Cable & Smith Machine',
-                    'desc' => 'Multi-station cable crossover halus untuk variasi gerakan penuh.',
+                    'desc' => 'Station cable crossover dan Smith machine untuk variasi gerakan terkontrol.',
                     'badge' => null,
                     'icon' => 'sliders',
                 ],
@@ -92,37 +92,37 @@
             'items' => [
                 [
                     'title' => 'Pelatih Tersertifikasi',
-                    'desc' => 'Pendampingan oleh instruktur tersertifikasi dengan fokus teknik aman dan program terukur.',
+                    'desc' => 'Pendampingan oleh pelatih FitCore dengan fokus teknik angkat beban yang tepat dan aman.',
                     'badge' => 'Resmi',
                     'icon' => 'badge',
                 ],
                 [
-                    'title' => 'Program Berbasis Periodisasi',
-                    'desc' => 'Rencana latihan terstruktur sesuai target fat loss, hipertrofi, atau kekuatan.',
+                    'title' => 'Program Terstruktur',
+                    'desc' => 'Rencana latihan bertahap sesuai target kebugaran, hipertrofi, atau kekuatan.',
                     'badge' => null,
                     'icon' => 'clipboard',
                 ],
                 [
-                    'title' => 'Evaluasi Postur & InBody',
-                    'desc' => 'Analisis komposisi tubuh dan mobilitas untuk dasar program yang akurat.',
-                    'badge' => null,
-                    'icon' => 'chart',
-                ],
-                [
                     'title' => 'Koreksi Teknik & Keamanan',
-                    'desc' => 'Pendampingan form latihan presisi untuk meminimalkan risiko cedera.',
+                    'desc' => 'Pendampingan form latihan langsung selama sesi untuk meminimalkan risiko cedera.',
                     'badge' => null,
                     'icon' => 'shield',
                 ],
                 [
-                    'title' => 'Panduan Nutrisi Praktis',
-                    'desc' => 'Rekomendasi pola makan harian yang realistis dan selaras dengan target.',
+                    'title' => 'Jadwal Latihan Fleksibel',
+                    'desc' => 'Pilih slot waktu latihan dari pagi hingga malam sesuai jadwal pelatih Anda.',
                     'badge' => null,
+                    'icon' => 'chart',
+                ],
+                [
+                    'title' => 'Tracking Kuota & Riwayat',
+                    'desc' => 'Pantau sisa kuota sesi PT serta catatan pertemuan langsung di portal member.',
+                    'badge' => 'Aplikasi',
                     'icon' => 'sparkles',
                 ],
                 [
-                    'title' => 'Booking & Tracking di Aplikasi',
-                    'desc' => 'Atur jadwal sesi PT dan pantau progres latihan langsung dari smartphone.',
+                    'title' => 'Booking Sesi Online',
+                    'desc' => 'Atur dan kelola jadwal sesi personal trainer secara online dari smartphone.',
                     'badge' => 'Aplikasi',
                     'icon' => 'calendar',
                 ],
@@ -191,14 +191,14 @@
                         @if ($tabKey !== 'fasilitas') x-cloak @endif
                         role="tabpanel"
                         @class([
-                            'grid',
+                            'grid gap-px bg-[#E5E7EB]',
                             'grid-cols-1 sm:grid-cols-2' => $isMobile,
                             'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' => ! $isMobile,
                         ])
                     >
                         @foreach ($tabData['items'] as $item)
                             <div @class([
-                                'border-b border-[#E5E7EB]/80 sm:border-r flex flex-col justify-start transition hover:bg-[#FAFAFB]',
+                                'bg-white flex flex-col justify-start transition hover:bg-[#FAFAFB]',
                                 'p-4' => $isMobile,
                                 'p-5 sm:p-6' => ! $isMobile,
                             ])>
@@ -285,7 +285,7 @@
 
             <!-- Footnote -->
             <p class="mt-3.5 text-[11px] italic text-[#565A66]">
-                <span class="text-[#FF5722] font-semibold">*</span> Syarat &amp; Ketentuan Berlaku
+                <span class="text-[#FF5722] font-semibold">*</span> Fasilitas mengikuti ketentuan paket membership dan jam operasional studio.
             </p>
         </div>
     </div>
