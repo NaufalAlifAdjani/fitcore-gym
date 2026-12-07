@@ -57,7 +57,7 @@
                     @endphp
                     <div class="bg-white rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative transition-all duration-300 {{ $isPopular ? 'border-2 border-[#FF5722] shadow-[0_12px_36px_rgba(255,87,34,0.14)]' : 'border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] hover:shadow-lg hover:border-[#FF5722]/40' }}">
                         @if ($isPopular)
-                            <div class="absolute -top-3.5 right-6 bg-[#FF5722] text-white text-[11px] font-black tracking-wider uppercase px-3.5 py-1 rounded-full shadow-sm">
+                            <div class="absolute -top-3.5 right-6 bg-[#FF5722] text-white text-[11px] font-bold tracking-wider uppercase px-3.5 py-1 rounded-full shadow-sm">
                                 Populer
                             </div>
                         @endif

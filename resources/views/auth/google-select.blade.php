@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pilih Akun Google - FITCORE GYM</title>
+    <title>Pilih Akun Google - FITCORE ATHLETIC</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-100 min-h-screen flex items-center justify-center p-4 antialiased text-gray-900">
@@ -24,7 +24,7 @@
             
             <h1 class="font-poppins text-2xl font-extrabold text-[#16151A] tracking-tight">Pilih akun</h1>
             <p class="text-sm text-gray-500 mt-1">
-                untuk melanjutkan ke <span class="font-bold text-gray-800">FITCORE GYM</span>
+                untuk melanjutkan ke <span class="font-bold text-gray-800">FITCORE ATHLETIC</span>
             </p>
         </div>
 

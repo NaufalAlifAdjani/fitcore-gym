@@ -3,7 +3,7 @@
     <h2 class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tracking-tight leading-tight mb-8">
         Masuk Akun<br>
         Admin<br>
-        FITCORE GYM
+        FITCORE ATHLETIC
     </h2>
 
     <!-- Flash Message Session Status (Card Hijau) -->

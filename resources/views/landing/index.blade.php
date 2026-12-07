@@ -11,7 +11,7 @@
 |--------------------------------------------------------------------------
 --}}
 
-<x-layouts.public title="FitCore Athletic - Pusat Kebugaran & Pelatihan Performa Tinggi" active-tab="home">
+<x-layouts.public title="FitCore Athletic - Studio Latihan Kekuatan & Personal Trainer" active-tab="home">
 
     <!-- 1. HERO SECTION -->
     <section class="relative bg-white text-[#16151A] py-16 lg:py-24 border-b border-[#E5E7EB]">
@@ -19,7 +19,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <!-- Kolom Kiri: Teks & CTA -->
                 <div class="lg:col-span-7 space-y-6">
-                    <h1 class="font-poppins font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.1] text-[#16151A]">
+                    <h1 class="font-poppins font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.1] text-[#16151A]">
                         TRANSFORMASI TOTAL <br>
                         <span class="text-[#FF5722]">KEKUATAN &amp; PERFORMA</span>
                     </h1>
@@ -51,11 +51,11 @@
 
                         <div class="grid grid-cols-2 gap-3">
                             <div class="bg-white p-4 rounded-2xl border border-[#E5E7EB]">
-                                <span class="text-xl font-poppins font-black text-[#16151A]">{{ (int) \App\Models\Setting::get('pt_session_duration', 60) }} Menit</span>
+                                <span class="text-xl font-poppins font-extrabold text-[#16151A]">{{ (int) \App\Models\Setting::get('pt_session_duration', 60) }} Menit</span>
                                 <p class="text-xs text-[#565A66] mt-1">Durasi per Sesi PT</p>
                             </div>
                             <div class="bg-white p-4 rounded-2xl border border-[#E5E7EB]">
-                                <span class="text-xl font-poppins font-black text-[#FF5722]">06:00 – 22:00</span>
+                                <span class="text-xl font-poppins font-extrabold text-[#FF5722]">06:00 – 22:00</span>
                                 <p class="text-xs text-[#565A66] mt-1">Jam Sesi PT (WIB)</p>
                             </div>
                         </div>
@@ -70,19 +70,19 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-[#E5E7EB]">
                 <div class="pt-4 md:pt-0">
-                    <span class="font-poppins font-black text-3xl sm:text-4xl text-[#16151A] tracking-tight">24 / 7</span>
+                    <span class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] tracking-tight">24 / 7</span>
                     <p class="text-xs sm:text-sm font-semibold text-[#565A66] mt-1">Akses Studio Nonstop</p>
                 </div>
                 <div class="pt-4 md:pt-0">
-                    <span class="font-poppins font-black text-3xl sm:text-4xl text-[#FF5722] tracking-tight">{{ $totalTrainers ?? $trainers->count() }}</span>
+                    <span class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#FF5722] tracking-tight">{{ $totalTrainers ?? $trainers->count() }}</span>
                     <p class="text-xs sm:text-sm font-semibold text-[#565A66] mt-1">Personal Trainer Aktif</p>
                 </div>
                 <div class="pt-4 md:pt-0">
-                    <span class="font-poppins font-black text-3xl sm:text-4xl text-[#16151A] tracking-tight">{{ ($totalMembershipPackages ?? $packages->count()) + ($totalPtPackages ?? 0) }}</span>
+                    <span class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] tracking-tight">{{ ($totalMembershipPackages ?? $packages->count()) + ($totalPtPackages ?? 0) }}</span>
                     <p class="text-xs sm:text-sm font-semibold text-[#565A66] mt-1">Pilihan Paket Gym &amp; PT</p>
                 </div>
                 <div class="pt-4 md:pt-0">
-                    <span class="font-poppins font-black text-3xl sm:text-4xl text-[#16151A] tracking-tight">QR Pass</span>
+                    <span class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] tracking-tight">QR Pass</span>
                     <p class="text-xs sm:text-sm font-semibold text-[#565A66] mt-1">Check-in &amp; Booking Digital</p>
                 </div>
             </div>
@@ -257,7 +257,7 @@
     <!-- 7. BOTTOM CALL TO ACTION BANNER -->
     <section class="py-16 bg-gradient-to-r from-orange-50/70 via-amber-50/40 to-orange-50/70 border-t border-[#E5E7EB] text-[#16151A]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <span class="inline-block px-4 py-1 rounded-full bg-white text-[#FF5722] text-xs font-black uppercase tracking-widest border border-orange-200 shadow-xs">
+            <span class="inline-block px-4 py-1 rounded-full bg-white text-[#FF5722] text-xs font-bold uppercase tracking-widest border border-orange-200 shadow-xs">
                 MULAI HARI INI
             </span>
             <h2 class="font-poppins font-extrabold text-3xl sm:text-4xl tracking-tight text-[#16151A] max-w-2xl mx-auto">

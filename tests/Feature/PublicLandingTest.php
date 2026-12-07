@@ -399,7 +399,7 @@ class PublicLandingTest extends TestCase
             ->assertDontSee('CSCS')
             ->assertDontSee('NASM')
             ->assertDontSee('All You Can Fit')
-            ->assertSee('FitCore Athletic SCBD');
+            ->assertDontSee('FitCore Athletic SCBD');
 
         $this->get('/admin/login')
             ->assertOk()

@@ -32,7 +32,7 @@
 
             <h1 class="text-2xl font-extrabold font-poppins text-[#16151A] leading-tight tracking-tight">
                 Masuk Akun<br>
-                FITCORE GYM
+                FITCORE ATHLETIC
             </h1>
             <p class="mt-1.5 text-xs text-[#565A66] font-medium font-sans">
                 Akses portal latihan dan keanggotaan FitCore Anda

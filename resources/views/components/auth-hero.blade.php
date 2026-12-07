@@ -14,13 +14,10 @@
                 Operasional
             </h1>
             <p class="mt-5 text-[#565A66] text-sm sm:text-base leading-relaxed max-w-md font-normal">
-                Panel resmi administrator FITCORE GYM untuk pengelolaan keanggotaan, verifikasi pembayaran, penjadwalan trainer, dan laporan operasional studio.
+                Panel resmi administrator FitCore Athletic untuk pengelolaan keanggotaan, verifikasi pembayaran, penjadwalan trainer, dan laporan operasional studio.
             </p>
         @else
             <!-- Headline Default Member/Trainer -->
-            <span class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-orange-200 text-[11px] font-bold uppercase tracking-wider text-[#FF5722] mb-4">
-                FitCore Athletic SCBD
-            </span>
             <h1 class="font-poppins text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#16151A] leading-[1.15] tracking-tight">
                 Akses Studio<br>
                 &amp; Sesi Latihan<br>
@@ -42,7 +39,7 @@
         @else
             <!-- Card Default Member/Trainer -->
             <x-stat-card number="24/7" label="AKSES" sublabel="STUDIO" />
-            <x-stat-card number="SCBD" badge="STUDIO UTAMA" label="FITCORE" highlight="JAKARTA" :is-featured="true" />
+            <x-stat-card number="PT" badge="LAYANAN" label="BOOKING" highlight="1-ON-1" :is-featured="true" />
             <x-stat-card number="QR" label="PRESENSI" sublabel="DIGITAL" />
         @endif
     </div>

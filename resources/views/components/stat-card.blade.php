@@ -61,9 +61,9 @@
             </span>
         @endif
 
-        <div class="text-2xl sm:text-3xl font-poppins font-black text-[#16151A] flex items-center justify-center tracking-tight">
+        <div class="text-2xl sm:text-3xl font-poppins font-extrabold text-[#16151A] flex items-center justify-center tracking-tight">
             @if ($isPureInteger)
-                <span x-text="current">0</span>@if ($suffix)<span class="text-[#FF5722] font-black">{{ $suffix }}</span>@endif
+                <span x-text="current">0</span>@if ($suffix)<span class="text-[#FF5722] font-extrabold">{{ $suffix }}</span>@endif
             @else
                 <span class="{{ $isFeatured ? 'text-[#FF5722]' : 'text-[#16151A]' }}">{{ $number }}</span>
             @endif

@@ -49,19 +49,19 @@
         <!-- 2. METRICS BANNER 2x2 GRID (DATA FAKTUAL) -->
         <div class="grid grid-cols-2 gap-3">
             <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
-                <span class="font-poppins font-black text-2xl text-[#16151A]">24/7</span>
+                <span class="font-poppins font-extrabold text-2xl text-[#16151A]">24/7</span>
                 <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Akses Studio</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
-                <span class="font-poppins font-black text-2xl text-[#FF5722]">{{ $totalTrainers ?? $trainers->count() }}</span>
+                <span class="font-poppins font-extrabold text-2xl text-[#FF5722]">{{ $totalTrainers ?? $trainers->count() }}</span>
                 <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Pelatih Aktif</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
-                <span class="font-poppins font-black text-2xl text-[#16151A]">{{ ($totalMembershipPackages ?? $packages->count()) + ($totalPtPackages ?? 0) }}</span>
+                <span class="font-poppins font-extrabold text-2xl text-[#16151A]">{{ ($totalMembershipPackages ?? $packages->count()) + ($totalPtPackages ?? 0) }}</span>
                 <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Pilihan Paket</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
-                <span class="font-poppins font-black text-2xl text-[#16151A]">QR Pass</span>
+                <span class="font-poppins font-extrabold text-2xl text-[#16151A]">QR Pass</span>
                 <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Check-in Digital</p>
             </div>
         </div>

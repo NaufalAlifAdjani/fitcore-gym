@@ -32,7 +32,7 @@
 
             <h1 class="text-2xl font-extrabold font-poppins text-[#16151A] leading-tight tracking-tight">
                 Daftar Membership<br>
-                FITCORE GYM
+                FITCORE ATHLETIC
             </h1>
             <p class="mt-1.5 text-xs text-[#565A66] font-medium font-sans max-w-xs">
                 Mulai gaya hidup sehatmu sekarang dengan penawaran membership eksklusif.

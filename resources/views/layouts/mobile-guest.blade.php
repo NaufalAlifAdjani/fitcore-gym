@@ -123,7 +123,7 @@
         <footer class="bg-white border-t border-[#E5E7EB] mt-auto py-8 px-5 text-center" x-data="{ legalModal: null }">
             <div class="flex flex-col items-center">
                 <img src="{{ asset('images/logo/logo-icon.png') }}" class="w-10 h-10 object-contain mb-3" alt="FitCore">
-                <span class="font-poppins font-black text-base text-[#16151A] tracking-tight">FITCORE <span class="text-[#FF5722]">ATHLETIC</span></span>
+                <span class="font-poppins font-extrabold text-base text-[#16151A] tracking-tight">FITCORE <span class="text-[#FF5722]">ATHLETIC</span></span>
                 <p class="text-xs text-[#565A66] mt-1 max-w-xs leading-relaxed">
                     Studio latihan kekuatan dengan akses 24/7, presensi QR Pass, dan sesi Personal Trainer terjadwal.
                 </p>
