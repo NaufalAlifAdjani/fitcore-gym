@@ -29,13 +29,13 @@
                         <svg class="w-4 h-4 text-[#FF5722]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                         </svg>
-                        <span>Lihat Daftar Harga Paket Sesi PT &rarr;</span>
+                        <span>Lihat Daftar Harga Paket Sesi PT</span>
                     </a>
                 </div>
             </div>
 
             <!-- 2. GRID PELATIH -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8 mb-16">
                 @forelse ($trainers as $trainer)
                     @php
                         $cFirstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $trainer->name)))[0]);
@@ -62,10 +62,10 @@
                         </div>
 
                         <!-- 2. Data Pelatih -->
-                        <div class="p-6 bg-[#F6F6F7] flex-1 flex flex-col justify-between space-y-4">
-                            <div class="space-y-2">
+                        <div class="p-3 sm:p-6 bg-[#F6F6F7] flex-1 flex flex-col justify-between space-y-2 sm:space-y-4">
+                            <div class="space-y-1 sm:space-y-2">
                                 <!-- Nama -->
-                                <h3 class="font-poppins font-extrabold text-xl text-[#16151A] leading-snug">
+                                <h3 class="font-poppins font-extrabold text-sm sm:text-xl text-[#16151A] leading-snug">
                                     {{ $trainer->name }}
                                 </h3>
 
@@ -90,7 +90,7 @@
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-3 text-center py-12 bg-white rounded-2xl border border-[#E5E7EB] p-8">
+                    <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-[#E5E7EB] p-8">
                         <p class="text-sm font-semibold text-[#565A66]">Belum ada pelatih yang terdaftar saat ini.</p>
                     </div>
                 @endforelse

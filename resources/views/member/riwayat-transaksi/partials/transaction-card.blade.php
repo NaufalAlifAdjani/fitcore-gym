@@ -53,12 +53,10 @@
                 @if ($payment->status === 'pending')
                     @if (! $hasProofImage)
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-inter font-semibold bg-amber-50 text-amber-800 border border-amber-300">
-                            <span class="h-2 w-2 rounded-full bg-amber-500"></span>
                             Menunggu Pembayaran
                         </span>
                     @else
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-inter font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                            <span class="h-2 w-2 rounded-full bg-blue-500 animate-pulse"></span>
                             Menunggu Verifikasi
                         </span>
                     @endif

@@ -232,7 +232,6 @@
                                     class="px-4 py-2 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shadow-xs cursor-pointer inline-flex items-center gap-1.5 transition"
                                 >
                                     <span>Buka Jadwal {{ \Carbon\Carbon::parse($this->nextUpcomingSession->session_date)->locale('id')->translatedFormat('F Y') }}</span>
-                                    <span>&rarr;</span>
                                 </button>
                             </div>
                         @endif
@@ -418,7 +417,6 @@
                                                         default => 'bg-[#FF5722]',
                                                     };
                                                 @endphp
-                                                <span class="w-1.5 h-1.5 rounded-full {{ $isSelected ? 'bg-[#FF5722]' : $dotColor }}"></span>
                                             @endforeach
                                         </div>
                                     @endif
@@ -547,7 +545,6 @@
                                     <span class="text-sm font-bold mt-0.5">{{ $wDate->day }}</span>
                                     <div class="flex items-center gap-0.5 mt-1 h-1.5">
                                         @if($daySessions->isNotEmpty())
-                                            <span class="w-1.5 h-1.5 rounded-full {{ $isSelected ? 'bg-white' : 'bg-[#FF5722]' }}"></span>
                                         @endif
                                     </div>
                                 </button>

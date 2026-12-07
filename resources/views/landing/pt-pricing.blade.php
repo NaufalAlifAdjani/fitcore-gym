@@ -32,23 +32,23 @@
                         <svg class="w-4 h-4 text-[#FF5722]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
-                        <span>Lihat Profil Pelatih Kami &rarr;</span>
+                        <span>Lihat Profil Pelatih Kami</span>
                     </a>
                     <a href="{{ route('landing.packages') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-gray-50 border border-[#E5E7EB] text-xs font-bold text-[#565A66] hover:text-[#16151A] shadow-2xs transition">
-                        <span>Paket Membership Gym &rarr;</span>
+                        <span>Paket Membership Gym</span>
                     </a>
                 </div>
             </div>
 
             <!-- 2. GRID PAKET SESI PT -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch mb-16">
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8 items-stretch mb-16">
                 @forelse ($ptPackages as $pkg)
                     @php
                         $isPopular = in_array($pkg->pt_session_count, [16, 24]);
                         $perSession = $pkg->pt_session_count > 0 ? round($pkg->price / $pkg->pt_session_count) : $pkg->price;
                         $originalPrice = round($pkg->price * 1.25);
                     @endphp
-                    <div class="bg-white rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative transition-all duration-300 {{ $isPopular ? 'border-2 border-[#FF5722] shadow-[0_12px_36px_rgba(255,87,34,0.16)] md:-translate-y-1' : 'border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] hover:shadow-lg hover:border-[#FF5722]/40' }}">
+                    <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 flex flex-col justify-between relative transition-all duration-300 {{ $isPopular ? 'border-2 border-[#FF5722] shadow-[0_12px_36px_rgba(255,87,34,0.16)] md:-translate-y-1' : 'border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] hover:shadow-lg hover:border-[#FF5722]/40' }}">
                         @if ($isPopular)
                             <div class="absolute -top-3.5 right-6 bg-gradient-to-r from-[#FF5722] to-[#FFB703] text-white text-[11px] font-black tracking-wider uppercase px-3.5 py-1 rounded-full shadow-md shadow-[#FF5722]/30 flex items-center gap-1.5">
                                 <span>🔥</span>
@@ -58,16 +58,16 @@
 
                         <div>
                             <!-- Header Baris Sesi & Masa Aktif -->
-                            <div class="flex items-baseline justify-between gap-2">
+                            <div class="flex flex-wrap items-baseline justify-between gap-1.5 sm:gap-2">
                                 <div class="flex items-baseline">
-                                    <span class="text-4xl sm:text-5xl font-black tracking-tight text-[#FF5722]">
+                                    <span class="text-2xl sm:text-5xl font-black tracking-tight text-[#FF5722]">
                                         {{ $pkg->pt_session_count }}
                                     </span>
-                                    <span class="text-lg sm:text-xl font-bold ml-1.5 text-[#FF5722]">
+                                    <span class="text-xs sm:text-xl font-bold ml-1 sm:ml-1.5 text-[#FF5722]">
                                         Sesi
                                     </span>
                                 </div>
-                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gray-100 text-[#565A66] text-xs font-bold shrink-0">
+                                <span class="inline-flex items-center gap-1 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-gray-100 text-[#565A66] text-[10px] sm:text-xs font-bold shrink-0">
                                     Masa Aktif {{ $pkg->validity_days }} Hari
                                 </span>
                             </div>
@@ -141,18 +141,18 @@
                             @auth
                                 <a href="{{ route('member.pt-packages.select-trainer', ['package_id' => $pkg->id]) }}" 
                                    class="block w-full py-3.5 rounded-xl text-center text-xs sm:text-sm font-extrabold {{ $isPopular ? 'bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-md shadow-[#FF5722]/25' : 'bg-[#16151A] hover:bg-[#FF5722] text-white shadow-xs' }} transition active:scale-[0.99]">
-                                    Pilih Paket Sesi Ini &rarr;
+                                    Pilih Paket Sesi Ini
                                 </a>
                             @else
                                 <a href="{{ route('login', ['redirect' => route('member.pt-packages.select-trainer', ['package_id' => $pkg->id])]) }}" 
                                    class="block w-full py-3.5 rounded-xl text-center text-xs sm:text-sm font-extrabold {{ $isPopular ? 'bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-md shadow-[#FF5722]/25' : 'bg-[#16151A] hover:bg-[#FF5722] text-white shadow-xs' }} transition active:scale-[0.99]">
-                                    Pilih Paket Sesi Ini &rarr;
+                                    Pilih Paket Sesi Ini
                                 </a>
                             @endauth
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-3 text-center py-12 bg-white rounded-2xl border border-[#E5E7EB] p-8">
+                    <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-[#E5E7EB] p-8">
                         <p class="text-sm font-semibold text-[#565A66]">Saat ini belum ada paket sesi PT yang aktif.</p>
                     </div>
                 @endforelse

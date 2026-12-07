@@ -116,7 +116,7 @@
                     Untuk membuka pop-up pemilih akun Google resmi langsung dari server Google, masukkan <code class="text-gray-600 font-mono bg-gray-100 px-1 py-0.5 rounded">GOOGLE_CLIENT_ID</code> dan <code class="text-gray-600 font-mono bg-gray-100 px-1 py-0.5 rounded">GOOGLE_CLIENT_SECRET</code> di file <code class="text-gray-600 font-mono bg-gray-100 px-1 py-0.5 rounded">.env</code>.
                 </p>
                 <a href="{{ route('login') }}" class="inline-block mt-3 text-xs font-semibold text-gray-600 hover:text-gray-900 hover:underline">
-                    ← Batal dan kembali ke halaman login
+                    Batal dan kembali ke halaman login
                 </a>
             </div>
         </div>

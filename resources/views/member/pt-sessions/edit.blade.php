@@ -14,7 +14,7 @@
 
                 <a href="{{ route('pt-sessions.index') }}"
                     class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#16151A] border border-[#E5E7EB] text-xs font-semibold shadow-xs transition-colors w-fit">
-                    &larr; Batalkan & Kembali
+                    Batalkan & Kembali
                 </a>
             </div>
 
@@ -144,7 +144,6 @@
                                             <template x-if="!day.isPast && availabilityMap[day.date] === true">
                                                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold"
                                                       :class="selectedDate === day.date ? 'bg-[#FF5722] text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'">
-                                                    <span class="w-1.5 h-1.5 rounded-full" :class="selectedDate === day.date ? 'bg-white' : 'bg-emerald-500'"></span>
                                                     <span class="hidden sm:inline">Ada slot</span>
                                                 </span>
                                             </template>
@@ -337,7 +336,6 @@
                                      }"
                                 class="w-full py-3.5 rounded-full font-bold uppercase tracking-wider text-xs transition-all duration-200 flex items-center justify-center gap-2">
                                 <span>Simpan Jadwal Baru</span>
-                                <span>&rarr;</span>
                             </button>
                         </form>
                     </div>

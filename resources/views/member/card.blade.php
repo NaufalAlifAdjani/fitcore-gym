@@ -39,12 +39,10 @@
                         <!-- Status Badge -->
                         @if($activeMembership)
                             <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/90 text-white border border-emerald-400/50 px-3 py-1 font-inter text-[11px] font-bold shadow-md backdrop-blur-md">
-                                <span class="h-1.5 w-1.5 rounded-full bg-white animate-pulse"></span>
                                 AKTIF
                             </span>
                         @else
                             <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-500/90 text-white border border-rose-400/50 px-3 py-1 font-inter text-[11px] font-bold shadow-md backdrop-blur-md">
-                                <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
                                 NONAKTIF
                             </span>
                         @endif
@@ -141,7 +139,6 @@
                     <!-- Card Bottom Footer -->
                     <div class="border-t border-white/20 pt-4 flex items-center justify-between text-[11px] text-white/85 font-inter">
                         <span class="flex items-center gap-1.5 font-medium">
-                            <span class="h-2 w-2 rounded-full bg-white shadow-xs"></span>
                             FitCore Performance Center
                         </span>
                         <span class="font-mono text-[10px] tracking-widest text-white/70 uppercase">

@@ -30,7 +30,6 @@
                     <span>Shift: {{ $trainer->shift_label }} ({{ $trainer->shift_hours_text }})</span>
                 </span>
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                     <span>Tarif: Rp {{ number_format($currentRate, 0, ',', '.') }} / Sesi</span>
                 </span>
             </div>
@@ -111,7 +110,6 @@
                             {{ \Carbon\Carbon::parse($session->session_date)->translatedFormat('d M Y') }}
                         </span>
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             Lunas / Selesai
                         </span>
                     </div>

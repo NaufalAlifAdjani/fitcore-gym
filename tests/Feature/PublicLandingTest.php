@@ -107,7 +107,11 @@ class PublicLandingTest extends TestCase
         $response = $this->get('/m/packages-info');
 
         $response->assertStatus(200);
-        $response->assertSee('Paket Keanggotaan');
+        $response->assertSee('One Membership');
+        $response->assertSee('Our Gym Benefits');
+        $response->assertSee('Fasilitas');
+        $response->assertSee('Alat Gym');
+        $response->assertSee('Sertifikasi PT');
         $response->assertSee('Silver Athletic');
     }
 

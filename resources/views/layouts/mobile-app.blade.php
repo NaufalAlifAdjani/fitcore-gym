@@ -172,12 +172,6 @@
                             <rect x="13.5" y="13.5" width="3.5" height="3.5" fill="currentColor" rx="0.75" />
                         </svg>
                     </div>
-
-                    <!-- Pulse badge indicator -->
-                    <span class="absolute top-1 right-1 flex h-2.5 w-2.5">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-2 ring-white"></span>
-                    </span>
                 </a>
             </div>
 

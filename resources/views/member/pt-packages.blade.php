@@ -71,7 +71,6 @@
             @else
                 <div class="mb-8 p-4 sm:p-5 bg-emerald-50/90 border border-emerald-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                     <div class="flex items-center gap-3">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
                         <div>
                             <p class="text-xs sm:text-sm font-extrabold text-emerald-900">
                                 Membership Aktif: {{ $activeMembership->package->name ?? 'Member FitCore' }}
@@ -109,7 +108,7 @@
                         </div>
                     </div>
                     <a href="{{ route('pt-sessions.index') }}" class="px-5 py-2.5 bg-[#16151A] hover:bg-[#FF5722] text-white font-bold text-xs rounded-xl transition shadow-xs shrink-0">
-                        Lihat Jadwal Latihan &rarr;
+                        Lihat Jadwal Latihan
                     </a>
                 </div>
             @endif
@@ -167,7 +166,7 @@
 
             {{-- GRID PAKET (3 Kolom di Desktop) --}}
             @if(isset($allPackages) && $allPackages->isNotEmpty())
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 gap-y-8 pt-2">
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 gap-y-5 sm:gap-y-8 pt-2">
                     @foreach($allPackages as $pkg)
                         @php
                             $sessions = (int) ($pkg->pt_session_count ?? 1);
@@ -255,7 +254,7 @@
                                 @if(isset($currentTrainer) && $currentTrainer)
                                     <a href="{{ route('member.pt-packages.checkout', ['package_id' => $pkg->id, 'trainer_id' => $currentTrainer->id]) }}"
                                        class="mt-6 w-full py-3.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm leading-snug text-center block transition-all duration-200 active:scale-[0.99] bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-md shadow-[#FF5722]/25">
-                                        Lanjut dengan {{ $currentTrainer->name }} &rarr;
+                                        Lanjut dengan {{ $currentTrainer->name }}
                                     </a>
                                     <a href="{{ route('member.pt-packages.select-trainer', ['package_id' => $pkg->id, 'sessions' => $sessions]) }}"
                                        class="mt-2.5 text-center block text-[11px] font-bold text-[#565A66] hover:text-[#FF5722] transition">
@@ -278,7 +277,7 @@
                                     </button>
                                     <a href="{{ route('pt-sessions.index') }}"
                                        class="block text-center text-xs font-bold text-[#FF5722] hover:underline">
-                                        Lihat Jadwal Latihan &rarr;
+                                        Lihat Jadwal Latihan
                                     </a>
                                 </div>
                             @else
@@ -296,7 +295,7 @@
                                     </button>
                                     <a href="{{ route('member.membership.packages') }}"
                                        class="block text-center text-xs font-bold text-[#FF5722] hover:underline">
-                                        {{ ! $activeMembership ? 'Beli Membership' : 'Perpanjang / Upgrade Membership' }} &rarr;
+                                        {{ ! $activeMembership ? 'Beli Membership' : 'Perpanjang / Upgrade Membership' }}
                                     </a>
                                 </div>
                             @endif

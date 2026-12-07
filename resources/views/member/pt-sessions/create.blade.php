@@ -353,7 +353,6 @@
                                     }"
                                 class="w-full py-3.5 rounded-full font-bold uppercase tracking-wider text-xs transition-all duration-200 flex items-center justify-center gap-2">
                                 <span>Konfirmasi Booking Sesi</span>
-                                <span>&rarr;</span>
                             </button>
                         </form>
                     </div>

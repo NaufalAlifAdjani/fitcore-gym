@@ -72,7 +72,6 @@
             'border-gray-100 bg-orange-50/50' => !$isDark,
         ])>
             <div class="flex items-center gap-2">
-                <span class="inline-block w-2 h-2 rounded-full" :class="isSubscribed ? 'bg-emerald-500' : 'bg-amber-400'"></span>
                 <span @class(['text-slate-300' => $isDark, 'text-gray-600' => !$isDark]) x-text="isSubscribed ? 'Notifikasi HP aktif' : 'Notifikasi HP nonaktif'"></span>
             </div>
             <button type="button" @click="toggle()" :disabled="loading" class="font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50" :class="isSubscribed ? 'text-gray-400 hover:text-red-500' : 'text-[#FF5722] hover:text-[#E64A19]'">
@@ -185,7 +184,6 @@
                         <!-- Unread Dot Indicator -->
                         @if($isUnread)
                             <div class="shrink-0 self-center">
-                                <span class="block w-2 h-2 rounded-full bg-[#FF5722]"></span>
                             </div>
                         @endif
                     </button>

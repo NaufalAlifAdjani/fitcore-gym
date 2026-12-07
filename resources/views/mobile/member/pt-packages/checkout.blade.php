@@ -161,7 +161,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         :disabled="!agreedTerms"
                         :class="!agreedTerms ? 'opacity-50 cursor-not-allowed bg-gray-400' : 'bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] cursor-pointer shadow-md shadow-orange-500/25'"
                         class="w-full py-3.5 px-4 rounded-xl text-white font-bold font-poppins text-xs tracking-wide transition-all flex items-center justify-center gap-2">
-                    <span>Lanjut ke Pembayaran &rarr;</span>
+                    <span>Lanjut ke Pembayaran</span>
                 </button>
             </div>
         </form>

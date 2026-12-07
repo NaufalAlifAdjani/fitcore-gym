@@ -27,7 +27,7 @@
                     <svg class="w-4 h-4 text-[#565A66] group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
-                    <span>&larr; Kembali ke Pilih Paket Sesi</span>
+                    <span>Kembali ke Pilih Paket Sesi</span>
                 </a>
             </div>
 
@@ -144,7 +144,7 @@
             </div>
 
             {{-- GRID PELATIH (4 Kolom di Desktop) --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mt-8">
                 @foreach($trainers as $trainer)
                     <div x-show="matches({{ Js::from($trainer) }})"
                          x-transition:enter="transition ease-out duration-200"
@@ -224,7 +224,7 @@
                                         'sessions' => $sessionCount
                                     ]) }}" 
                                    class="w-full py-3 px-4 rounded-full font-bold text-xs text-white bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] transition text-center shadow-md shadow-orange-500/20 block cursor-pointer">
-                                    Pilih Pelatih &rarr;
+                                    Pilih Pelatih
                                 </a>
                             </div>
 

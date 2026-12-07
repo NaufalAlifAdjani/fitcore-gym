@@ -465,13 +465,10 @@
                                         <!-- Session dot indicator -->
                                         <div class="flex items-center gap-0.5 mt-1 h-1.5">
                                             @if($hasPending)
-                                                <span class="w-1.5 h-1.5 rounded-full {{ $isSelected ? 'bg-amber-300' : 'bg-amber-500' }}"></span>
                                             @endif
                                             @if($hasConfirmed)
-                                                <span class="w-1.5 h-1.5 rounded-full {{ $isSelected ? 'bg-emerald-200' : 'bg-emerald-500' }}"></span>
                                             @endif
                                             @if(!$hasPending && !$hasConfirmed && $daySessions->isNotEmpty())
-                                                <span class="w-1.5 h-1.5 rounded-full {{ $isSelected ? 'bg-white/60' : 'bg-zinc-400' }}"></span>
                                             @endif
                                         </div>
                                     </button>

@@ -35,7 +35,6 @@ class LandingController extends Controller
             ->where('role', 'trainer')
             ->whereHas('trainerProfile')
             ->with('trainerProfile')
-            ->take(3)
             ->get();
 
         return view('landing.index', compact('packages', 'trainers'));
@@ -113,7 +112,6 @@ class LandingController extends Controller
             ->where('role', 'trainer')
             ->whereHas('trainerProfile')
             ->with('trainerProfile')
-            ->take(4)
             ->get();
 
         return view('mobile.landing.index', compact('packages', 'trainers'));

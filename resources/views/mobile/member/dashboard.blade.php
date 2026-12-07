@@ -62,7 +62,6 @@
             <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex flex-col justify-between shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66]">Sisa Kuota PT</span>
-                    <span class="w-2 h-2 rounded-full bg-[#FF5722]"></span>
                 </div>
                 <div class="mt-2.5">
                     <div class="font-poppins font-black text-2xl text-[#16151A]">
@@ -82,7 +81,6 @@
             <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex flex-col justify-between shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66]">Status Member</span>
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 </div>
                 <div class="mt-2.5">
                     <div class="font-poppins font-bold text-base text-[#16151A] leading-snug break-words">
@@ -122,7 +120,7 @@
                         </div>
                     </div>
                     <a href="{{ route('mobile.member.card') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#FF5722] text-white hover:bg-[#E64A19] transition shadow-xs shrink-0 whitespace-nowrap">
-                        Buka &rarr;
+                        Buka
                     </a>
                 </div>
 
@@ -140,7 +138,7 @@
                         </div>
                     </div>
                     <a href="{{ route('mobile.member.packages') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold border-2 border-[#FF5722] text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition shadow-xs shrink-0 whitespace-nowrap">
-                        Katalog &rarr;
+                        Katalog
                     </a>
                 </div>
 
@@ -158,7 +156,7 @@
                         </div>
                     </div>
                     <a href="{{ route('mobile.member.pt-sessions.index') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold border-2 border-[#FF5722] text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition shadow-xs shrink-0 whitespace-nowrap">
-                        Jadwal &rarr;
+                        Jadwal
                     </a>
                 </div>
 
@@ -176,7 +174,7 @@
                         </div>
                     </div>
                     <a href="{{ route('mobile.member.pt-packages.index') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-[#FF5722] text-white hover:bg-[#E64A19] transition shadow-xs shrink-0 whitespace-nowrap">
-                        Beli &rarr;
+                        Beli
                     </a>
                 </div>
             </div>
@@ -257,7 +255,7 @@
                             </a>
                         @else
                             <a href="{{ route('mobile.member.pt-packages.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF5722] text-white text-xs font-bold shadow-md shadow-orange-500/20 hover:bg-[#E64A19] transition">
-                                <span>Beli Paket Sesi PT Dulu &rarr;</span>
+                                <span>Beli Paket Sesi PT Dulu</span>
                             </a>
                         @endif
 
@@ -282,7 +280,6 @@
                     <p class="text-[10px] text-[#565A66]">Standar kejuaraan dunia &amp; atletik</p>
                 </div>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                     24 Jam Nonstop
                 </span>
             </div>

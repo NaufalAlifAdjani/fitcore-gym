@@ -129,13 +129,10 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                             @if ($hasSessions)
                                 <div class="flex items-center gap-0.5 mt-0.5">
                                     @if ($hasPending)
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                                     @endif
                                     @if ($hasConfirmed)
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                     @endif
                                     @if (!$hasPending && !$hasConfirmed)
-                                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                                     @endif
                                 </div>
                             @endif
@@ -226,7 +223,6 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <!-- Row 1: Jam Latihan & Status Badge -->
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-[#FF5722]"></span>
                             <span class="text-xs font-bold text-[#16151A] font-poppins">
                                 {{ substr($session->start_time, 0, 5) }} &ndash; {{ substr($session->end_time, 0, 5) }} WIB
                             </span>
@@ -237,17 +233,14 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
                         @if ($isPending)
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                                 Menunggu
                             </span>
                         @elseif ($isConfirmed)
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                 Terkonfirmasi
                             </span>
                         @elseif ($isDone)
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                                 Selesai
                             </span>
                         @else
@@ -301,7 +294,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         <div class="pt-2 border-t border-[#E5E7EB] flex items-center justify-between">
                             <a href="{{ route('mobile.trainer.sessions.show', $session) }}"
                                class="text-xs font-bold text-[#FF5722] hover:underline">
-                                Lihat Detail Sesi &rarr;
+                                Lihat Detail Sesi
                             </a>
 
                             <a href="https://wa.me/{{ $cleanPhone }}?text=Halo%20{{ urlencode($session->member->name ?? '') }},%20mengenai%20sesi%20latihan%20kita%20pada%20{{ urlencode(\Carbon\Carbon::parse($session->session_date)->translatedFormat('l, d M Y')) }}%20pukul%20{{ substr($session->start_time, 0, 5) }}%20WIB."

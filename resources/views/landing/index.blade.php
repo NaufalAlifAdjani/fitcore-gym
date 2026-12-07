@@ -67,7 +67,7 @@
                                 <h3 class="text-xl font-poppins font-black text-[#16151A] mt-1">FitCore SCBD Arena</h3>
                             </div>
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Buka 24 Jam Nonstop
+Buka 24 Jam Nonstop
                             </span>
                         </div>
 
@@ -184,69 +184,12 @@
     </section>
 
     <!-- 4. FEATURED PACKAGES PREVIEW -->
-    <section class="py-20 bg-white border-t border-[#E5E7EB]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
-                <div>
-                    <span class="text-xs font-bold text-[#FF5722] uppercase tracking-widest">PILIHAN MEMBERSHIP</span>
-                    <h2 class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] mt-2">
-                        Paket Keanggotaan Terfavorit
-                    </h2>
-                </div>
-                <a href="{{ route('landing.packages') }}" class="mt-4 md:mt-0 inline-flex items-center gap-1.5 text-sm font-bold text-[#FF5722] hover:text-[#E64A19] transition">
-                    Lihat Seluruh Paket &rarr;
-                </a>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                @foreach ($packages as $pkg)
-                    <div class="relative bg-white rounded-2xl p-8 border {{ $loop->iteration === 2 ? 'border-[#FF5722] ring-2 ring-[#FF5722]/20 shadow-xl' : 'border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)]' }} flex flex-col justify-between">
-                        @if ($loop->iteration === 2)
-                            <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#FF5722] text-white text-[11px] font-black uppercase tracking-wider shadow-sm">
-                                Paling Populer
-                            </span>
-                        @endif
-
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#565A66]">{{ $pkg->type ?? 'Membership Reguler' }}</span>
-                            <h3 class="font-poppins font-extrabold text-2xl text-[#16151A] mt-1">{{ $pkg->name }}</h3>
-                            <p class="text-xs text-[#565A66] mt-1">{{ $pkg->description ?? 'Akses fasilitas lengkap dan bimbingan fitness terarah.' }}</p>
-
-                            <div class="my-6">
-                                <span class="font-poppins font-black text-3xl text-[#16151A]">Rp {{ number_format($pkg->price, 0, ',', '.') }}</span>
-                                <span class="text-xs text-[#565A66] font-medium">/ {{ $pkg->duration_days ?? 30 }} Hari</span>
-                            </div>
-
-                            <ul class="space-y-3 text-xs text-[#16151A] border-t border-[#E5E7EB] pt-6 mb-8">
-                                <li class="flex items-center gap-2.5">
-                                    <svg class="w-4 h-4 text-[#FF5722] shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                    <span>Akses Gym Penuh 24 Jam Nonstop</span>
-                                </li>
-                                <li class="flex items-center gap-2.5">
-                                    <svg class="w-4 h-4 text-[#FF5722] shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                    <span>Loker Harian &amp; Shower Air Panas</span>
-                                </li>
-                                <li class="flex items-center gap-2.5">
-                                    <svg class="w-4 h-4 text-[#FF5722] shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                    <span>Konsultasi InBody &amp; Komposisi Tubuh</span>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <div>
-                            @auth
-                                <a href="{{ route('member.membership.checkout', $pkg->id) }}" class="block w-full py-3.5 rounded-full text-center text-xs font-bold {{ $loop->iteration === 2 ? 'bg-[#FF5722] text-white hover:bg-[#E64A19] shadow-md shadow-orange-500/30' : 'bg-white text-[#FF5722] border-2 border-[#FF5722] hover:bg-[#FF5722] hover:text-white' }} transition">
-                                    Pilih Paket Ini
-                                </a>
-                            @else
-                                <a href="{{ route('login', ['redirect' => route('member.membership.checkout', $pkg->id)]) }}" class="block w-full py-3.5 rounded-full text-center text-xs font-bold {{ $loop->iteration === 2 ? 'bg-[#FF5722] text-white hover:bg-[#E64A19] shadow-md shadow-orange-500/30' : 'bg-white text-[#FF5722] border-2 border-[#FF5722] hover:bg-[#FF5722] hover:text-white' }} transition">
-                                    Pilih Paket Ini
-                                </a>
-                            @endauth
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+    <section class="bg-[#16151A]">
+        <x-membership.pricing-carousel :packages="$packages" />
+        <div class="pb-10 text-center">
+            <a href="{{ route('landing.packages') }}" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-[#FF5722] border border-white/15 px-6 py-2.5 text-xs sm:text-sm font-bold text-white transition">
+                Lihat Seluruh Paket &amp; Gym Benefits
+            </a>
         </div>
     </section>
 
@@ -262,70 +205,15 @@
                 </div>
                 <div class="mt-4 md:mt-0 flex items-center gap-4">
                     <a href="{{ route('landing.pt-pricing') }}" class="text-sm font-bold text-[#565A66] hover:text-[#FF5722] transition">
-                        Harga Sesi PT &rarr;
+                        Harga Sesi PT
                     </a>
                     <a href="{{ route('landing.trainers') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#FF5722] hover:text-[#E64A19] transition">
-                        Lihat Seluruh Pelatih &rarr;
+                        Lihat Seluruh Pelatih
                     </a>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                @foreach ($trainers as $trainer)
-                    @php
-                        $cFirstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $trainer->name)))[0]);
-                        $cPhoto = file_exists(public_path("images/trainers/coach-{$cFirstName}.jpg"))
-                            ? asset("images/trainers/coach-{$cFirstName}.jpg")
-                            : ($trainer->trainerProfile?->photo_path ? asset('storage/' . $trainer->trainerProfile->photo_path) : ($trainer->avatar_url ?? null));
-                    @endphp
-                    <div class="rounded-2xl overflow-hidden border border-[#E5E7EB] bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] hover:shadow-xl transition-all duration-300 flex flex-col group">
-                        <!-- 1. Foto PT -->
-                        <div class="w-full aspect-[4/3] bg-[#2C2828] relative overflow-hidden flex items-center justify-center">
-                            @if ($cPhoto)
-                                <img src="{{ $cPhoto }}" 
-                                     alt="{{ $trainer->name }}" 
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
-                                     loading="lazy">
-                            @else
-                                <div class="w-full h-full bg-gradient-to-b from-[#383332] to-[#252222] flex flex-col items-center justify-center text-zinc-300 p-4">
-                                    <svg class="w-10 h-10 text-zinc-500 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                    </svg>
-                                    <span class="text-xs font-semibold tracking-wider uppercase text-zinc-400">Foto PT</span>
-                                </div>
-                            @endif
-                        </div>
-
-                        <!-- 2. Data Pelatih -->
-                        <div class="p-6 bg-[#F6F6F7] flex-1 flex flex-col justify-between space-y-4">
-                            <div class="space-y-2">
-                                <!-- Nama -->
-                                <h3 class="font-poppins font-extrabold text-xl text-[#16151A] leading-snug">
-                                    {{ $trainer->name }}
-                                </h3>
-
-                                <!-- Specialization -->
-                                <div class="text-xs font-bold text-[#FF5722] tracking-wide">
-                                    {{ $trainer->trainerProfile->specialization ?? 'General Fitness & Strength' }}
-                                </div>
-
-                                <!-- Experience -->
-                                <div class="text-xs font-semibold text-[#565A66] flex items-center gap-1.5 pt-0.5">
-                                    <svg class="w-3.5 h-3.5 text-[#FF5722] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                    <span>{{ $trainer->trainerProfile->experience ?? 4 }}+ Tahun Jam Terbang</span>
-                                </div>
-
-                                <!-- Bio -->
-                                <p class="text-xs text-[#565A66] leading-relaxed line-clamp-3 pt-1">
-                                    {{ $trainer->trainerProfile->bio ?? 'Berpengalaman mendampingi ratusan member mencapai target kebugaran dan kekuatan atletik secara optimal.' }}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+            <x-trainer.carousel :trainers="$trainers" />
         </div>
     </section>
 

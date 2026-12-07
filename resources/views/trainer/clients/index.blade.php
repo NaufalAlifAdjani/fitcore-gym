@@ -101,7 +101,7 @@
                         <span class="font-inter text-xs text-gray-500 ml-1">member</span>
                     </div>
                     <span class="font-inter text-[11px] font-semibold text-amber-600 group-hover:underline">
-                        Sisa &le; 2 / Habis &rarr;
+                        Sisa &le; 2 / Habis
                     </span>
                 </div>
             </a>
@@ -272,17 +272,14 @@
                                 <div>
                                     @if ($remainingQuotaSum > 2)
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                                             Sisa {{ $remainingQuotaSum }} Sesi
                                         </span>
                                     @elseif ($remainingQuotaSum > 0)
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/60">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                                             Sisa {{ $remainingQuotaSum }} Sesi
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 border border-gray-200/60">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
                                             Kuota Habis
                                         </span>
                                     @endif

@@ -158,7 +158,6 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <div class="pt-1 flex items-center justify-between text-[11px] text-[#565A66]">
                         <span>Membership Gym:</span>
                         <span class="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             Aktif s/d {{ $activeMembership->end_date->locale('id')->translatedFormat('d M Y') }}
                         </span>
                     </div>
@@ -178,7 +177,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     </p>
                     <a href="{{ route('mobile.member.pt-packages.index') }}"
                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-xs transition">
-                        <span>Beli Paket Sesi PT &rarr;</span>
+                        <span>Beli Paket Sesi PT</span>
                     </a>
                 </div>
             @endif
@@ -266,7 +265,6 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                 <template x-if="!day.isPast && availabilityMap[day.date] === true">
                                     <span class="inline-flex items-center gap-1 px-1 py-0.2 rounded-full text-[8px] font-bold"
                                           :class="selectedDate === day.date ? 'bg-[#FF5722] text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'">
-                                        <span class="w-1.5 h-1.5 rounded-full" :class="selectedDate === day.date ? 'bg-white' : 'bg-emerald-500'"></span>
                                         <span class="hidden sm:inline">Ada slot</span>
                                     </span>
                                 </template>
@@ -501,12 +499,11 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                     : 'bg-gray-100 text-[#565A66]/50 border border-[#E5E7EB] cursor-not-allowed opacity-60'"
                                 class="w-full py-3.5 rounded-full font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200">
                             <span>Konfirmasi Booking Sesi</span>
-                            <span x-show="selectedDate && selectedSlot && agreedPolicy">&rarr;</span>
                         </button>
                     @else
                         <a href="{{ route('mobile.member.pt-packages.index') }}"
                            class="w-full py-3.5 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md shadow-orange-500/25 active:scale-[0.98] transition">
-                            <span>Beli Paket Sesi PT Terlebih Dahulu &rarr;</span>
+                            <span>Beli Paket Sesi PT Terlebih Dahulu</span>
                         </a>
                     @endif
                 </div>

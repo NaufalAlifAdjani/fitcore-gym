@@ -31,7 +31,6 @@
             <!-- Lokasi (3 Cols) -->
             <div class="md:col-span-3 space-y-4">
                 <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-900">
-                    <span class="w-2 h-2 rounded-full bg-[#FF5722]"></span>
                     <span>LOKASI</span>
                 </div>
 
@@ -46,7 +45,6 @@
             <!-- Kontak & Dukungan (4 Cols) -->
             <div class="md:col-span-4 space-y-4">
                 <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-900">
-                    <span class="w-2 h-2 rounded-full bg-[#FF5722]"></span>
                     <span>KONTAK & DUKUNGAN</span>
                 </div>
 

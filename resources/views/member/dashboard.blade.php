@@ -28,7 +28,7 @@
                         </p>
                     </div>
                     <a href="{{ route('member.card') }}" class="block w-full py-2.5 rounded-full text-center text-xs font-bold bg-[#FF5722] text-white hover:bg-[#E64A19] transition shadow-md shadow-orange-500/20 cursor-pointer">
-                        Buka Kartu Digital &rarr;
+                        Buka Kartu Digital
                     </a>
                 </div>
 
@@ -46,7 +46,7 @@
                         </p>
                     </div>
                     <a href="{{ route('member.membership.packages') }}" class="block w-full py-2.5 rounded-full text-center text-xs font-bold border-2 border-[#FF5722] text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition shadow-xs cursor-pointer">
-                        Lihat Katalog Paket &rarr;
+                        Lihat Katalog Paket
                     </a>
                 </div>
 
@@ -65,7 +65,7 @@
                     </div>
                     <div class="space-y-2.5">
                         <a href="{{ route('pt-sessions.index') }}" class="block w-full py-2.5 rounded-full text-center text-xs font-bold border-2 border-[#FF5722] text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition shadow-xs cursor-pointer">
-                            Jadwal &amp; Sesi PT &rarr;
+                            Jadwal &amp; Sesi PT
                         </a>
                         @if (isset($currentTrainer) && $currentTrainer)
                             <x-whatsapp-contact-button
@@ -87,7 +87,6 @@
                         <p class="text-xs text-[#565A66] mt-1 leading-relaxed">Panduan fasilitas resmi dan informasi operasional pusat kebugaran FitCore Athletic.</p>
                     </div>
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         Gym Buka 24 Jam Nonstop
                     </span>
                 </div>

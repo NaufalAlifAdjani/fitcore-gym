@@ -120,7 +120,6 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-[11px] text-emerald-900 space-y-1 shadow-xs">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                         <span class="font-bold truncate">Membership Aktif: {{ $activeMembership->package->name ?? 'Member' }}</span>
                     </div>
                     <span class="font-extrabold text-emerald-800 shrink-0">Sisa {{ $remainingDays }} Hari</span>
@@ -195,11 +194,6 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                     Sesi
                                 </span>
                             </div>
-                                </span>
-                                <span class="text-sm font-bold ml-1 {{ $isEligible ? 'text-[#FF5722]' : 'text-gray-400' }}">
-                                    Sesi
-                                </span>
-                            </div>
 
                             {{-- Nama Paket, Masa Aktif & Quota Sisa --}}
                             <div class="mt-1 space-y-1.5">
@@ -243,7 +237,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                 @if(isset($currentTrainer) && $currentTrainer)
                                     <a href="{{ route('mobile.member.pt-packages.checkout', ['package_id' => $pkg->id, 'trainer_id' => $currentTrainer->id]) }}"
                                        class="w-full py-2.5 px-2 rounded-xl text-center font-bold text-xs leading-snug block transition active:scale-95 shadow-xs bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-[#FF5722]/20">
-                                        Lanjut dengan {{ $currentTrainer->name }} &rarr;
+                                        Lanjut dengan {{ $currentTrainer->name }}
                                     </a>
                                     <a href="{{ route('mobile.member.pt-packages.select-trainer', ['package_id' => $pkg->id, 'sessions' => $sessions]) }}"
                                        class="mt-1.5 text-center block text-[10px] font-bold text-[#565A66] hover:text-[#FF5722] transition">
@@ -266,7 +260,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                     </button>
                                     <a href="{{ route('mobile.member.pt-sessions.index') }}"
                                        class="block text-center text-[10px] font-bold text-[#FF5722] hover:underline leading-snug">
-                                        Lihat Jadwal Latihan &rarr;
+                                        Lihat Jadwal Latihan
                                     </a>
                                 </div>
                             @else
@@ -284,7 +278,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                     </button>
                                     <a href="{{ route('mobile.member.packages') }}"
                                        class="block text-center text-[10px] font-bold text-[#FF5722] hover:underline leading-snug">
-                                        {{ ! $activeMembership ? 'Beli Membership' : 'Perpanjang / Upgrade Membership' }} &rarr;
+                                        {{ ! $activeMembership ? 'Beli Membership' : 'Perpanjang / Upgrade Membership' }}
                                     </a>
                                 </div>
                             @endif

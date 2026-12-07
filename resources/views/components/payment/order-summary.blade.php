@@ -98,7 +98,6 @@
             class="w-full !py-4 !text-sm font-bold tracking-wide shadow-lg shadow-[#FF5722]/20 hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
         >
             <span>{{ $submitLabel }}</span>
-            <span class="text-lg">→</span>
         </x-button>
     </div>
 </x-card>
