@@ -17,19 +17,12 @@
 
         <!-- 1. HERO BANNER MOBILE -->
         <div class="overflow-hidden bg-white rounded-2xl text-[#16151A] shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-[#E5E7EB]">
-            <div class="relative aspect-[16/9] bg-[#F6F6F7]">
+            <div class="aspect-[16/9] bg-[#F6F6F7]">
                 <img
                     src="{{ asset('images/membership-card/background.jpg') }}"
                     alt="Studio FitCore SCBD"
-                    class="w-full h-full object-cover opacity-90"
+                    class="w-full h-full object-cover"
                 >
-                <div class="absolute inset-0 bg-gradient-to-t from-[#16151A]/80 via-transparent to-transparent"></div>
-                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold">
-                    Buka 24/7
-                </span>
-                <div class="absolute bottom-3 left-4 text-white">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-orange-300">FITCORE SCBD ARENA</span>
-                </div>
             </div>
 
             <div class="p-5 space-y-3">
@@ -89,8 +82,8 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
                     </div>
                     <div>
-                        <h3 class="font-poppins font-bold text-sm text-[#16151A]">Peralatan Hammer &amp; Eleiko</h3>
-                        <p class="text-xs text-[#565A66] mt-0.5 leading-relaxed">Peralatan beban standar kejuaraan dunia dengan kalibrasi presisi.</p>
+                        <h3 class="font-poppins font-bold text-sm text-[#16151A]">Area Beban &amp; Kekuatan</h3>
+                        <p class="text-xs text-[#565A66] mt-0.5 leading-relaxed">Free weights, squat rack, mesin beban, dan zona kardio yang terawat.</p>
                     </div>
                 </div>
 
@@ -100,19 +93,19 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                     </div>
                     <div>
-                        <h3 class="font-poppins font-bold text-sm text-[#16151A]">Trainer Lisensi NASM / CSCS</h3>
-                        <p class="text-xs text-[#565A66] mt-0.5 leading-relaxed">Bimbingan intensif dari pelatih berstandar internasional.</p>
+                        <h3 class="font-poppins font-bold text-sm text-[#16151A]">Pendampingan Personal Trainer</h3>
+                        <p class="text-xs text-[#565A66] mt-0.5 leading-relaxed">Program latihan terukur dan koreksi teknik bersama pelatih FitCore.</p>
                     </div>
                 </div>
 
                 <!-- Item 3 -->
                 <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] flex items-start gap-3.5">
                     <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#FF5722] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
                     </div>
                     <div>
-                        <h3 class="font-poppins font-bold text-sm text-[#16151A]">Sauna &amp; Ice Bath Plunge</h3>
-                        <p class="text-xs text-[#565A66] mt-0.5 leading-relaxed">Fasilitas pemulihan tubuh lengkap untuk hasil maksimal.</p>
+                        <h3 class="font-poppins font-bold text-sm text-[#16151A]">QR Pass &amp; Loker Harian</h3>
+                        <p class="text-xs text-[#565A66] mt-0.5 leading-relaxed">Check-in instan lewat QR digital, booking PT online, dan shower air panas.</p>
                     </div>
                 </div>
             </div>
@@ -198,7 +191,7 @@
         <!-- 7. BOTTOM CTA CARD -->
         <div class="bg-gradient-to-tr from-orange-50 to-amber-50 rounded-2xl p-6 text-center space-y-3 border border-orange-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
             <h3 class="font-poppins font-black text-xl text-[#16151A]">Mulai Latihan Hari Ini</h3>
-            <p class="text-xs text-[#565A66] leading-relaxed">Pilih paket dan nikmati fasilitas kelas dunia di FitCore Athletic.</p>
+            <p class="text-xs text-[#565A66] leading-relaxed">Pilih paket membership yang sesuai dan mulai latihan Anda di FitCore hari ini.</p>
             <div class="pt-2">
                 <a href="{{ route('mobile.login') }}" class="block w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shadow-md shadow-orange-500/25 active:scale-98 transition">
                     Masuk atau Daftar

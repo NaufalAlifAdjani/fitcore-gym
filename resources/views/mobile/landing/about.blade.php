@@ -25,7 +25,6 @@
         <!-- 1. Header & Foto Studio Bersih -->
         <div class="space-y-3">
             <div class="space-y-1">
-                <p class="text-[11px] font-bold text-[#FF5722] uppercase tracking-wider">{{ $studioName }}</p>
                 <h1 class="font-poppins font-black text-2xl text-[#16151A]">Tentang FitCore</h1>
                 <p class="text-xs text-[#565A66] leading-relaxed">
                     Studio latihan kekuatan di SCBD dengan akses 24/7, presensi QR Pass, dan booking sesi Personal Trainer digital.
@@ -86,8 +85,8 @@
                     <span class="text-[#565A66]">Treadmill, sepeda statis, rowing, dan area latihan fungsional.</span>
                 </li>
                 <li class="py-2.5">
-                    <span class="font-semibold block">Loker, Shower &amp; Sauna</span>
-                    <span class="text-[#565A66]">Loker harian, shower air panas, dan ruang sauna pemulihan.</span>
+                    <span class="font-semibold block">Loker &amp; Kamar Mandi</span>
+                    <span class="text-[#565A66]">Loker harian, ruang ganti, dan shower air panas setelah selesai berlatih.</span>
                 </li>
                 <li class="py-2.5">
                     <span class="font-semibold block">QR Pass &amp; Booking PT Digital</span>

@@ -103,8 +103,8 @@
                             </li>
                             <li class="py-3 flex items-start justify-between gap-4">
                                 <div>
-                                    <p class="font-semibold">Loker, Kamar Mandi &amp; Area Pemulihan</p>
-                                    <p class="text-xs text-[#565A66] mt-0.5">Loker harian, shower air panas, dan ruang sauna untuk pemulihan setelah latihan.</p>
+                                    <p class="font-semibold">Loker &amp; Kamar Mandi</p>
+                                    <p class="text-xs text-[#565A66] mt-0.5">Loker harian, ruang ganti bersih, dan shower air panas setelah selesai latihan.</p>
                                 </div>
                             </li>
                             <li class="py-3 flex items-start justify-between gap-4">

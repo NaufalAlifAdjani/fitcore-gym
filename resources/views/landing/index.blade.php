@@ -41,22 +41,12 @@
                 <!-- Kolom Kanan: Studio Visual Card (Tanpa Fake Telemetry) -->
                 <div class="lg:col-span-5">
                     <div class="bg-[#F6F6F7] p-4 rounded-3xl border border-[#E5E7EB] shadow-[0_12px_32px_rgba(0,0,0,0.06)] space-y-4">
-                        <div class="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#F6F6F7]">
+                        <div class="aspect-[16/10] rounded-2xl overflow-hidden bg-white border border-[#E5E7EB]">
                             <img
                                 src="{{ asset('images/membership-card/background.jpg') }}"
                                 alt="Arena Latihan FitCore SCBD"
-                                class="w-full h-full object-cover opacity-90"
+                                class="w-full h-full object-cover"
                             >
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#16151A]/85 via-[#16151A]/20 to-transparent"></div>
-                            <div class="absolute top-3.5 right-3.5">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-bold shadow-sm">
-                                    Buka 24 Jam Nonstop
-                                </span>
-                            </div>
-                            <div class="absolute bottom-4 left-4 right-4 text-white">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-orange-300">STUDIO UTAMA</span>
-                                <h3 class="text-xl font-poppins font-black leading-tight mt-0.5">FitCore SCBD Arena</h3>
-                            </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3">
@@ -103,12 +93,12 @@
     <section class="py-20 bg-[#F6F6F7]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-16">
-                <span class="text-xs font-bold text-[#FF5722] uppercase tracking-widest">KENAPA MEMILIH FITCORE</span>
+                <span class="text-xs font-bold text-[#FF5722] uppercase tracking-widest">KEUNGGULAN FITCORE</span>
                 <h2 class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] mt-2">
-                    Standar Baru Pusat Kebugaran Atletik
+                    Fasilitas Latihan &amp; Sistem Terintegrasi
                 </h2>
                 <p class="text-[#565A66] text-sm sm:text-base mt-3 leading-relaxed">
-                    Kami memadukan fasilitas elit, sains pelatihan modern, dan ekosistem digital untuk menjamin hasil optimal bagi setiap member.
+                    Ruang latihan kekuatan, pendampingan personal trainer, dan layanan member digital dalam satu ekosistem.
                 </p>
             </div>
 
@@ -118,9 +108,9 @@
                     <div class="w-12 h-12 rounded-xl bg-orange-50 text-[#FF5722] flex items-center justify-center mb-5">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
                     </div>
-                    <h3 class="font-poppins font-bold text-lg text-[#16151A]">Peralatan Standar Dunia</h3>
+                    <h3 class="font-poppins font-bold text-lg text-[#16151A]">Area Beban &amp; Kekuatan</h3>
                     <p class="text-xs text-[#565A66] mt-2 leading-relaxed">
-                        Hammer Strength, Eleiko bar &amp; plates, dan Technogym Pure Strength yang dikalibrasi presisi untuk latihan beban maksimal.
+                        Tersedia free weights, squat rack, bench press, mesin plate-loaded, dan zona kardio yang dirawat berkala.
                     </p>
                 </div>
 
@@ -131,7 +121,7 @@
                     </div>
                     <h3 class="font-poppins font-bold text-lg text-[#16151A]">Trainer Berlisensi</h3>
                     <p class="text-xs text-[#565A66] mt-2 leading-relaxed">
-                        Seluruh pelatih kami mengantongi sertifikasi internasional (NASM, CSCS, ACE) dengan program periodisasi terukur.
+                        Pelatih tersertifikasi dengan fokus teknik angkat beban, hipertrofi, dan penyusunan program latihan terukur.
                     </p>
                 </div>
 
@@ -140,9 +130,9 @@
                     <div class="w-12 h-12 rounded-xl bg-orange-50 text-[#FF5722] flex items-center justify-center mb-5">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                     </div>
-                    <h3 class="font-poppins font-bold text-lg text-[#16151A]">Recovery &amp; Sauna</h3>
+                    <h3 class="font-poppins font-bold text-lg text-[#16151A]">Loker &amp; Ruang Bilas</h3>
                     <p class="text-xs text-[#565A66] mt-2 leading-relaxed">
-                        Fasilitas pemulihan lengkap: sauna inframerah, ice bath plunge, serta kamar mandi air panas standar bintang lima.
+                        Dilengkapi loker harian, ruang ganti bersih, shower air panas, serta area peregangan setelah sesi latihan.
                     </p>
                 </div>
 
@@ -153,7 +143,7 @@
                     </div>
                     <h3 class="font-poppins font-bold text-lg text-[#16151A]">Aplikasi Digital Terpadu</h3>
                     <p class="text-xs text-[#565A66] mt-2 leading-relaxed">
-                        Check-in instan dengan QR digital, booking jadwal sesi PT langsung dari smartphone, serta riwayat latihan transparan.
+                        Check-in instan dengan QR Pass digital, booking jadwal sesi PT langsung dari smartphone, serta riwayat latihan transparan.
                     </p>
                 </div>
             </div>
@@ -235,7 +225,7 @@
                         <svg class="w-4 h-4 text-[#FF5722] transition-transform duration-200" :class="activeAccordion === 3 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                     </button>
                     <div x-cloak x-show="activeAccordion === 3" class="px-6 pb-5 text-xs text-[#565A66] leading-relaxed border-t border-[#E5E7EB]/60 pt-3">
-                        Ya, seluruh member aktif berhak menggunakan fasilitas loker harian gratis, kamar mandi dengan shower air panas bertekanan tinggi, handuk bersih, serta akses sauna pemulihan setelah berolahraga.
+                        Ya, seluruh member aktif berhak menggunakan fasilitas loker harian gratis serta ruang bilas dengan shower air panas setelah selesai berolahraga.
                     </div>
                 </div>
 
@@ -274,7 +264,7 @@
                 Siap Mengubah Batasan Diri Anda?
             </h2>
             <p class="text-[#565A66] text-sm sm:text-base max-w-xl mx-auto font-normal">
-                Bergabunglah bersama ribuan member lain yang telah membuktikan transformasi kekuatan nyata di FitCore Athletic.
+                Pilih paket membership yang sesuai dengan target latihan Anda dan mulai akses studio FitCore hari ini.
             </p>
             <div class="pt-4 flex items-center justify-center gap-4">
                 <a href="{{ route('landing.packages') }}" class="px-8 py-3.5 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-sm font-bold shadow-lg shadow-orange-500/25 transition transform hover:-translate-y-0.5">

@@ -11,6 +11,14 @@
 |--------------------------------------------------------------------------
 --}}
 
+@php
+    $studioPhone = \App\Models\Setting::get('gym_phone', '+62 811-9988-771');
+    $waDigits = preg_replace('/[^0-9]/', '', $studioPhone) ?: '628119988771';
+    if (str_starts_with($waDigits, '0')) {
+        $waDigits = '62'.substr($waDigits, 1);
+    }
+@endphp
+
 <x-layouts.public title="Daftar Harga Sesi Personal Trainer - FitCore Athletic" active-tab="pt-pricing">
 
     <div class="py-16 bg-[#F6F6F7]">
@@ -23,7 +31,7 @@
                     Investasi Terbaik Untuk Transformasi Fisik Terukur
                 </h1>
                 <p class="text-[#565A66] text-sm sm:text-base mt-4 leading-relaxed font-normal">
-                    Pilih kuota paket sesi latihan privat bersama pelatih bersertifikasi internasional. Dapatkan program hipertrofi, koreksi biomekanika angkat beban, dan pantauan performa intensif.
+                    Pilih kuota paket sesi latihan privat bersama pelatih berpengalaman di FitCore. Dapatkan program terstruktur, koreksi teknik angkat beban, dan pantauan progres berkala.
                 </p>
 
                 <!-- Tombol Navigasi Cepat ke Profil Pelatih -->
@@ -164,7 +172,7 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
-                    <a href="https://wa.me/628119988771" target="_blank" class="px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
+                    <a href="https://wa.me/{{ $waDigits }}" target="_blank" class="px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
                         <span>Hubungi via WhatsApp</span>
                     </a>
                 </div>

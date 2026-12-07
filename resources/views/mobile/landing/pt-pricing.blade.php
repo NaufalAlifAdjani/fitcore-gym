@@ -20,7 +20,7 @@
             <span class="text-[10px] font-bold text-[#FF5722] uppercase tracking-wider">PAKET SESI PRIVAT</span>
             <h1 class="font-poppins font-black text-2xl text-[#16151A]">Harga Sesi PT</h1>
             <p class="text-xs text-[#565A66] leading-relaxed">
-                Pilih kuota paket sesi personal trainer untuk bimbingan intensif 1-on-1 bersama instruktur berlisensi dunia.
+                Pilih kuota paket sesi personal trainer untuk bimbingan intensif 1-on-1 bersama pelatih FitCore.
             </p>
         </div>
 

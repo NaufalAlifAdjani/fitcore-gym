@@ -21,8 +21,8 @@
                     'icon' => 'lock',
                 ],
                 [
-                    'title' => 'Area Recovery & Sauna',
-                    'desc' => 'Sauna inframerah dan ruang relaksasi untuk pemulihan otot optimal.',
+                    'title' => 'Area Stretching & Pendinginan',
+                    'desc' => 'Ruang matras peregangan dan foam roller untuk pemanasan serta pemulihan otot.',
                     'badge' => null,
                     'icon' => 'sparkles',
                 ],
@@ -51,7 +51,7 @@
             'items' => [
                 [
                     'title' => 'Free Weights & Olympic Plates',
-                    'desc' => 'Barbell, bumper plates, dan dumbbell terkalibrasi berstandar kompetisi.',
+                    'desc' => 'Barbell, bumper plates, dan dumbbell dengan pilihan beban lengkap.',
                     'badge' => 'Pro Grade',
                     'icon' => 'dumbbell',
                 ],
@@ -91,8 +91,8 @@
             'label' => 'Sertifikasi PT',
             'items' => [
                 [
-                    'title' => 'Lisensi Internasional',
-                    'desc' => 'Pelatih bersertifikasi resmi NASM, CSCS, ACE, dan standar kebugaran global.',
+                    'title' => 'Pelatih Tersertifikasi',
+                    'desc' => 'Pendampingan oleh instruktur tersertifikasi dengan fokus teknik aman dan program terukur.',
                     'badge' => 'Resmi',
                     'icon' => 'badge',
                 ],

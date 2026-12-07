@@ -19,7 +19,7 @@
         <div class="space-y-2">
             <h1 class="font-poppins font-black text-2xl text-[#16151A]">Personal Trainer</h1>
             <p class="text-xs text-[#565A66] leading-relaxed">
-                Bimbingan intensif dari instruktur berlisensi internasional untuk hasil latihan terukur dan bebas cedera.
+                Bimbingan intensif dari tim pelatih FitCore untuk teknik yang tepat, terukur, dan aman.
             </p>
             <div class="pt-1">
                 <a href="{{ route('mobile.landing.pt-pricing') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#E5E7EB] text-xs font-bold text-[#FF5722] hover:bg-orange-50 shadow-2xs transition">
