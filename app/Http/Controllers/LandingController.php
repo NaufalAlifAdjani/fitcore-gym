@@ -6,6 +6,7 @@ use App\Models\MembershipPackage;
 use App\Models\PtPackage;
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -32,11 +33,7 @@ class LandingController extends Controller
             ->take(3)
             ->get();
 
-        $trainers = User::query()
-            ->where('role', 'trainer')
-            ->whereHas('trainerProfile')
-            ->with('trainerProfile')
-            ->get();
+        $trainers = $this->getActiveTrainers();
 
         $totalMembershipPackages = MembershipPackage::where('is_active', true)->count();
         $totalPtPackages = PtPackage::where('status', 'active')->count();
@@ -63,11 +60,7 @@ class LandingController extends Controller
      */
     public function trainers(Request $request): View
     {
-        $trainers = User::query()
-            ->where('role', 'trainer')
-            ->whereHas('trainerProfile')
-            ->with('trainerProfile')
-            ->get();
+        $trainers = $this->getActiveTrainers();
 
         return view('landing.trainers', compact('trainers'));
     }
@@ -113,11 +106,7 @@ class LandingController extends Controller
             ->take(3)
             ->get();
 
-        $trainers = User::query()
-            ->where('role', 'trainer')
-            ->whereHas('trainerProfile')
-            ->with('trainerProfile')
-            ->get();
+        $trainers = $this->getActiveTrainers();
 
         $totalMembershipPackages = MembershipPackage::where('is_active', true)->count();
         $totalPtPackages = PtPackage::where('status', 'active')->count();
@@ -144,11 +133,7 @@ class LandingController extends Controller
      */
     public function mobileTrainers(Request $request): View
     {
-        $trainers = User::query()
-            ->where('role', 'trainer')
-            ->whereHas('trainerProfile')
-            ->with('trainerProfile')
-            ->get();
+        $trainers = $this->getActiveTrainers();
 
         return view('mobile.landing.trainers', compact('trainers'));
     }
@@ -189,9 +174,26 @@ class LandingController extends Controller
             'sessionDuration' => (int) Setting::get('session_duration_minutes', config('pt_booking.session_duration_minutes', 60)),
             'minNoticeHours' => (int) Setting::get('min_booking_notice_hours', config('pt_booking.min_booking_notice_hours', 24)),
             'changeDeadlineHours' => (int) Setting::get('change_deadline_hours', config('pt_booking.change_deadline_hours', 24)),
-            'trainersCount' => User::where('role', 'trainer')->whereHas('trainerProfile')->count(),
+            'trainersCount' => $this->getActiveTrainers()->count(),
             'membershipPackagesCount' => MembershipPackage::where('is_active', true)->count(),
             'ptPackagesCount' => PtPackage::where('status', 'active')->count(),
         ];
+    }
+
+    /**
+     * Ambil daftar Personal Trainer yang berstatus aktif beserta profilnya.
+     *
+     * @return Collection<int, User>
+     */
+    private function getActiveTrainers(): Collection
+    {
+        return User::query()
+            ->where('role', 'trainer')
+            ->where('status', 'active')
+            ->whereHas('trainerProfile', function ($query): void {
+                $query->where('status', 'active');
+            })
+            ->with('trainerProfile')
+            ->get();
     }
 }

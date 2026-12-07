@@ -51,7 +51,9 @@
                 $cFirstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $trainer->name)))[0]);
                 $cPhoto = file_exists(public_path("images/trainers/coach-{$cFirstName}.jpg"))
                     ? asset("images/trainers/coach-{$cFirstName}.jpg")
-                    : ($trainer->trainerProfile?->photo_path ? asset('storage/' . $trainer->trainerProfile->photo_path) : ($trainer->avatar_url ?? null));
+                    : $trainer->avatar_url;
+                $experienceYears = (int) ($trainer->trainerProfile?->experience ?? 0);
+                $scheduleSummary = $trainer->getWorkingScheduleSummary();
             @endphp
 
             <article class="snap-center shrink-0 {{ $isMobile ? 'w-[260px]' : 'w-[280px] sm:w-[305px]' }} rounded-2xl overflow-hidden border border-[#E5E7EB] bg-white shadow-[0_4px_14px_rgba(0,0,0,0.06)] hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col group">
@@ -82,18 +84,25 @@
                         </h3>
 
                         <div class="mt-1 text-xs font-bold text-[#FF5722] tracking-wide">
-                            {{ $trainer->trainerProfile->specialization ?? 'General Fitness & Strength' }}
+                            {{ $trainer->trainerProfile?->specialization ?? 'Strength & Conditioning' }}
                         </div>
 
-                        <div class="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#F6F6F7] border border-[#E5E7EB]/80 px-2.5 py-1 text-[11px] font-semibold text-[#565A66]">
-                            <svg class="w-3.5 h-3.5 text-[#FF5722] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <span>{{ $trainer->trainerProfile->experience ?? 4 }}+ Tahun Jam Terbang</span>
+                        <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                            @if ($experienceYears > 0)
+                                <div class="inline-flex items-center gap-1.5 rounded-lg bg-[#F6F6F7] border border-[#E5E7EB]/80 px-2.5 py-1 text-[11px] font-semibold text-[#565A66]">
+                                    <svg class="w-3.5 h-3.5 text-[#FF5722] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>{{ $experienceYears }}+ Tahun Pengalaman</span>
+                                </div>
+                            @endif
+                            <span class="inline-flex items-center rounded-lg bg-orange-50 border border-orange-200/70 px-2.5 py-1 text-[11px] font-semibold text-[#FF5722]">
+                                {{ $scheduleSummary['periods_label'] }}
+                            </span>
                         </div>
 
                         <p class="mt-3 text-xs text-[#565A66] leading-relaxed {{ $isMobile ? 'line-clamp-2' : 'line-clamp-3' }}">
-                            {{ $trainer->trainerProfile->bio ?? 'Berpengalaman mendampingi ratusan member mencapai target kebugaran dan kekuatan atletik secara optimal.' }}
+                            {{ $trainer->trainerProfile?->bio ?? 'Mendampingi program kekuatan, hipertrofi, dan koreksi teknik latihan sesuai kebutuhan member.' }}
                         </p>
                     </div>
                 </div>

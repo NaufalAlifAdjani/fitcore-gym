@@ -81,11 +81,28 @@ class PublicLandingTest extends TestCase
 
     public function test_guest_can_access_desktop_trainers_list(): void
     {
+        $inactiveTrainer = User::factory()->create([
+            'role' => 'trainer',
+            'name' => 'Coach Nonaktif',
+            'email' => 'nonaktif@fitcore.test',
+            'status' => 'inactive',
+        ]);
+
+        TrainerProfile::create([
+            'user_id' => $inactiveTrainer->id,
+            'specialization' => 'Cardio',
+            'experience' => 2,
+            'status' => 'active',
+        ]);
+
         $response = $this->get('/trainers');
 
         $response->assertStatus(200);
         $response->assertSee('Coach Budi');
         $response->assertSee('Hypertrophy & Strength');
+        $response->assertSee('5+ Tahun Pengalaman');
+        $response->assertDontSee('Coach Nonaktif');
+        $response->assertDontSee('akreditasi resmi dan dedikasi mendalam');
     }
 
     public function test_guest_can_access_desktop_about_page(): void
@@ -126,11 +143,27 @@ class PublicLandingTest extends TestCase
 
     public function test_guest_can_access_mobile_trainers_list(): void
     {
+        $inactiveTrainer = User::factory()->create([
+            'role' => 'trainer',
+            'name' => 'Coach Nonaktif Mobile',
+            'email' => 'nonaktif-mobile@fitcore.test',
+            'status' => 'inactive',
+        ]);
+
+        TrainerProfile::create([
+            'user_id' => $inactiveTrainer->id,
+            'specialization' => 'Cardio',
+            'experience' => 2,
+            'status' => 'active',
+        ]);
+
         $response = $this->get('/m/trainers');
 
         $response->assertStatus(200);
         $response->assertSee('Coach Budi');
         $response->assertSee('Hypertrophy & Strength');
+        $response->assertSee('5+ Thn');
+        $response->assertDontSee('Coach Nonaktif Mobile');
     }
 
     public function test_guest_can_access_mobile_about_page(): void
