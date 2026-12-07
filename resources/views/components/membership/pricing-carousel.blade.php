@@ -11,24 +11,20 @@
 
 <section
     @class([
-        'relative overflow-hidden bg-gradient-to-b from-[#16151A] via-[#1E1D24] to-[#16151A] text-white',
-        'rounded-2xl px-3.5 py-6' => $isMobile || $rounded,
-        'py-14 sm:py-16 px-4 sm:px-6 lg:px-8' => ! $isMobile && ! $rounded,
+        'relative overflow-hidden bg-white text-[#16151A] border-[#E5E7EB]',
+        'rounded-2xl border px-3.5 py-6 shadow-xs' => $isMobile || $rounded,
+        'border-b py-14 sm:py-16 px-4 sm:px-6 lg:px-8' => ! $isMobile && ! $rounded,
     ])
 >
-    <!-- Subtle FitCore Ambient Glow -->
-    <div class="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-[#FF5722]/15 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-[#FF5722]/10 blur-3xl"></div>
-
     <div class="relative mx-auto max-w-6xl">
         @if ($showHeader)
             <div @class(['text-center', 'mb-5' => $isMobile, 'mb-10 sm:mb-12' => ! $isMobile])>
                 <h2 @class([
-                    'font-poppins font-extrabold tracking-tight leading-tight',
+                    'font-poppins font-extrabold tracking-tight leading-tight text-[#16151A]',
                     'text-xl sm:text-2xl' => $isMobile,
                     'text-2xl sm:text-4xl lg:text-[40px]' => ! $isMobile,
                 ])>
-                    <span class="text-white">{{ $titlePrimary }}</span>
+                    <span>{{ $titlePrimary }}</span>
                     <span class="text-[#FF5722]"> {{ $titleHighlight }}</span>
                 </h2>
             </div>
@@ -41,9 +37,9 @@
         @endif
 
         @if ($packages->isEmpty())
-            <div class="mx-auto max-w-md rounded-2xl bg-white/10 border border-white/15 p-8 text-center backdrop-blur-xs">
-                <p class="font-poppins text-base font-bold text-white">Belum ada paket membership aktif</p>
-                <p class="mt-1.5 text-xs text-white/70">Silakan hubungi administrator gym untuk informasi paket terbaru.</p>
+            <div class="mx-auto max-w-md rounded-2xl bg-[#F6F6F7] border border-[#E5E7EB] p-8 text-center">
+                <p class="font-poppins text-base font-bold text-[#16151A]">Belum ada paket membership aktif</p>
+                <p class="mt-1.5 text-xs text-[#565A66]">Silakan hubungi administrator gym untuk informasi paket terbaru.</p>
             </div>
         @else
             <!-- Carousel Wrapper -->
@@ -130,10 +126,10 @@
 
                         <article @class([
                             'shrink-0 snap-center bg-white text-[#16151A] rounded-2xl flex flex-col justify-between transition duration-200 hover:-translate-y-1',
-                            'w-[260px] p-4 shadow-lg' => $isMobile,
-                            'w-[280px] sm:w-[300px] lg:w-[310px] p-6 shadow-[0_14px_34px_rgba(0,0,0,0.28)]' => ! $isMobile,
+                            'w-[260px] p-4 shadow-sm' => $isMobile,
+                            'w-[280px] sm:w-[300px] lg:w-[310px] p-6 shadow-[0_8px_24px_rgba(22,21,26,0.06)]' => ! $isMobile,
                             'ring-2 ring-[#FF5722]' => $isFeatured,
-                            'border border-white/15' => ! $isFeatured,
+                            'border border-[#E5E7EB]' => ! $isFeatured,
                         ])>
                             <!-- Top Block: Name, Badge, Monthly Rate, Highlight Pill -->
                             <div>
@@ -273,7 +269,7 @@
 
         @if ($footnote)
             <p @class([
-                'text-center italic text-white/75',
+                'text-center italic text-[#565A66]',
                 'mt-4 text-[11px]' => $isMobile,
                 'mt-7 text-xs' => ! $isMobile,
             ])>

@@ -16,21 +16,34 @@
     <div class="px-4 py-5 space-y-6">
 
         <!-- 1. HERO BANNER MOBILE -->
-        <div class="relative overflow-hidden bg-white rounded-2xl p-6 text-[#16151A] shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-[#E5E7EB]">
-            <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-[#FF5722]/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="overflow-hidden bg-white rounded-2xl text-[#16151A] shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-[#E5E7EB]">
+            <div class="relative aspect-[16/9] bg-[#F6F6F7]">
+                <img
+                    src="{{ asset('images/membership-card/background.jpg') }}"
+                    alt="Studio FitCore SCBD"
+                    class="w-full h-full object-cover opacity-90"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-[#16151A]/80 via-transparent to-transparent"></div>
+                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold">
+                    Buka 24/7
+                </span>
+                <div class="absolute bottom-3 left-4 text-white">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-orange-300">FITCORE SCBD ARENA</span>
+                </div>
+            </div>
 
-            <div class="relative space-y-3">
+            <div class="p-5 space-y-3">
                 <h1 class="font-poppins font-black text-2xl tracking-tight leading-tight text-[#16151A]">
                     TRANSFORMASI TOTAL <br>
                     <span class="text-[#FF5722]">KEKUATAN ANDA</span>
                 </h1>
 
                 <p class="text-xs text-[#565A66] leading-relaxed font-normal">
-                    Fasilitas standar kejuaraan dunia, pelatih berlisensi, dan kultur disiplin tanpa kompromi.
+                    Peralatan terkalibrasi, pelatih bersertifikasi CSCS/NASM, check-in QR, dan booking sesi PT digital 24 jam.
                 </p>
 
-                <div class="pt-2 flex flex-col gap-2.5">
-                    <a href="{{ route('mobile.landing.packages') }}" class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold text-center shadow-md shadow-orange-500/25 active:scale-98 transition">
+                <div class="pt-1 flex flex-col gap-2.5">
+                    <a href="{{ route('mobile.landing.packages') }}" class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold text-center shadow-md shadow-orange-500/20 active:scale-98 transition">
                         Pilih Paket Membership
                     </a>
                     <a href="{{ route('mobile.landing.trainers') }}" class="w-full py-2.5 rounded-full bg-white hover:bg-gray-50 text-[#16151A] text-xs font-bold text-center border border-[#E5E7EB] hover:border-[#FF5722] hover:text-[#FF5722] shadow-xs active:scale-98 transition">
@@ -40,23 +53,23 @@
             </div>
         </div>
 
-        <!-- 2. METRICS BANNER 2x2 GRID -->
+        <!-- 2. METRICS BANNER 2x2 GRID (DATA FAKTUAL) -->
         <div class="grid grid-cols-2 gap-3">
             <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
-                <span class="font-poppins font-black text-2xl text-[#16151A]">15k+</span>
-                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Member Aktif</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
-                <span class="font-poppins font-black text-2xl text-[#FF5722]">98.7%</span>
-                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Kepuasan Hasil</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
                 <span class="font-poppins font-black text-2xl text-[#16151A]">24/7</span>
-                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Akses Gym</p>
+                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Akses Studio</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
-                <span class="font-poppins font-black text-2xl text-[#16151A]">50+</span>
-                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Pelatih Berlisensi</p>
+                <span class="font-poppins font-black text-2xl text-[#FF5722]">{{ $totalTrainers ?? $trainers->count() }}</span>
+                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Pelatih Aktif</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
+                <span class="font-poppins font-black text-2xl text-[#16151A]">QR Pass</span>
+                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Check-in Digital</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
+                <span class="font-poppins font-black text-2xl text-[#16151A]">{{ ($totalMembershipPackages ?? $packages->count()) + ($totalPtPackages ?? 0) }}</span>
+                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Pilihan Paket</p>
             </div>
         </div>
 

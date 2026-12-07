@@ -30,7 +30,6 @@
                 @php
                     $isPopular = in_array($pkg->pt_session_count, [16, 24]);
                     $perSession = $pkg->pt_session_count > 0 ? round($pkg->price / $pkg->pt_session_count) : $pkg->price;
-                    $originalPrice = round($pkg->price * 1.25);
                 @endphp
                 <div class="relative bg-white rounded-2xl p-3.5 pt-4 border {{ $isPopular ? 'border-2 border-[#FF5722] shadow-[0_8px_24px_rgba(255,87,34,0.14)]' : 'border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)]' }} flex flex-col justify-between">
                     @if ($isPopular)
@@ -60,13 +59,11 @@
                             </span>
                         </div>
 
-                        <!-- Total Harga & Coret -->
+                        <!-- Total Harga Resmi -->
                         <div class="mt-2.5 pt-2 border-t border-[#E5E7EB]">
-                            <div class="text-xs font-black text-[#16151A]">
+                            <span class="text-[9px] font-semibold text-[#565A66] block">Total Paket</span>
+                            <div class="text-xs font-black text-[#16151A] mt-0.5">
                                 Rp {{ number_format($pkg->price, 0, ',', '.') }}
-                            </div>
-                            <div class="text-[10px] text-[#565A66]/60 line-through">
-                                Rp {{ number_format($originalPrice, 0, ',', '.') }}
                             </div>
                         </div>
 

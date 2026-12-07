@@ -193,11 +193,22 @@ class PublicLandingTest extends TestCase
         $responsePackages = $this->withHeaders($mobileHeader)->get('/packages');
         $responsePackages->assertRedirect(route('mobile.landing.packages'));
 
+        $responsePtPricing = $this->withHeaders($mobileHeader)->get('/pt-pricing');
+        $responsePtPricing->assertRedirect(route('mobile.landing.pt-pricing'));
+
         $responseTrainers = $this->withHeaders($mobileHeader)->get('/trainers');
         $responseTrainers->assertRedirect(route('mobile.landing.trainers'));
 
         $responseAbout = $this->withHeaders($mobileHeader)->get('/about');
         $responseAbout->assertRedirect(route('mobile.landing.about'));
+
+        // Reverse redirect: desktop visiting /m/pt-pricing redirects to /pt-pricing
+        $desktopHeader = [
+            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        ];
+        $this->withHeaders($desktopHeader)
+            ->get('/m/pt-pricing')
+            ->assertRedirect(route('landing.pt-pricing'));
     }
 
     public function test_mobile_guest_chips_active_state_matches_current_page(): void
@@ -286,5 +297,49 @@ class PublicLandingTest extends TestCase
         $responseMobile = $this->get('/m/pt-pricing');
         $responseMobile->assertStatus(200);
         $responseMobile->assertSee(e(route('mobile.login', ['redirect' => route('mobile.member.pt-packages.select-trainer', ['package_id' => $ptPackage->id])])), false);
+    }
+
+    public function test_public_pages_have_consistent_studio_info_and_no_placeholder_ai_slop(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Kapasitas Latihan Real-time')
+            ->assertDontSee('42%')
+            ->assertDontSee('bg-[#16151A]">', false)
+            ->assertDontSee('from-[#16151A] via-[#1E1D24]', false);
+
+        $this->get('/packages')
+            ->assertOk()
+            ->assertDontSee('from-[#16151A] via-[#1E1D24]', false)
+            ->assertDontSee('from-[#16151A] via-[#26252F]', false);
+
+        $this->get('/m/packages-info')
+            ->assertOk()
+            ->assertDontSee('from-[#16151A] via-[#1E1D24]', false)
+            ->assertDontSee('from-[#16151A] via-[#26252F]', false);
+
+        $this->get('/about')
+            ->assertOk()
+            ->assertDontSee('1.800')
+            ->assertDontSee('Woodway')
+            ->assertSee('60 Menit')
+            ->assertSee('24 Jam Nonstop (24/7)');
+
+        $this->get('/m/about')
+            ->assertOk()
+            ->assertDontSee('1.800')
+            ->assertDontSee('Woodway')
+            ->assertSee('60 Menit')
+            ->assertSee('24 Jam Nonstop (24/7)');
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertDontSee('MAXFIT')
+            ->assertSee('FitCore Athletic SCBD');
+
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertDontSee('0+')
+            ->assertSee('RBAC');
     }
 }

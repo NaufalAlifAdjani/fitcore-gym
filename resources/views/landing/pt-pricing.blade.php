@@ -46,12 +46,11 @@
                     @php
                         $isPopular = in_array($pkg->pt_session_count, [16, 24]);
                         $perSession = $pkg->pt_session_count > 0 ? round($pkg->price / $pkg->pt_session_count) : $pkg->price;
-                        $originalPrice = round($pkg->price * 1.25);
                     @endphp
                     <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 flex flex-col justify-between relative transition-all duration-300 {{ $isPopular ? 'border-2 border-[#FF5722] shadow-[0_12px_36px_rgba(255,87,34,0.16)] md:-translate-y-1' : 'border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] hover:shadow-lg hover:border-[#FF5722]/40' }}">
                         @if ($isPopular)
                             <div class="absolute -top-3.5 right-6 bg-gradient-to-r from-[#FF5722] to-[#FFB703] text-white text-[11px] font-black tracking-wider uppercase px-3.5 py-1 rounded-full shadow-md shadow-[#FF5722]/30 flex items-center gap-1.5">
-                                <span>🔥</span>
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                 <span>PALING POPULER</span>
                             </div>
                         @endif
@@ -79,13 +78,11 @@
                                 </span>
                             </div>
 
-                            <!-- Total Harga & Coret -->
+                            <!-- Total Harga Resmi -->
                             <div class="mt-4">
-                                <div class="text-base font-black text-[#16151A]">
+                                <span class="text-[11px] font-semibold text-[#565A66] block">Total Paket</span>
+                                <div class="text-lg font-black text-[#16151A] mt-0.5">
                                     Rp {{ number_format($pkg->price, 0, ',', '.') }}
-                                </div>
-                                <div class="text-xs text-[#565A66]/60 line-through mt-0.5">
-                                    Rp {{ number_format($originalPrice, 0, ',', '.') }}
                                 </div>
                             </div>
 

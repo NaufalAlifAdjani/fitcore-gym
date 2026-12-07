@@ -3,7 +3,7 @@
 | FitCore Athletic - Web Desktop UI
 |--------------------------------------------------------------------------
 | ROLE         : GUEST / PUBLIK (Non-Authenticated)
-| MODUL        : Tentang Kami & Fasilitas Gym Publik
+| MODUL        : Tentang Kami & Informasi Studio Publik
 | FILE         : resources/views/landing/about.blade.php
 | LAYOUT       : layouts/public.blade.php
 | AKSES ROUTE  : /about
@@ -11,139 +11,170 @@
 |--------------------------------------------------------------------------
 --}}
 
+@php
+    $waDigits = preg_replace('/[^0-9]/', '', $studioPhone) ?: '628119988771';
+    if (str_starts_with($waDigits, '0')) {
+        $waDigits = '62'.substr($waDigits, 1);
+    }
+@endphp
+
 <x-layouts.public title="Tentang Kami - FitCore Athletic" active-tab="about">
 
-    <div class="py-16 bg-[#F6F6F7]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+    <div class="py-12 sm:py-16 bg-[#F6F6F7]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
-            <!-- 1. HEADER SECTION -->
-            <div class="text-center max-w-3xl mx-auto">
-                <h1 class="font-poppins font-black text-3xl sm:text-5xl text-[#16151A] tracking-tight">
-                    Membangun Kultur Disiplin &amp; Performa Tanpa Kompromi
-                </h1>
-                <p class="text-[#565A66] text-sm sm:text-base mt-4 leading-relaxed font-normal">
-                    FitCore Athletic didirikan bukan sekadar sebagai tempat berolahraga biasa, melainkan pusat pembinaan fisik dan mental berstandar atletik tertinggi.
-                </p>
-            </div>
-
-            <!-- 2. VISI & MISI CARDS -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="bg-white rounded-2xl p-8 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] space-y-4">
-                    <div class="w-12 h-12 rounded-xl bg-orange-50 text-[#FF5722] flex items-center justify-center font-bold">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <!-- 1. PROFIL STUDIO, VISI & MISI (EDITORIAL LAYOUT) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="space-y-3">
+                        <h1 class="font-poppins font-black text-3xl sm:text-4xl lg:text-[42px] text-[#16151A] tracking-tight leading-[1.15]">
+                            Studio Latihan Kekuatan &amp; Pendampingan PT di SCBD
+                        </h1>
+                        <p class="text-sm sm:text-base text-[#565A66] leading-relaxed">
+                            {{ $studioName }} menyediakan akses studio 24 jam dengan sistem presensi QR digital, pilihan paket membership fleksibel, serta sesi latihan privat terjadwal bersama Personal Trainer.
+                        </p>
                     </div>
-                    <h3 class="font-poppins font-extrabold text-2xl text-[#16151A]">Visi Kami</h3>
-                    <p class="text-xs sm:text-sm text-[#565A66] leading-relaxed">
-                        Menjadi ekosistem kebugaran premier yang menetapkan tolok ukur baru dalam pelatihan fisik, pemulihan atletik, dan kultur disiplin berkelanjutan di Asia Tenggara.
-                    </p>
+
+                    <div class="space-y-4 pt-2 border-t border-[#E5E7EB]">
+                        <div class="pl-4 border-l-2 border-[#FF5722]">
+                            <h2 class="font-poppins font-bold text-base text-[#16151A]">Visi Kami</h2>
+                            <p class="mt-1 text-xs sm:text-sm text-[#565A66] leading-relaxed">
+                                Menghadirkan pengalaman gym yang tertib, transparan, dan terukur — mulai dari pendaftaran keanggotaan hingga jadwal latihan harian.
+                            </p>
+                        </div>
+
+                        <div class="pl-4 border-l-2 border-[#E5E7EB]">
+                            <h2 class="font-poppins font-bold text-base text-[#16151A]">Misi Kami</h2>
+                            <p class="mt-1 text-xs sm:text-sm text-[#565A66] leading-relaxed">
+                                Menyediakan fasilitas latihan yang terawat selama 24 jam penuh serta alur booking sesi Personal Trainer yang jelas dan mudah diakses dari web maupun mobile.
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-2xl p-8 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] space-y-4">
-                    <div class="w-12 h-12 rounded-xl bg-orange-50 text-[#FF5722] border border-orange-200 flex items-center justify-center font-bold">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </div>
-                    <h3 class="font-poppins font-extrabold text-2xl text-[#16151A]">Misi Kami</h3>
-                    <p class="text-xs sm:text-sm text-[#565A66] leading-relaxed">
-                        Menyediakan peralatan berstandar kejuaraan internasional, membina pelatih berlisensi terakreditasi dunia, serta menghadirkan fasilitas pemulihan kelas atas yang dapat diakses oleh semua pencari keunggulan fisik.
-                    </p>
-                </div>
-            </div>
-
-            <!-- 3. FASILITAS & ZONA LATIHAN -->
-            <div class="space-y-8">
-                <div class="text-center max-w-2xl mx-auto">
-                    <span class="text-xs font-bold text-[#FF5722] uppercase tracking-wider">ZONA LATIHAN &amp; WELLNESS</span>
-                    <h2 class="font-poppins font-extrabold text-3xl text-[#16151A] mt-1">Galeri Fasilitas FitCore</h2>
-                    <p class="text-xs sm:text-sm text-[#565A66] mt-2">Setiap jengkal fasilitas dirancang untuk kenyamanan, higienitas, dan efektivitas latihan Anda.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <!-- Fasilitas 1 -->
-                    <div class="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] space-y-3">
-                        <div class="w-10 h-10 rounded-xl bg-[#FF5722] text-white flex items-center justify-center font-bold text-sm">
-                            01
-                        </div>
-                        <h4 class="font-poppins font-bold text-lg text-[#16151A]">Free Weights &amp; Barbell Area</h4>
-                        <p class="text-xs text-[#565A66] leading-relaxed">
-                            Eleiko Olympic barbells, calibrated bumper plates, dumbbell hingga 60kg, dan heavy-duty power rack komersial.
-                        </p>
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="aspect-[16/10] rounded-2xl overflow-hidden border border-[#E5E7EB] bg-white shadow-xs">
+                        <img
+                            src="{{ asset('images/membership-card/background.jpg') }}"
+                            alt="Area Latihan {{ $studioName }}"
+                            class="w-full h-full object-cover"
+                        >
                     </div>
 
-                    <!-- Fasilitas 2 -->
-                    <div class="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] space-y-3">
-                        <div class="w-10 h-10 rounded-xl bg-[#FF5722] text-white flex items-center justify-center font-bold text-sm">
-                            02
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB]">
+                            <div class="font-poppins font-extrabold text-xl text-[#16151A]">{{ $membershipPackagesCount }}</div>
+                            <div class="text-xs text-[#565A66] mt-0.5">Paket Membership</div>
                         </div>
-                        <h4 class="font-poppins font-bold text-lg text-[#16151A]">High-Performance Cardio Deck</h4>
-                        <p class="text-xs text-[#565A66] leading-relaxed">
-                            Curved treadmills Woodway, Concept2 erg rowers &amp; ski-erg, serta Technogym touchscreen smart treadmills.
-                        </p>
-                    </div>
-
-                    <!-- Fasilitas 3 -->
-                    <div class="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] space-y-3">
-                        <div class="w-10 h-10 rounded-xl bg-[#FF5722] text-white flex items-center justify-center font-bold text-sm">
-                            03
+                        <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB]">
+                            <div class="font-poppins font-extrabold text-xl text-[#FF5722]">{{ $ptPackagesCount }}</div>
+                            <div class="text-xs text-[#565A66] mt-0.5">Paket Sesi PT</div>
                         </div>
-                        <h4 class="font-poppins font-bold text-lg text-[#16151A]">Cold Plunge &amp; Infrared Sauna</h4>
-                        <p class="text-xs text-[#565A66] leading-relaxed">
-                            Bak terapi es suhu 4°C untuk pemulihan inflamasi otot dan ruang sauna inframerah untuk relaksasi kardiovaskular.
-                        </p>
-                    </div>
-
-                    <!-- Fasilitas 4 -->
-                    <div class="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] space-y-3">
-                        <div class="w-10 h-10 rounded-xl bg-[#FF5722] text-white flex items-center justify-center font-bold text-sm">
-                            04
+                        <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB]">
+                            <div class="font-poppins font-extrabold text-xl text-[#16151A]">{{ $trainersCount }}</div>
+                            <div class="text-xs text-[#565A66] mt-0.5">Personal Trainer</div>
                         </div>
-                        <h4 class="font-poppins font-bold text-lg text-[#16151A]">Locker &amp; Rain Shower</h4>
-                        <p class="text-xs text-[#565A66] leading-relaxed">
-                            Loker kartu elektronik personal, shower air panas bertekanan tinggi, amenities higienis, dan handuk bersih setiap sesi.
-                        </p>
                     </div>
                 </div>
             </div>
 
-            <!-- 4. LOKASI & JAM OPERASIONAL BANNER -->
-            <div class="bg-white rounded-2xl p-8 sm:p-10 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)]">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <!-- 2. FASILITAS & KETENTUAN OPERASIONAL AKTUAL -->
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-xs">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+                    <!-- Kiri: Area & Fasilitas Studio -->
                     <div class="space-y-4">
-                        <span class="text-xs font-bold text-[#FF5722] uppercase tracking-wider">LOKASI STRATEGIS</span>
-                        <h3 class="font-poppins font-extrabold text-2xl sm:text-3xl text-[#16151A]">
-                            Kunjungi Studio FitCore SCBD
-                        </h3>
-                        <p class="text-xs sm:text-sm text-[#565A66] leading-relaxed">
-                            Terletak di jantung pusat bisnis Jakarta dengan akses parkir luas, keamanan 24 jam, dan lingkungan latihan premium tanpa keramaian berlebih.
-                        </p>
-                        <div class="space-y-2 pt-2 text-xs text-[#16151A]">
-                            <p><strong>Alamat:</strong> Sudirman Central Business District (SCBD) Lot 8, Jakarta Selatan 12190</p>
-                            <p><strong>Kontak Front-Desk:</strong> +62 812-0000-0001 (WhatsApp / Call)</p>
-                        </div>
-                    </div>
-
-                    <div class="bg-[#F6F6F7] rounded-2xl p-6 border border-[#E5E7EB] space-y-4">
-                        <h4 class="font-poppins font-bold text-sm text-[#16151A] uppercase tracking-wider">Jam Operasional Studio</h4>
-                        <div class="space-y-3 text-xs text-[#565A66]">
-                            <div class="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
-                                <span class="font-medium">Akses Member Gym</span>
-                                <span class="font-extrabold text-emerald-600">24 Jam Nonstop (24/7)</span>
-                            </div>
-                            <div class="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
-                                <span class="font-medium">Sesi Personal Trainer</span>
-                                <span class="font-extrabold text-[#16151A]">06:00 – 22:00 WIB</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="font-medium">Hari Libur Nasional</span>
-                                <span class="font-extrabold text-emerald-600">Tetap Buka 24 Jam</span>
-                            </div>
+                        <div>
+                            <p class="text-xs font-bold text-[#FF5722] uppercase tracking-wider">Fasilitas &amp; Ekosistem</p>
+                            <h2 class="font-poppins font-extrabold text-2xl text-[#16151A] mt-1">Yang Tersedia di Studio</h2>
                         </div>
 
-                        <div class="pt-2">
-                            <a href="{{ route('landing.packages') }}" class="block w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold text-center shadow-md shadow-orange-500/25 transition">
-                                Daftar Keanggotaan Sekarang
-                            </a>
-                        </div>
+                        <ul class="divide-y divide-[#E5E7EB] text-sm text-[#16151A]">
+                            <li class="py-3 flex items-start justify-between gap-4">
+                                <div>
+                                    <p class="font-semibold">Area Free Weights &amp; Mesin Beban</p>
+                                    <p class="text-xs text-[#565A66] mt-0.5">Barbell, dumbbell, power rack, dan mesin beban terkalibrasi untuk latihan kekuatan.</p>
+                                </div>
+                            </li>
+                            <li class="py-3 flex items-start justify-between gap-4">
+                                <div>
+                                    <p class="font-semibold">Zona Kardio &amp; Functional</p>
+                                    <p class="text-xs text-[#565A66] mt-0.5">Treadmill, sepeda statis, rowing, dan ruang latihan fungsional.</p>
+                                </div>
+                            </li>
+                            <li class="py-3 flex items-start justify-between gap-4">
+                                <div>
+                                    <p class="font-semibold">Loker, Kamar Mandi &amp; Area Pemulihan</p>
+                                    <p class="text-xs text-[#565A66] mt-0.5">Loker harian, shower air panas, dan ruang sauna untuk pemulihan setelah latihan.</p>
+                                </div>
+                            </li>
+                            <li class="py-3 flex items-start justify-between gap-4">
+                                <div>
+                                    <p class="font-semibold">Kartu Member QR &amp; Portal Web/Mobile</p>
+                                    <p class="text-xs text-[#565A66] mt-0.5">Check-in langsung lewat QR dinamis, pantau masa aktif, dan booking jadwal PT online.</p>
+                                </div>
+                            </li>
+                        </ul>
                     </div>
+
+                    <!-- Kanan: Spesifikasi & Aturan Operasional (Dari Setting Sistem) -->
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-xs font-bold text-[#FF5722] uppercase tracking-wider">Aturan &amp; Jam Layanan</p>
+                            <h2 class="font-poppins font-extrabold text-2xl text-[#16151A] mt-1">Operasional Studio</h2>
+                        </div>
+
+                        <dl class="divide-y divide-[#E5E7EB] text-xs sm:text-sm bg-[#F6F6F7] rounded-2xl border border-[#E5E7EB] px-5">
+                            <div class="py-3.5 flex items-center justify-between gap-4">
+                                <dt class="text-[#565A66]">Akses Member Gym</dt>
+                                <dd class="font-bold text-emerald-600 text-right">24 Jam Nonstop (24/7)</dd>
+                            </div>
+                            <div class="py-3.5 flex items-center justify-between gap-4">
+                                <dt class="text-[#565A66]">Jam Layanan Sesi PT</dt>
+                                <dd class="font-bold text-[#16151A] text-right">06:00 – 22:00 WIB</dd>
+                            </div>
+                            <div class="py-3.5 flex items-center justify-between gap-4">
+                                <dt class="text-[#565A66]">Hari Libur Nasional</dt>
+                                <dd class="font-bold text-emerald-600 text-right">Tetap Buka 24 Jam</dd>
+                            </div>
+                            <div class="py-3.5 flex items-center justify-between gap-4">
+                                <dt class="text-[#565A66]">Durasi per Sesi PT</dt>
+                                <dd class="font-bold text-[#16151A] text-right">{{ $sessionDuration }} Menit</dd>
+                            </div>
+                            <div class="py-3.5 flex items-center justify-between gap-4">
+                                <dt class="text-[#565A66]">Minimal Booking Sesi PT</dt>
+                                <dd class="font-bold text-[#16151A] text-right">{{ $minNoticeHours }} Jam Sebelum Sesi</dd>
+                            </div>
+                            <div class="py-3.5 flex items-center justify-between gap-4">
+                                <dt class="text-[#565A66]">Batas Reschedule / Batal PT</dt>
+                                <dd class="font-bold text-[#16151A] text-right">{{ $changeDeadlineHours }} Jam Sebelum Sesi</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. LOKASI & KONTAK STUDIO -->
+            <div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-xl">
+                    <p class="text-xs font-bold text-[#FF5722] uppercase tracking-wider">Lokasi &amp; Bantuan</p>
+                    <h3 class="font-poppins font-extrabold text-xl sm:text-2xl text-[#16151A]">Kunjungi Studio FitCore SCBD</h3>
+                    <p class="text-xs sm:text-sm text-[#565A66]">{{ $studioAddress }}</p>
+                    <p class="text-xs text-[#565A66]">
+                        WhatsApp: <span class="font-semibold text-[#16151A]">{{ $studioPhone }}</span>
+                        &bull;
+                        Email: <span class="font-semibold text-[#16151A]">{{ $studioEmail }}</span>
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer"
+                       class="px-5 py-2.5 rounded-full bg-white hover:bg-[#F6F6F7] border border-[#E5E7EB] text-xs font-bold text-[#16151A] transition">
+                        Hubungi WhatsApp
+                    </a>
+                    <a href="{{ route('landing.packages') }}"
+                       class="px-6 py-2.5 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shadow-xs transition">
+                        Lihat Paket Membership
+                    </a>
                 </div>
             </div>
 
@@ -151,4 +182,3 @@
     </div>
 
 </x-layouts.public>
-

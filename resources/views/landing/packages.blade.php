@@ -7,7 +7,7 @@
 | FILE         : resources/views/landing/packages.blade.php
 | LAYOUT       : layouts/public.blade.php
 | AKSES ROUTE  : /packages
-| TEMA         : FitCore Light + Dark Hero Accent (#16151A, #F6F6F7, #FF5722)
+| TEMA         : Light Theme (Canvas #F6F6F7, Surface #FFFFFF, Accent #FF5722)
 |--------------------------------------------------------------------------
 --}}
 

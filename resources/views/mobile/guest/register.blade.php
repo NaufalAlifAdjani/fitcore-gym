@@ -107,7 +107,7 @@
                     required />
 
                 <!-- Checkbox Kebijakan Privasi -->
-                <div class="pt-1">
+                <div class="pt-1" x-data="{ showPrivacy: false }">
                     <label for="terms" class="flex items-start gap-2.5 cursor-pointer text-xs text-gray-700">
                         <input
                             id="terms"
@@ -118,12 +118,27 @@
                         />
                         <span class="leading-snug">
                             Saya sudah membaca dan menyetujui
-                            <a href="#" class="text-[#FF5722] font-semibold hover:underline">Syarat &amp; Ketentuan</a>
+                            <button type="button" @click.prevent="showPrivacy = true" class="text-[#FF5722] font-semibold hover:underline cursor-pointer">Syarat &amp; Ketentuan</button>
                             serta
-                            <a href="#" class="text-[#FF5722] font-semibold hover:underline">Kebijakan Data Privasi</a> FitCore.
+                            <button type="button" @click.prevent="showPrivacy = true" class="text-[#FF5722] font-semibold hover:underline cursor-pointer">Kebijakan Data Privasi</button> FitCore.
                         </span>
                     </label>
                     <x-input-error :messages="$errors->get('terms')" class="mt-1" />
+
+                    <div x-cloak x-show="showPrivacy" x-transition.opacity @click.self="showPrivacy = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true">
+                        <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl border border-[#E5E7EB] space-y-3">
+                            <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-2.5">
+                                <h3 class="font-poppins font-bold text-sm text-[#16151A]">Ketentuan &amp; Privasi FitCore</h3>
+                                <button type="button" @click="showPrivacy = false" class="text-[#565A66] hover:text-[#16151A]" aria-label="Tutup">&times;</button>
+                            </div>
+                            <p class="text-xs text-[#565A66] leading-relaxed">
+                                Data akun Anda digunakan untuk aktivasi membership, presensi QR Pass, dan pemesanan sesi Personal Trainer secara aman di sistem FitCore.
+                            </p>
+                            <div class="flex justify-end">
+                                <button type="button" @click="showPrivacy = false" class="px-4 py-1.5 rounded-full bg-[#FF5722] text-white text-xs font-bold">Mengerti</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Submit Button (Daftar Sekarang) -->

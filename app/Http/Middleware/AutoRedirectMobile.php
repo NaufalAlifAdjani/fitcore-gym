@@ -80,6 +80,10 @@ class AutoRedirectMobile
                 return redirect()->route('mobile.landing.packages');
             }
 
+            if ($request->is('pt-pricing')) {
+                return redirect()->route('mobile.landing.pt-pricing', $query);
+            }
+
             if ($request->is('trainers')) {
                 return redirect()->route('mobile.landing.trainers');
             }
@@ -209,6 +213,10 @@ class AutoRedirectMobile
 
             if ($request->is('m/packages-info')) {
                 return redirect()->route('landing.packages', $query);
+            }
+
+            if ($request->is('m/pt-pricing')) {
+                return redirect()->route('landing.pt-pricing', $query);
             }
 
             if ($request->is('m/trainers')) {

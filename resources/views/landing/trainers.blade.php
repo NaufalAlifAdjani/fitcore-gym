@@ -45,18 +45,18 @@
                     @endphp
                     <div class="rounded-2xl overflow-hidden border border-[#E5E7EB] bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] hover:shadow-xl transition-all duration-300 flex flex-col group">
                         <!-- 1. Foto PT -->
-                        <div class="w-full aspect-[4/3] bg-[#2C2828] relative overflow-hidden flex items-center justify-center">
+                        <div class="w-full aspect-[4/3] bg-[#F6F6F7] relative overflow-hidden flex items-center justify-center">
                             @if ($cPhoto)
-                                <img src="{{ $cPhoto }}" 
-                                     alt="{{ $trainer->name }}" 
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
+                                <img src="{{ $cPhoto }}"
+                                     alt="{{ $trainer->name }}"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                      loading="lazy">
                             @else
-                                <div class="w-full h-full bg-gradient-to-b from-[#383332] to-[#252222] flex flex-col items-center justify-center text-zinc-300 p-4">
-                                    <svg class="w-10 h-10 text-zinc-500 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <div class="w-full h-full bg-gradient-to-b from-[#F6F6F7] to-[#EDEFF2] flex flex-col items-center justify-center text-[#565A66] p-4">
+                                    <svg class="w-10 h-10 text-[#9CA3AF] mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
-                                    <span class="text-xs font-semibold tracking-wider uppercase text-zinc-400">Foto PT</span>
+                                    <span class="text-xs font-semibold tracking-wider uppercase text-[#565A66]">Foto PT</span>
                                 </div>
                             @endif
                         </div>

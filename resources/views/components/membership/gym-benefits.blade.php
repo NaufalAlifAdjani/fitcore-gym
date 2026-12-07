@@ -146,39 +146,41 @@
             {{ $title }}
         </h2>
 
-        <!-- Outer Gradient Card Container -->
+        <!-- Outer Light Card Container -->
         <div
             x-data="{ activeTab: 'fasilitas' }"
             @class([
-                'bg-gradient-to-b from-[#16151A] via-[#26252F] to-[#EBECEF] shadow-[0_12px_32px_rgba(22,21,26,0.10)] border border-[#E5E7EB]',
+                'bg-white shadow-[0_6px_20px_rgba(22,21,26,0.04)] border border-[#E5E7EB]',
                 'rounded-2xl p-3.5' => $isMobile,
                 'rounded-3xl p-5 sm:p-7 lg:p-8' => ! $isMobile,
             ])
         >
             <!-- Centered 3-Tab Switcher -->
             <div @class([
-                'flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap',
+                'flex items-center justify-center',
                 'mb-4' => $isMobile,
                 'mb-6' => ! $isMobile,
-            ]) role="tablist" aria-label="Kategori Keunggulan Gym">
-                @foreach ($benefitTabs as $tabKey => $tabData)
-                    <button
-                        type="button"
-                        role="tab"
-                        :aria-selected="activeTab === '{{ $tabKey }}'"
-                        @click="activeTab = '{{ $tabKey }}'"
-                        :class="activeTab === '{{ $tabKey }}'
-                            ? 'bg-white text-[#FF5722] shadow-sm'
-                            : 'text-white/80 hover:text-white hover:bg-white/10'"
-                        @class([
-                            'font-poppins font-bold rounded-xl transition cursor-pointer',
-                            'px-3 py-1.5 text-[11px]' => $isMobile,
-                            'px-4 sm:px-5 py-2 text-xs sm:text-sm' => ! $isMobile,
-                        ])
-                    >
-                        {{ $tabData['label'] }}
-                    </button>
-                @endforeach
+            ])>
+                <div class="inline-flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap bg-[#F6F6F7] border border-[#E5E7EB] p-1 rounded-2xl" role="tablist" aria-label="Kategori Keunggulan Gym">
+                    @foreach ($benefitTabs as $tabKey => $tabData)
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="activeTab === '{{ $tabKey }}'"
+                            @click="activeTab = '{{ $tabKey }}'"
+                            :class="activeTab === '{{ $tabKey }}'
+                                ? 'bg-[#FF5722] text-white shadow-xs'
+                                : 'text-[#565A66] hover:text-[#16151A] hover:bg-white'"
+                            @class([
+                                'font-poppins font-bold rounded-xl transition cursor-pointer',
+                                'px-3 py-1.5 text-[11px]' => $isMobile,
+                                'px-4 sm:px-5 py-2 text-xs sm:text-sm' => ! $isMobile,
+                            ])
+                        >
+                            {{ $tabData['label'] }}
+                        </button>
+                    @endforeach
+                </div>
             </div>
 
             <!-- Inner White Bordered Grid -->

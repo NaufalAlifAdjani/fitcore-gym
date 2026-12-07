@@ -103,20 +103,35 @@
         </div>
 
         <!-- 5. Checkbox Kebijakan Privasi -->
-        <div class="pt-2">
+        <div class="pt-2" x-data="{ showPrivacy: false }">
             <label class="flex items-start gap-2.5 cursor-pointer text-xs text-gray-700">
-                <input 
-                    type="checkbox" 
-                    name="terms" 
-                    required 
-                    class="w-4 h-4 mt-0.5 rounded border-gray-300 text-[#FF5722] focus:ring-[#FF5722]" 
+                <input
+                    type="checkbox"
+                    name="terms"
+                    required
+                    class="w-4 h-4 mt-0.5 rounded border-gray-300 text-[#FF5722] focus:ring-[#FF5722]"
                 />
                 <span>
-                    <span class="text-[#FF5722] font-bold">*</span> Saya sudah baca dan setuju dengan 
-                    <a href="#" class="text-[#FF5722] font-semibold hover:underline">kebijakan data privasi</a>.
+                    <span class="text-[#FF5722] font-bold">*</span> Saya sudah baca dan setuju dengan
+                    <button type="button" @click.prevent="showPrivacy = true" class="text-[#FF5722] font-semibold hover:underline cursor-pointer">kebijakan data privasi</button>.
                 </span>
             </label>
             <x-input-error :messages="$errors->get('terms')" class="mt-1" />
+
+            <div x-cloak x-show="showPrivacy" x-transition.opacity @click.self="showPrivacy = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true">
+                <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#E5E7EB] space-y-3">
+                    <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-2.5">
+                        <h3 class="font-poppins font-bold text-sm text-[#16151A]">Kebijakan Data Privasi FitCore</h3>
+                        <button type="button" @click="showPrivacy = false" class="text-[#565A66] hover:text-[#16151A]" aria-label="Tutup">&times;</button>
+                    </div>
+                    <p class="text-xs text-[#565A66] leading-relaxed">
+                        Data nama, nomor WhatsApp, dan email digunakan khusus untuk verifikasi akun member, akses QR check-in studio, serta notifikasi pembayaran dan jadwal Personal Trainer.
+                    </p>
+                    <div class="flex justify-end">
+                        <button type="button" @click="showPrivacy = false" class="px-4 py-1.5 rounded-full bg-[#FF5722] text-white text-xs font-bold">Mengerti</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- 6. Tombol Submit (Daftar sekarang) -->
