@@ -5,9 +5,14 @@
     'showHeader' => true,
     'titlePrimary' => 'Pilihan Paket',
     'titleHighlight' => 'Membership FitCore',
+    'headingTag' => 'h2',
     'footnote' => '*Masa aktif dimulai sejak pembayaran terverifikasi oleh admin.',
     'rounded' => false,
 ])
+
+@php
+    $resolvedHeadingTag = in_array($headingTag, ['h1', 'h2'], true) ? $headingTag : 'h2';
+@endphp
 
 <section
     @class([
@@ -19,14 +24,15 @@
     <div class="relative mx-auto max-w-6xl">
         @if ($showHeader)
             <div @class(['text-center', 'mb-5' => $isMobile, 'mb-10 sm:mb-12' => ! $isMobile])>
-                <h2 @class([
-                    'font-poppins font-extrabold tracking-tight leading-tight text-[#16151A]',
-                    'text-xl sm:text-2xl' => $isMobile,
-                    'text-2xl sm:text-4xl lg:text-[40px]' => ! $isMobile,
+                <{{ $resolvedHeadingTag }} @class([
+                    'font-poppins font-extrabold tracking-tight leading-[1.15] text-[#16151A]',
+                    'text-2xl' => $isMobile,
+                    'text-3xl sm:text-4xl lg:text-[42px]' => ! $isMobile && $resolvedHeadingTag === 'h1',
+                    'text-3xl sm:text-4xl' => ! $isMobile && $resolvedHeadingTag === 'h2',
                 ])>
                     <span>{{ $titlePrimary }}</span>
                     <span class="text-[#FF5722]"> {{ $titleHighlight }}</span>
-                </h2>
+                </{{ $resolvedHeadingTag }}>
             </div>
         @endif
 

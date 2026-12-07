@@ -22,7 +22,7 @@
                 </svg>
             </div>
             
-            <h1 class="text-2xl font-bold text-gray-900">Pilih akun</h1>
+            <h1 class="font-poppins text-2xl font-extrabold text-[#16151A] tracking-tight">Pilih akun</h1>
             <p class="text-sm text-gray-500 mt-1">
                 untuk melanjutkan ke <span class="font-bold text-gray-800">FITCORE GYM</span>
             </p>

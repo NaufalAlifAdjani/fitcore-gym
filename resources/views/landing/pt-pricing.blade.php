@@ -27,7 +27,7 @@
 
             <!-- 1. HEADER SECTION -->
             <div class="text-center max-w-3xl mx-auto mb-14">
-                <h1 class="font-poppins font-black text-3xl sm:text-5xl text-[#16151A] tracking-tight">
+                <h1 class="font-poppins font-extrabold text-3xl sm:text-4xl lg:text-[42px] text-[#16151A] tracking-tight leading-[1.15]">
                     Paket &amp; Harga Sesi Personal Trainer
                 </h1>
                 <p class="text-[#565A66] text-sm sm:text-base mt-4 leading-relaxed font-normal">
@@ -66,10 +66,10 @@
                             <!-- Header Baris Sesi & Masa Aktif -->
                             <div class="flex flex-wrap items-baseline justify-between gap-2">
                                 <div class="flex items-baseline">
-                                    <span class="text-4xl sm:text-5xl font-black tracking-tight text-[#FF5722]">
+                                    <span class="font-poppins text-4xl sm:text-5xl font-extrabold tracking-tight text-[#FF5722]">
                                         {{ $pkg->pt_session_count }}
                                     </span>
-                                    <span class="text-base sm:text-xl font-bold ml-1.5 text-[#FF5722]">
+                                    <span class="font-poppins text-base sm:text-xl font-bold ml-1.5 text-[#FF5722]">
                                         Sesi
                                     </span>
                                 </div>
@@ -88,7 +88,7 @@
                             <!-- Total Harga Resmi -->
                             <div class="mt-4">
                                 <span class="text-[11px] font-semibold text-[#565A66] block">Total Paket</span>
-                                <div class="text-lg font-black text-[#16151A] mt-0.5">
+                                <div class="font-poppins text-lg font-extrabold text-[#16151A] mt-0.5">
                                     Rp {{ number_format($pkg->price, 0, ',', '.') }}
                                 </div>
                             </div>
@@ -97,7 +97,7 @@
 
                             <!-- Harga Per Sesi -->
                             <div>
-                                <div class="text-2xl font-black text-[#16151A] tracking-tight">
+                                <div class="font-poppins text-2xl font-extrabold text-[#16151A] tracking-tight">
                                     Rp {{ number_format($perSession, 0, ',', '.') }}
                                 </div>
                                 <div class="text-xs text-[#565A66] font-semibold mt-0.5">
@@ -182,7 +182,7 @@
             <!-- 3. FOOTER INFO BANNER -->
             <div class="bg-white rounded-2xl p-8 sm:p-10 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] flex flex-col md:flex-row items-center justify-between gap-6">
                 <div class="space-y-1.5 text-center md:text-left">
-                    <h3 class="font-poppins font-black text-xl text-[#16151A]">Butuh Informasi Lebih Lanjut?</h3>
+                    <h3 class="font-poppins font-extrabold text-lg sm:text-xl text-[#16151A]">Butuh Informasi Lebih Lanjut?</h3>
                     <p class="text-xs text-[#565A66]">
                         Konsultasikan pilihan paket sesi PT yang sesuai dengan kebutuhan latihan Anda melalui WhatsApp FitCore.
                     </p>

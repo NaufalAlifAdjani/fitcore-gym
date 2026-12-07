@@ -26,13 +26,13 @@
             </div>
 
             <div class="p-5 space-y-3">
-                <h1 class="font-poppins font-black text-2xl tracking-tight leading-tight text-[#16151A]">
+                <h1 class="font-poppins font-extrabold text-2xl tracking-tight leading-tight text-[#16151A]">
                     TRANSFORMASI TOTAL <br>
                     <span class="text-[#FF5722]">KEKUATAN ANDA</span>
                 </h1>
 
                 <p class="text-xs text-[#565A66] leading-relaxed font-normal">
-                    Peralatan terkalibrasi, pelatih bersertifikasi CSCS/NASM, check-in QR, dan booking sesi PT digital 24 jam.
+                    Latihan kekuatan terstruktur dengan akses studio 24/7, presensi QR Pass, dan booking sesi PT digital.
                 </p>
 
                 <div class="pt-1 flex flex-col gap-2.5">
@@ -57,12 +57,12 @@
                 <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Pelatih Aktif</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
-                <span class="font-poppins font-black text-2xl text-[#16151A]">QR Pass</span>
-                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Check-in Digital</p>
-            </div>
-            <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
                 <span class="font-poppins font-black text-2xl text-[#16151A]">{{ ($totalMembershipPackages ?? $packages->count()) + ($totalPtPackages ?? 0) }}</span>
                 <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Pilihan Paket</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
+                <span class="font-poppins font-black text-2xl text-[#16151A]">QR Pass</span>
+                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Check-in Digital</p>
             </div>
         </div>
 
@@ -71,7 +71,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <span class="text-[10px] font-bold text-[#FF5722] uppercase tracking-wider">KEUNGGULAN</span>
-                    <h2 class="font-poppins font-bold text-lg text-[#16151A]">Kenapa FitCore?</h2>
+                    <h2 class="font-poppins font-extrabold text-lg tracking-tight text-[#16151A]">Kenapa FitCore?</h2>
                 </div>
             </div>
 
@@ -116,7 +116,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <span class="text-[10px] font-bold text-[#FF5722] uppercase tracking-wider">PAKET PILIHAN</span>
-                    <h2 class="font-poppins font-bold text-lg text-[#16151A]">Paket Membership</h2>
+                    <h2 class="font-poppins font-extrabold text-lg tracking-tight text-[#16151A]">Paket Membership</h2>
                 </div>
                 <a href="{{ route('mobile.landing.packages') }}" class="text-xs font-bold text-[#FF5722]">Lihat Semua</a>
             </div>
@@ -134,7 +134,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <span class="text-[10px] font-bold text-[#FF5722] uppercase tracking-wider">TIM COACH</span>
-                    <h2 class="font-poppins font-bold text-lg text-[#16151A]">Personal Trainer</h2>
+                    <h2 class="font-poppins font-extrabold text-lg tracking-tight text-[#16151A]">Personal Trainer</h2>
                 </div>
                 <div class="flex items-center gap-2.5">
                     <a href="{{ route('mobile.landing.pt-pricing') }}" class="text-xs font-bold text-[#565A66] hover:text-[#FF5722]">Harga Sesi</a>
@@ -149,7 +149,7 @@
         <div class="space-y-3 pt-2" x-data="{ openFaq: null }">
             <div>
                 <span class="text-[10px] font-bold text-[#FF5722] uppercase tracking-wider">INFORMASI UMUM</span>
-                <h2 class="font-poppins font-bold text-lg text-[#16151A]">Tanya Jawab (FAQ)</h2>
+                <h2 class="font-poppins font-extrabold text-lg tracking-tight text-[#16151A]">Tanya Jawab (FAQ)</h2>
             </div>
 
             <div class="space-y-2">
@@ -160,7 +160,7 @@
                         <svg class="w-3.5 h-3.5 text-[#FF5722] transition" :class="openFaq === 1 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                     </button>
                     <div x-cloak x-show="openFaq === 1" class="px-4 pb-4 text-xs text-[#565A66] leading-relaxed border-t border-[#E5E7EB]/50 pt-2">
-                        Tidak ada biaya tersembunyi. Seluruh harga paket yang tertera sudah termasuk biaya pendaftaran dan akses fasilitas penuh.
+                        Tidak ada biaya pendaftaran terpisah. Anda hanya membayar sesuai harga paket membership yang dipilih.
                     </div>
                 </div>
 
@@ -190,11 +190,11 @@
 
         <!-- 7. BOTTOM CTA CARD -->
         <div class="bg-gradient-to-tr from-orange-50 to-amber-50 rounded-2xl p-6 text-center space-y-3 border border-orange-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
-            <h3 class="font-poppins font-black text-xl text-[#16151A]">Mulai Latihan Hari Ini</h3>
+            <h3 class="font-poppins font-extrabold text-lg text-[#16151A]">Mulai Latihan Hari Ini</h3>
             <p class="text-xs text-[#565A66] leading-relaxed">Pilih paket membership yang sesuai dan mulai latihan Anda di FitCore hari ini.</p>
             <div class="pt-2">
-                <a href="{{ route('mobile.login') }}" class="block w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shadow-md shadow-orange-500/25 active:scale-98 transition">
-                    Masuk atau Daftar
+                <a href="{{ route('mobile.landing.packages') }}" class="block w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shadow-md shadow-orange-500/25 active:scale-98 transition">
+                    Lihat Paket Membership
                 </a>
             </div>
         </div>

@@ -27,6 +27,7 @@
         <x-membership.pricing-carousel
             :packages="$packages"
             :is-mobile="true"
+            heading-tag="h1"
             title-primary="Pilihan Paket"
             title-highlight="Membership FitCore"
             footnote="*Masa aktif dimulai sejak pembayaran terverifikasi oleh admin."

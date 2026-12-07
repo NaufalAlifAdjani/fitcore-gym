@@ -26,7 +26,7 @@
 
             <!-- 1. HEADER SECTION -->
             <div class="text-center max-w-3xl mx-auto mb-14">
-                <h1 class="font-poppins font-black text-3xl sm:text-5xl text-[#16151A] tracking-tight">
+                <h1 class="font-poppins font-extrabold text-3xl sm:text-4xl lg:text-[42px] text-[#16151A] tracking-tight leading-[1.15]">
                     Pendampingan Latihan dari Tim Pelatih FitCore
                 </h1>
                 <p class="text-[#565A66] text-sm sm:text-base mt-4 leading-relaxed font-normal">

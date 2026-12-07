@@ -8,10 +8,10 @@
             <span class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-orange-200 text-[11px] font-bold uppercase tracking-wider text-[#FF5722] mb-4">
                 Portal Administrator
             </span>
-            <h1 class="font-poppins text-4xl sm:text-5xl font-black text-[#16151A] leading-tight tracking-tight">
-                Central Control<br>
-                &amp; Management<br>
-                System
+            <h1 class="font-poppins text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#16151A] leading-[1.15] tracking-tight">
+                Sistem Kontrol<br>
+                &amp; Manajemen<br>
+                Operasional
             </h1>
             <p class="mt-5 text-[#565A66] text-sm sm:text-base leading-relaxed max-w-md font-normal">
                 Panel resmi administrator FITCORE GYM untuk pengelolaan keanggotaan, verifikasi pembayaran, penjadwalan trainer, dan laporan operasional studio.
@@ -21,13 +21,13 @@
             <span class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-orange-200 text-[11px] font-bold uppercase tracking-wider text-[#FF5722] mb-4">
                 FitCore Athletic SCBD
             </span>
-            <h1 class="font-poppins text-4xl sm:text-5xl font-black text-[#16151A] leading-tight tracking-tight">
-                All You Can Fit<br>
-                with One<br>
-                Membership
+            <h1 class="font-poppins text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#16151A] leading-[1.15] tracking-tight">
+                Akses Studio<br>
+                &amp; Sesi Latihan<br>
+                Terjadwal
             </h1>
             <p class="mt-5 text-[#565A66] text-sm sm:text-base leading-relaxed max-w-md font-normal">
-                Akses studio 24/7 dengan peralatan terkalibrasi, pelatih berlisensi CSCS/NASM, serta check-in QR dan booking sesi PT dalam satu akun.
+                Akses studio 24/7 dengan check-in QR Pass digital, booking sesi Personal Trainer, dan riwayat latihan terpadu dalam satu akun.
             </p>
         @endif
     </div>
@@ -43,7 +43,7 @@
             <!-- Card Default Member/Trainer -->
             <x-stat-card number="24/7" label="AKSES" sublabel="STUDIO" />
             <x-stat-card number="SCBD" badge="STUDIO UTAMA" label="FITCORE" highlight="JAKARTA" :is-featured="true" />
-            <x-stat-card number="CSCS" label="LISENSI" sublabel="PELATIH" />
+            <x-stat-card number="QR" label="PRESENSI" sublabel="DIGITAL" />
         @endif
     </div>
 </div>

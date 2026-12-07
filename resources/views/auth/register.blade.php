@@ -1,11 +1,11 @@
 <x-guest-layout>
     <!-- Judul & Subjudul Form -->
     <div class="mb-6">
-        <h2 class="text-3xl sm:text-4xl font-black text-gray-950 leading-tight">
+        <h2 class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tracking-tight leading-tight">
             Daftar Membership FITCORE GYM
         </h2>
         <p class="text-gray-500 text-xs sm:text-sm mt-1.5">
-            Mulai gaya hidup sehatmu sekarang dengan penawaran membership eksklusif.
+            Buat akun member untuk memilih paket membership, check-in QR Pass, dan menjadwalkan sesi PT.
         </p>
     </div>
 

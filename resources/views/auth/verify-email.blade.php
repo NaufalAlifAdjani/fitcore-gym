@@ -6,7 +6,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
             </svg>
         </div>
-        <h2 class="text-3xl sm:text-4xl font-black text-gray-950 leading-tight">
+        <h2 class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tracking-tight leading-tight">
             Verifikasi Email Anda
         </h2>
         <p class="text-gray-500 text-xs sm:text-sm mt-2 leading-relaxed">

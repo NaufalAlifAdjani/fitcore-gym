@@ -19,7 +19,7 @@
                 </a>
 
                 <p class="text-xs text-[#565A66] leading-relaxed max-w-sm">
-                    Pusat latihan kekuatan dan performa berstandar tinggi dengan peralatan terkalibrasi, pelatih bersertifikasi CSCS/NASM, serta layanan digital 24/7.
+                    Studio latihan kekuatan di SCBD dengan akses member 24/7, presensi QR Pass digital, serta pendampingan sesi Personal Trainer terjadwal.
                 </p>
 
                 <!-- Box Jam Operasional Gym -->
@@ -59,7 +59,7 @@
                 </div>
 
                 <div class="bg-[#F6F6F7] border border-[#E5E7EB] rounded-2xl p-4 text-xs space-y-1">
-                    <h5 class="font-bold text-[#16151A]">Studio SCBD Jakarta</h5>
+                    <h5 class="font-poppins font-bold text-[#16151A]">Studio SCBD Jakarta</h5>
                     <p class="text-[#565A66] leading-relaxed">{{ $studioAddress }}</p>
                 </div>
             </div>
@@ -77,7 +77,7 @@
                             </svg>
                         </div>
                         <div>
-                            <div class="text-[11px] text-[#565A66]">WhatsApp Concierge 24 Jam</div>
+                            <div class="text-[11px] text-[#565A66]">WhatsApp Admin Studio</div>
                             <div class="font-bold text-[#16151A] group-hover:text-emerald-600 transition-colors">{{ $studioPhone }}</div>
                         </div>
                     </a>

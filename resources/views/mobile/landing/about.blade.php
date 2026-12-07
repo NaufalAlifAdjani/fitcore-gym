@@ -25,7 +25,7 @@
         <!-- 1. Header & Foto Studio Bersih -->
         <div class="space-y-3">
             <div class="space-y-1">
-                <h1 class="font-poppins font-black text-2xl text-[#16151A]">Tentang FitCore</h1>
+                <h1 class="font-poppins font-extrabold text-2xl tracking-tight text-[#16151A]">Tentang FitCore</h1>
                 <p class="text-xs text-[#565A66] leading-relaxed">
                     Studio latihan kekuatan di SCBD dengan akses 24/7, presensi QR Pass, dan booking sesi Personal Trainer digital.
                 </p>
@@ -82,7 +82,7 @@
                 </li>
                 <li class="py-2.5">
                     <span class="font-semibold block">Zona Kardio &amp; Functional</span>
-                    <span class="text-[#565A66]">Treadmill, sepeda statis, rowing, dan area latihan fungsional.</span>
+                    <span class="text-[#565A66]">Treadmill, sepeda statis, dan area latihan fungsional.</span>
                 </li>
                 <li class="py-2.5">
                     <span class="font-semibold block">Loker &amp; Kamar Mandi</span>
@@ -116,8 +116,12 @@
                     <dd class="font-bold text-[#16151A]">{{ $sessionDuration }} Menit</dd>
                 </div>
                 <div class="py-2 flex items-center justify-between">
-                    <dt class="text-[#565A66]">Min. Booking / Reschedule</dt>
+                    <dt class="text-[#565A66]">Minimal Booking PT</dt>
                     <dd class="font-bold text-[#16151A]">{{ $minNoticeHours }} Jam Sebelum Sesi</dd>
+                </div>
+                <div class="py-2 flex items-center justify-between">
+                    <dt class="text-[#565A66]">Batas Reschedule / Batal</dt>
+                    <dd class="font-bold text-[#16151A]">{{ $changeDeadlineHours }} Jam Sebelum Sesi</dd>
                 </div>
             </dl>
 
@@ -131,11 +135,11 @@
         <!-- 5. Tombol CTA -->
         <div class="grid grid-cols-2 gap-2.5 pt-1">
             <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer"
-               class="py-3 rounded-full bg-white border border-[#E5E7EB] text-[#16151A] text-xs font-bold text-center">
-                WhatsApp CS
+               class="py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center shadow-xs transition">
+                WhatsApp Studio
             </a>
             <a href="{{ route('mobile.landing.packages') }}"
-               class="py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold text-center shadow-xs">
+               class="py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold text-center shadow-xs transition">
                 Lihat Paket
             </a>
         </div>

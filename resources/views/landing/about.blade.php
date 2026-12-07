@@ -27,7 +27,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 <div class="lg:col-span-6 space-y-6">
                     <div class="space-y-3">
-                        <h1 class="font-poppins font-black text-3xl sm:text-4xl lg:text-[42px] text-[#16151A] tracking-tight leading-[1.15]">
+                        <h1 class="font-poppins font-extrabold text-3xl sm:text-4xl lg:text-[42px] text-[#16151A] tracking-tight leading-[1.15]">
                             Studio Latihan Kekuatan &amp; Pendampingan PT di SCBD
                         </h1>
                         <p class="text-sm sm:text-base text-[#565A66] leading-relaxed">
@@ -85,7 +85,7 @@
                     <div class="space-y-4">
                         <div>
                             <p class="text-xs font-bold text-[#FF5722] uppercase tracking-wider">Fasilitas &amp; Ekosistem</p>
-                            <h2 class="font-poppins font-extrabold text-2xl text-[#16151A] mt-1">Yang Tersedia di Studio</h2>
+                            <h2 class="font-poppins font-extrabold text-2xl sm:text-3xl tracking-tight text-[#16151A] mt-1">Yang Tersedia di Studio</h2>
                         </div>
 
                         <ul class="divide-y divide-[#E5E7EB] text-sm text-[#16151A]">
@@ -98,7 +98,7 @@
                             <li class="py-3 flex items-start justify-between gap-4">
                                 <div>
                                     <p class="font-semibold">Zona Kardio &amp; Functional</p>
-                                    <p class="text-xs text-[#565A66] mt-0.5">Treadmill, sepeda statis, rowing, dan ruang latihan fungsional.</p>
+                                    <p class="text-xs text-[#565A66] mt-0.5">Treadmill, sepeda statis, dan ruang latihan fungsional.</p>
                                 </div>
                             </li>
                             <li class="py-3 flex items-start justify-between gap-4">
@@ -120,7 +120,7 @@
                     <div class="space-y-4">
                         <div>
                             <p class="text-xs font-bold text-[#FF5722] uppercase tracking-wider">Aturan &amp; Jam Layanan</p>
-                            <h2 class="font-poppins font-extrabold text-2xl text-[#16151A] mt-1">Operasional Studio</h2>
+                            <h2 class="font-poppins font-extrabold text-2xl sm:text-3xl tracking-tight text-[#16151A] mt-1">Operasional Studio</h2>
                         </div>
 
                         <dl class="divide-y divide-[#E5E7EB] text-xs sm:text-sm bg-[#F6F6F7] rounded-2xl border border-[#E5E7EB] px-5">
@@ -168,7 +168,7 @@
 
                 <div class="flex flex-wrap items-center gap-3 shrink-0">
                     <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer"
-                       class="px-5 py-2.5 rounded-full bg-white hover:bg-[#F6F6F7] border border-[#E5E7EB] text-xs font-bold text-[#16151A] transition">
+                       class="px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
                         Hubungi WhatsApp
                     </a>
                     <a href="{{ route('landing.packages') }}"

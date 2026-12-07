@@ -354,8 +354,17 @@ class PublicLandingTest extends TestCase
             ->assertOk()
             ->assertDontSee('Kapasitas Latihan Real-time')
             ->assertDontSee('42%')
+            ->assertDontSee('CSCS')
+            ->assertDontSee('NASM')
+            ->assertDontSee('Concierge')
             ->assertDontSee('bg-[#16151A]">', false)
             ->assertDontSee('from-[#16151A] via-[#1E1D24]', false);
+
+        $this->get('/m')
+            ->assertOk()
+            ->assertDontSee('CSCS')
+            ->assertDontSee('NASM')
+            ->assertDontSee('kejuaraan dunia');
 
         $this->get('/packages')
             ->assertOk()
@@ -371,6 +380,7 @@ class PublicLandingTest extends TestCase
             ->assertOk()
             ->assertDontSee('1.800')
             ->assertDontSee('Woodway')
+            ->assertDontSee('rowing')
             ->assertSee('60 Menit')
             ->assertSee('24 Jam Nonstop (24/7)');
 
@@ -378,17 +388,23 @@ class PublicLandingTest extends TestCase
             ->assertOk()
             ->assertDontSee('1.800')
             ->assertDontSee('Woodway')
+            ->assertDontSee('rowing')
+            ->assertSee('Batas Reschedule / Batal')
             ->assertSee('60 Menit')
             ->assertSee('24 Jam Nonstop (24/7)');
 
         $this->get('/login')
             ->assertOk()
             ->assertDontSee('MAXFIT')
+            ->assertDontSee('CSCS')
+            ->assertDontSee('NASM')
+            ->assertDontSee('All You Can Fit')
             ->assertSee('FitCore Athletic SCBD');
 
         $this->get('/admin/login')
             ->assertOk()
             ->assertDontSee('0+')
+            ->assertDontSee('Central Control')
             ->assertSee('RBAC');
     }
 }

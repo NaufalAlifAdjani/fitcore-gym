@@ -25,7 +25,7 @@
                     </h1>
 
                     <p class="text-base sm:text-lg text-[#565A66] max-w-xl font-normal leading-relaxed">
-                        Latihan terstruktur dengan peralatan kekuatan terkalibrasi, pelatih bersertifikasi CSCS &amp; NASM, serta sistem check-in QR dan booking sesi PT digital 24/7.
+                        Latihan kekuatan terstruktur dengan akses studio 24/7, sistem check-in QR digital, dan pendampingan sesi Personal Trainer terjadwal.
                     </p>
 
                     <div class="flex flex-wrap items-center gap-4 pt-2">
@@ -51,8 +51,8 @@
 
                         <div class="grid grid-cols-2 gap-3">
                             <div class="bg-white p-4 rounded-2xl border border-[#E5E7EB]">
-                                <span class="text-xl font-poppins font-black text-[#16151A]">{{ $totalTrainers ?? $trainers->count() }} Coach</span>
-                                <p class="text-xs text-[#565A66] mt-1">Personal Trainer Aktif</p>
+                                <span class="text-xl font-poppins font-black text-[#16151A]">{{ (int) \App\Models\Setting::get('pt_session_duration', 60) }} Menit</span>
+                                <p class="text-xs text-[#565A66] mt-1">Durasi per Sesi PT</p>
                             </div>
                             <div class="bg-white p-4 rounded-2xl border border-[#E5E7EB]">
                                 <span class="text-xl font-poppins font-black text-[#FF5722]">06:00 – 22:00</span>
@@ -94,7 +94,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-16">
                 <span class="text-xs font-bold text-[#FF5722] uppercase tracking-widest">KEUNGGULAN FITCORE</span>
-                <h2 class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] mt-2">
+                <h2 class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] tracking-tight mt-2">
                     Fasilitas Latihan &amp; Sistem Terintegrasi
                 </h2>
                 <p class="text-[#565A66] text-sm sm:text-base mt-3 leading-relaxed">
@@ -119,7 +119,7 @@
                     <div class="w-12 h-12 rounded-xl bg-orange-50 text-[#FF5722] flex items-center justify-center mb-5">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                     </div>
-                    <h3 class="font-poppins font-bold text-lg text-[#16151A]">Trainer Berlisensi</h3>
+                    <h3 class="font-poppins font-bold text-lg text-[#16151A]">Pendampingan Personal Trainer</h3>
                     <p class="text-xs text-[#565A66] mt-2 leading-relaxed">
                         Pelatih tersertifikasi dengan fokus teknik angkat beban, hipertrofi, dan penyusunan program latihan terukur.
                     </p>
@@ -165,9 +165,9 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
                 <div>
-                    <span class="text-xs font-bold text-[#FF5722] uppercase tracking-widest">PELATIH BERLISENSI</span>
-                    <h2 class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] mt-2">
-                        Bimbingan Profesional dari Para Ahli
+                    <span class="text-xs font-bold text-[#FF5722] uppercase tracking-widest">TIM PELATIH PT</span>
+                    <h2 class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] tracking-tight mt-2">
+                        Pendampingan Latihan dari Pelatih FitCore
                     </h2>
                 </div>
                 <div class="mt-4 md:mt-0 flex items-center gap-4">
@@ -189,7 +189,7 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12">
                 <span class="text-xs font-bold text-[#FF5722] uppercase tracking-widest">TANYA JAWAB UMUM</span>
-                <h2 class="font-poppins font-extrabold text-3xl text-[#16151A] mt-2">
+                <h2 class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] tracking-tight mt-2">
                     Pertanyaan yang Sering Diajukan
                 </h2>
                 <p class="text-xs sm:text-sm text-[#565A66] mt-2">Segala informasi penting sebelum Anda memulai langkah pertama di FitCore.</p>
@@ -198,18 +198,18 @@
             <div class="space-y-4">
                 <!-- FAQ Item 1 -->
                 <div class="rounded-2xl border border-[#E5E7EB] bg-[#F6F6F7] overflow-hidden transition">
-                    <button type="button" @click="activeAccordion = activeAccordion === 1 ? null : 1" class="w-full px-6 py-4.5 text-left flex items-center justify-between font-poppins font-bold text-sm text-[#16151A]">
+                    <button type="button" @click="activeAccordion = activeAccordion === 1 ? null : 1" class="w-full px-6 py-4.5 text-left flex items-center justify-between font-bold text-sm text-[#16151A]">
                         <span>Apakah ada biaya pendaftaran awal (joining fee)?</span>
                         <svg class="w-4 h-4 text-[#FF5722] transition-transform duration-200" :class="activeAccordion === 1 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                     </button>
                     <div x-cloak x-show="activeAccordion === 1" class="px-6 pb-5 text-xs text-[#565A66] leading-relaxed border-t border-[#E5E7EB]/60 pt-3">
-                        Tidak ada biaya tersembunyi. Seluruh harga paket yang tertera di FitCore sudah termasuk biaya registrasi akun dan akses penuh ke fasilitas sesuai tingkatan paket yang Anda pilih.
+                        Tidak ada biaya pendaftaran terpisah. Anda hanya membayar sesuai harga paket membership yang dipilih, dengan akses fasilitas mengikuti ketentuan paket.
                     </div>
                 </div>
 
                 <!-- FAQ Item 2 -->
                 <div class="rounded-2xl border border-[#E5E7EB] bg-[#F6F6F7] overflow-hidden transition">
-                    <button type="button" @click="activeAccordion = activeAccordion === 2 ? null : 2" class="w-full px-6 py-4.5 text-left flex items-center justify-between font-poppins font-bold text-sm text-[#16151A]">
+                    <button type="button" @click="activeAccordion = activeAccordion === 2 ? null : 2" class="w-full px-6 py-4.5 text-left flex items-center justify-between font-bold text-sm text-[#16151A]">
                         <span>Bagaimana alur pemesanan sesi Personal Trainer (PT)?</span>
                         <svg class="w-4 h-4 text-[#FF5722] transition-transform duration-200" :class="activeAccordion === 2 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                     </button>
@@ -220,7 +220,7 @@
 
                 <!-- FAQ Item 3 -->
                 <div class="rounded-2xl border border-[#E5E7EB] bg-[#F6F6F7] overflow-hidden transition">
-                    <button type="button" @click="activeAccordion = activeAccordion === 3 ? null : 3" class="w-full px-6 py-4.5 text-left flex items-center justify-between font-poppins font-bold text-sm text-[#16151A]">
+                    <button type="button" @click="activeAccordion = activeAccordion === 3 ? null : 3" class="w-full px-6 py-4.5 text-left flex items-center justify-between font-bold text-sm text-[#16151A]">
                         <span>Apakah fasilitas loker dan shower sudah termasuk dalam membership?</span>
                         <svg class="w-4 h-4 text-[#FF5722] transition-transform duration-200" :class="activeAccordion === 3 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                     </button>
@@ -231,7 +231,7 @@
 
                 <!-- FAQ Item 4 -->
                 <div class="rounded-2xl border border-[#E5E7EB] bg-[#F6F6F7] overflow-hidden transition">
-                    <button type="button" @click="activeAccordion = activeAccordion === 4 ? null : 4" class="w-full px-6 py-4.5 text-left flex items-center justify-between font-poppins font-bold text-sm text-[#16151A]">
+                    <button type="button" @click="activeAccordion = activeAccordion === 4 ? null : 4" class="w-full px-6 py-4.5 text-left flex items-center justify-between font-bold text-sm text-[#16151A]">
                         <span>Apakah pemula yang belum pernah gym sebelumnya bisa bergabung?</span>
                         <svg class="w-4 h-4 text-[#FF5722] transition-transform duration-200" :class="activeAccordion === 4 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                     </button>
@@ -242,7 +242,7 @@
 
                 <!-- FAQ Item 5 -->
                 <div class="rounded-2xl border border-[#E5E7EB] bg-[#F6F6F7] overflow-hidden transition">
-                    <button type="button" @click="activeAccordion = activeAccordion === 5 ? null : 5" class="w-full px-6 py-4.5 text-left flex items-center justify-between font-poppins font-bold text-sm text-[#16151A]">
+                    <button type="button" @click="activeAccordion = activeAccordion === 5 ? null : 5" class="w-full px-6 py-4.5 text-left flex items-center justify-between font-bold text-sm text-[#16151A]">
                         <span>Metode pembayaran apa saja yang diterima?</span>
                         <svg class="w-4 h-4 text-[#FF5722] transition-transform duration-200" :class="activeAccordion === 5 ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                     </button>
@@ -260,7 +260,7 @@
             <span class="inline-block px-4 py-1 rounded-full bg-white text-[#FF5722] text-xs font-black uppercase tracking-widest border border-orange-200 shadow-xs">
                 MULAI HARI INI
             </span>
-            <h2 class="font-poppins font-black text-3xl sm:text-5xl tracking-tight text-[#16151A] max-w-2xl mx-auto">
+            <h2 class="font-poppins font-extrabold text-3xl sm:text-4xl tracking-tight text-[#16151A] max-w-2xl mx-auto">
                 Siap Mengubah Batasan Diri Anda?
             </h2>
             <p class="text-[#565A66] text-sm sm:text-base max-w-xl mx-auto font-normal">

@@ -30,7 +30,7 @@
                 <img src="{{ asset('images/logo/logo.png') }}" alt="FitCore Athletic" class="h-8 w-auto object-contain">
             </a>
 
-            <h1 class="text-2xl sm:text-3xl font-black font-poppins text-gray-950 leading-tight tracking-tight">
+            <h1 class="text-2xl font-extrabold font-poppins text-[#16151A] leading-tight tracking-tight">
                 Atur Ulang Kata Sandi<br>
                 FITCORE GYM
             </h1>

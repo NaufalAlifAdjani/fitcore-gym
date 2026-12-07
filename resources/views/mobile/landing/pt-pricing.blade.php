@@ -26,8 +26,7 @@
 
         <!-- 1. Header Ringkas -->
         <div class="space-y-1.5">
-            <span class="text-[10px] font-bold text-[#FF5722] uppercase tracking-wider">PAKET SESI PRIVAT</span>
-            <h1 class="font-poppins font-black text-2xl text-[#16151A]">Harga Sesi PT</h1>
+            <h1 class="font-poppins font-extrabold text-2xl tracking-tight text-[#16151A]">Harga Sesi PT</h1>
             <p class="text-xs text-[#565A66] leading-relaxed">
                 Pilih kuota paket sesi personal trainer untuk pendampingan 1-on-1 bersama pelatih FitCore.
             </p>
@@ -50,7 +49,7 @@
                     <div>
                         <!-- Header Sesi -->
                         <div class="flex items-baseline mt-0.5">
-                            <span class="text-2xl font-black font-poppins tracking-tight text-[#FF5722]">
+                            <span class="text-2xl font-extrabold font-poppins tracking-tight text-[#FF5722]">
                                 {{ $pkg->pt_session_count }}
                             </span>
                             <span class="text-xs font-bold ml-1 text-[#FF5722]">
@@ -71,14 +70,14 @@
                         <!-- Total Harga Resmi -->
                         <div class="mt-2.5 pt-2 border-t border-[#E5E7EB]">
                             <span class="text-[9px] font-semibold text-[#565A66] block">Total Paket</span>
-                            <div class="text-xs font-black text-[#16151A] mt-0.5">
+                            <div class="font-poppins text-xs font-extrabold text-[#16151A] mt-0.5">
                                 Rp {{ number_format($pkg->price, 0, ',', '.') }}
                             </div>
                         </div>
 
                         <!-- Harga Per Sesi -->
                         <div class="mt-2 p-2 bg-[#F6F6F7] rounded-xl border border-[#E5E7EB]/80 text-center">
-                            <div class="text-xs font-black text-[#16151A] tracking-tight">
+                            <div class="font-poppins text-xs font-extrabold text-[#16151A] tracking-tight">
                                 Rp {{ number_format($perSession, 0, ',', '.') }}
                             </div>
                             <div class="text-[9px] text-[#565A66] font-medium">

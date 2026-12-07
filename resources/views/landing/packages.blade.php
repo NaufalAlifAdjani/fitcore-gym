@@ -24,6 +24,7 @@
     <!-- 1. SECTION ATAS: MEMBERSHIP PRICING CAROUSEL -->
     <x-membership.pricing-carousel
         :packages="$packages"
+        heading-tag="h1"
         title-primary="Pilihan Paket"
         title-highlight="Membership FitCore"
         footnote="*Masa aktif dimulai sejak pembayaran terverifikasi oleh admin. Tidak ada biaya tersembunyi di luar harga paket."

@@ -1,6 +1,6 @@
 <x-guest-layout>
     <!-- Title Heading -->
-    <h2 class="text-3xl sm:text-4xl font-black text-gray-950 leading-tight mb-8">
+    <h2 class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tracking-tight leading-tight mb-8">
         Masuk Akun<br>
         FITCORE GYM
     </h2>

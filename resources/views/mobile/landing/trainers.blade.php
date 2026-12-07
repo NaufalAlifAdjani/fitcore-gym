@@ -25,7 +25,7 @@
 
         <!-- Header Ringkas -->
         <div class="space-y-2">
-            <h1 class="font-poppins font-black text-2xl text-[#16151A]">Personal Trainer</h1>
+            <h1 class="font-poppins font-extrabold text-2xl tracking-tight text-[#16151A]">Personal Trainer</h1>
             <p class="text-xs text-[#565A66] leading-relaxed">
                 Bimbingan intensif dari tim pelatih FitCore untuk teknik yang tepat, terukur, dan aman.
             </p>

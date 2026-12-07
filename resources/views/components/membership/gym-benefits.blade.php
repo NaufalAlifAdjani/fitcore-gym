@@ -141,7 +141,7 @@
         <h2 @class([
             'font-poppins font-extrabold text-center text-[#16151A] tracking-tight',
             'text-lg mb-3.5' => $isMobile,
-            'text-2xl sm:text-3xl lg:text-4xl mb-8' => ! $isMobile,
+            'text-2xl sm:text-3xl mb-8' => ! $isMobile,
         ])>
             {{ $title }}
         </h2>
@@ -172,7 +172,7 @@
                                 ? 'bg-[#FF5722] text-white shadow-xs'
                                 : 'text-[#565A66] hover:text-[#16151A] hover:bg-white'"
                             @class([
-                                'font-poppins font-bold rounded-xl transition cursor-pointer',
+                                'font-bold rounded-xl transition cursor-pointer',
                                 'px-3 py-1.5 text-[11px]' => $isMobile,
                                 'px-4 sm:px-5 py-2 text-xs sm:text-sm' => ! $isMobile,
                             ])
