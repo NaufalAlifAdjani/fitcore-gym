@@ -273,6 +273,10 @@ class PublicLandingTest extends TestCase
         $response->assertSee('3.582.000');
         $response->assertSee('Masa Aktif 60 Hari');
         $response->assertSee('Layanan Termasuk');
+        $response->assertSee('60 Menit / Sesi');
+        $response->assertSee('Ketentuan Pembelian');
+        $response->assertDontSee('Instruktur Berlisensi CSCS / NASM');
+        $response->assertDontSee('Konsultasi Nutrisi');
     }
 
     public function test_guest_can_access_mobile_pt_pricing_page(): void
@@ -282,6 +286,9 @@ class PublicLandingTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('PT 16 Sesi');
         $response->assertSee('3.582.000');
+        $response->assertSee('60 Menit / Sesi');
+        $response->assertSee('Ketentuan Pembelian');
+        $response->assertDontSee('Instruktur CSCS / NASM');
     }
 
     public function test_guest_clicking_pt_package_has_login_redirect_with_package_id(): void
