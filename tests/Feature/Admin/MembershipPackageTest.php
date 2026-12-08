@@ -13,7 +13,7 @@ class MembershipPackageTest extends TestCase
 
     public function test_admin_can_create_a_membership_package(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
 
         $this->post(route('admin.packages.store'), $this->packageData())
             ->assertRedirect(route('admin.packages.index'));
@@ -27,7 +27,7 @@ class MembershipPackageTest extends TestCase
 
     public function test_admin_can_update_a_membership_package(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
         $package = MembershipPackage::create($this->packageData());
         $payload = array_merge($this->packageData(), [
             'name' => 'FitCore Premium',
@@ -50,7 +50,7 @@ class MembershipPackageTest extends TestCase
 
     public function test_admin_can_filter_packages_by_tier_status_and_name(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
 
         MembershipPackage::create($this->packageData());
         MembershipPackage::create($this->packageData([
@@ -71,7 +71,7 @@ class MembershipPackageTest extends TestCase
 
     public function test_admin_dashboard_and_navigation_pages_render(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
 
         $adminPages = [
             route('admin.dashboard'),
@@ -90,7 +90,7 @@ class MembershipPackageTest extends TestCase
 
     public function test_package_text_is_html_escaped_in_the_membership_list(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
         MembershipPackage::create($this->packageData([
             'name' => '<script>alert("xss")</script>',
             'description' => '<script>alert("xss")</script>',
@@ -104,7 +104,7 @@ class MembershipPackageTest extends TestCase
 
     public function test_status_toggle_returns_the_new_state_as_json(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
         $package = MembershipPackage::create($this->packageData());
 
         $this->patchJson(route('admin.packages.toggle-status', $package))
@@ -153,7 +153,7 @@ class MembershipPackageTest extends TestCase
 
     public function test_promo_price_must_be_lower_than_regular_price(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
 
         $this->post(route('admin.packages.store'), $this->packageData([
             'promo_price' => 1_000_000,
@@ -167,7 +167,7 @@ class MembershipPackageTest extends TestCase
 
     public function test_packages_index_does_not_display_summary_statistics_cards(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
 
         $this->get(route('admin.packages.index'))
             ->assertOk()
@@ -179,7 +179,7 @@ class MembershipPackageTest extends TestCase
 
     public function test_package_tier_and_badge_styling_is_standardized(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
 
         MembershipPackage::create($this->packageData([
             'name' => 'Package VIP',

@@ -17,7 +17,7 @@ class AdminDashboardTest extends TestCase
 
     public function test_admin_can_access_dashboard_with_metrics_and_chart(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
         $member = User::factory()->create(['role' => 'member']);
         $bank = Bank::create([
             'name' => 'BCA',
@@ -106,7 +106,7 @@ class AdminDashboardTest extends TestCase
 
     public function test_dashboard_date_filter_filters_revenue_and_metrics(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
         $member = User::factory()->create(['role' => 'member']);
         $bank = Bank::create([
             'name' => 'BCA',
@@ -140,7 +140,7 @@ class AdminDashboardTest extends TestCase
 
     public function test_dashboard_pending_payments_queue_only_contains_pending_payments(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
         $member = User::factory()->create(['role' => 'member', 'name' => 'John Doe', 'email' => 'john@example.com']);
         $bank = Bank::create([
             'name' => 'BCA',
@@ -218,7 +218,7 @@ class AdminDashboardTest extends TestCase
 
     public function test_revenue_chart_supports_contextual_ranges_7_days_30_days_and_this_year(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
 
         // 1. Default / 7_days
         $response7 = $this->actingAs($admin)->get(route('admin.dashboard', ['range' => '7_days']));

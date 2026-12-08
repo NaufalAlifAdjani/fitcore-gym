@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\PtSessionStatus;
+use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminManagementController;
 use App\Http\Controllers\Admin\DashboardExportController;
 use App\Http\Controllers\Admin\MemberManagementController;
 use App\Http\Controllers\Admin\MembershipPackageController;
@@ -9,6 +11,7 @@ use App\Http\Controllers\Admin\PaymentVerificationController;
 use App\Http\Controllers\Admin\PtManagementController;
 use App\Http\Controllers\Admin\PtPackageController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\WalkInVisitController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\CheckInController;
@@ -24,6 +27,7 @@ use App\Http\Controllers\PtSessionController;
 use App\Http\Controllers\PtSessionSlotController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\QrTokenController;
+use App\Http\Controllers\Trainer\CardController as TrainerCardController;
 use App\Http\Controllers\Trainer\ClientController as TrainerClientController;
 use App\Http\Controllers\Trainer\CommissionController as TrainerCommissionController;
 use App\Http\Controllers\Trainer\DashboardController as TrainerDashboardController;
@@ -49,7 +53,8 @@ Route::get('/dashboard', function (Request $request) {
     $role = auth()->user()?->role;
 
     $targetRoute = match ($role) {
-        'admin' => 'admin.dashboard',
+        'owner' => 'admin.dashboard',
+        'admin' => 'admin.checkin.index',
         'trainer' => 'trainer.dashboard',
         default => 'member.dashboard',
     };
@@ -143,42 +148,33 @@ Route::middleware(['auth', 'role:trainer'])->prefix('trainer')->name('trainer.')
     Route::get('/klien-saya/{member}', [TrainerClientController::class, 'show'])->whereNumber('member')->name('clients.show');
     Route::post('/sessions/{ptSession}/complete', [TrainerClientController::class, 'completeSession'])->whereNumber('ptSession')->name('sessions.complete');
     Route::get('/pendapatan-komisi', [TrainerCommissionController::class, 'index'])->name('commissions.index');
+    Route::get('/card', [TrainerCardController::class, 'show'])->name('card');
+    Route::post('/card/qr-token', [QrTokenController::class, 'generate'])->name('card.qr-token');
+    Route::get('/card/qr-svg', [QrTokenController::class, 'svg'])->name('card.qr-svg');
+});
+
+// ── Owner-Only Routes ────────────────────────────────────────────────────────
+Route::middleware(['auth', 'can:access-admin-dashboard'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/export', DashboardExportController::class)->name('dashboard.export');
 });
 
 Route::middleware(['auth', 'can:manage-membership-packages'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/dashboard/export', DashboardExportController::class)->name('dashboard.export');
     Route::get('/packages', [MembershipPackageController::class, 'index'])->name('packages.index');
     Route::post('/packages', [MembershipPackageController::class, 'store'])->name('packages.store');
     Route::put('/packages/{package}', [MembershipPackageController::class, 'update'])->name('packages.update');
     Route::patch('/packages/{package}/toggle-status', [MembershipPackageController::class, 'toggleStatus'])->name('packages.toggle-status');
+});
 
-    Route::prefix('verifikasi-pembayaran')
-        ->name('payments.')
-        ->controller(PaymentVerificationController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('/{id}', 'show')->whereNumber('id')->name('show');
-            Route::post('/{id}/approve', 'approve')->whereNumber('id')->name('approve');
-            Route::post('/{id}/reject', 'reject')->whereNumber('id')->name('reject');
-        });
-
+Route::middleware(['auth', 'can:manage-pt-packages'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/pt-packages', [PtPackageController::class, 'index'])->name('pt-packages.index');
     Route::post('/pt-packages', [PtPackageController::class, 'store'])->name('pt-packages.store');
     Route::put('/pt-packages/{ptPackage}', [PtPackageController::class, 'update'])->name('pt-packages.update');
     Route::patch('/pt-packages/{ptPackage}/toggle-status', [PtPackageController::class, 'toggleStatus'])->name('pt-packages.toggle-status');
     Route::get('/pt-sessions', [PtPackageController::class, 'index'])->name('pt-sessions.index');
-    Route::get('/check-in', [CheckInController::class, 'index'])->name('check-in.index');
-    // Manajemen Member
-    Route::prefix('member-management')->name('members.')->controller(MemberManagementController::class)->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::post('/', 'store')->name('store');
-        Route::get('/export', 'export')->name('export');
-        Route::get('/{member}', 'show')->whereNumber('member')->name('show');
-        Route::put('/{member}', 'update')->whereNumber('member')->name('update');
-        Route::patch('/{member}/deactivate', 'deactivate')->whereNumber('member')->name('deactivate');
-        Route::delete('/{member}', 'destroy')->whereNumber('member')->name('destroy');
-    });
+});
+
+Route::middleware(['auth', 'can:manage-trainers'])->prefix('admin')->name('admin.')->group(function () {
     // Manajemen Personal Trainer
     Route::prefix('pt-management')->name('trainers.')->controller(PtManagementController::class)->group(function () {
         Route::get('/', 'index')->name('index');
@@ -189,14 +185,74 @@ Route::middleware(['auth', 'can:manage-membership-packages'])->prefix('admin')->
         Route::patch('/{trainer}/toggle-status', 'toggleStatus')->name('toggle-status');
         Route::delete('/{trainer}', 'destroy')->name('destroy');
     });
+});
 
+Route::middleware(['auth', 'can:manage-admins'])->prefix('admin')->name('admin.')->group(function () {
+    // Manajemen Akun Admin (Khusus Owner)
+    Route::prefix('admin-management')->name('admins.')->controller(AdminManagementController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{admin}', 'update')->whereNumber('admin')->name('update');
+        Route::patch('/{admin}/toggle-status', 'toggleStatus')->whereNumber('admin')->name('toggle-status');
+        Route::delete('/{admin}', 'destroy')->whereNumber('admin')->name('destroy');
+    });
+
+    // Log Aktivitas & Shift Jaga Admin (Khusus Owner)
+    Route::prefix('activity-logs')->name('activity-logs.')->controller(AdminActivityLogController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/export', 'export')->name('export');
+    });
+});
+
+Route::middleware(['auth', 'can:manage-settings'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
     Route::put('/settings/operational', [SettingController::class, 'updateOperational'])->name('settings.operational.update');
     Route::put('/settings/profile', [SettingController::class, 'updateGymProfile'])->name('settings.profile.update');
     Route::post('/settings/banks', [SettingController::class, 'storeBank'])->name('settings.banks.store');
     Route::put('/settings/banks/{bank}', [SettingController::class, 'updateBank'])->name('settings.banks.update');
     Route::delete('/settings/banks/{bank}', [SettingController::class, 'destroyBank'])->name('settings.banks.destroy');
+});
+
+// ── Operational Routes (Owner & Admin) ───────────────────────────────────────
+Route::middleware(['auth', 'can:verify-payments'])->prefix('admin')->name('admin.')->group(function () {
+    Route::prefix('verifikasi-pembayaran')
+        ->name('payments.')
+        ->controller(PaymentVerificationController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{id}', 'show')->whereNumber('id')->name('show');
+            Route::post('/{id}/approve', 'approve')->whereNumber('id')->name('approve');
+            Route::post('/{id}/reject', 'reject')->whereNumber('id')->name('reject');
+        });
+});
+
+Route::middleware(['auth', 'can:manage-members'])->prefix('admin')->name('admin.')->group(function () {
+    // Manajemen Member
+    Route::prefix('member-management')->name('members.')->controller(MemberManagementController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/export', 'export')->name('export');
+        Route::get('/{member}', 'show')->whereNumber('member')->name('show');
+        Route::put('/{member}', 'update')->whereNumber('member')->name('update');
+        Route::patch('/{member}/deactivate', 'deactivate')->whereNumber('member')->name('deactivate');
+        Route::delete('/{member}', 'destroy')->whereNumber('member')->name('destroy');
+    });
     Route::view('/help', 'admin.placeholder', ['title' => 'Bantuan & SOP'])->name('help.index');
+});
+
+Route::middleware(['auth', 'can:manage-walk-in'])->prefix('admin')->name('admin.')->group(function () {
+    // Tamu Harian / Walk-In (Owner & Admin)
+    Route::prefix('walk-in')->name('walk-in.')->controller(WalkInVisitController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/export', 'export')->name('export');
+    });
+});
+
+Route::middleware(['auth', 'can:delete-walk-in'])->prefix('admin')->name('admin.')->group(function () {
+    Route::delete('/walk-in/{walkInVisit}', [WalkInVisitController::class, 'destroy'])
+        ->whereNumber('walkInVisit')
+        ->name('walk-in.destroy');
 });
 
 /*
@@ -221,12 +277,11 @@ Route::middleware(['auth', 'role:member'])->name('member.')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Admin / Staff Routes
+| Scanner Check-in Routes (Owner & Admin Only)
 |--------------------------------------------------------------------------
-| Protected by auth + role middleware. Only admin and trainer (petugas)
-| can access the QR scanner page and submit check-in requests.
 */
-Route::middleware(['auth', 'role:admin,trainer'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'can:access-checkin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/check-in', [CheckInController::class, 'index'])->name('check-in.index');
     Route::get('/checkin', [CheckInController::class, 'index'])->name('checkin.index');
     Route::post('/checkin', [CheckInController::class, 'store'])->name('checkin.store');
 });
@@ -395,7 +450,7 @@ Route::prefix('m')->middleware(['auth', 'role:member'])->group(function () {
     })->name('mobile.member.pt-sessions.create');
 
     Route::get('/pt-sessions/{ptSession}', function (PtSession $ptSession, Request $request) {
-        if ($ptSession->member_id !== $request->user()->id && $request->user()->role !== 'admin') {
+        if ($ptSession->member_id !== $request->user()->id && ! $request->user()->isAdminOrOwner()) {
             abort(403, 'Akses ditolak.');
         }
 

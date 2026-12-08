@@ -58,8 +58,10 @@ class DashboardExportController extends Controller
             fputcsv($handle, ['Total Member Aktif', (string) $summary['activeMembers'], $summary['activeMembers'].' Member']);
             fputcsv($handle, ['Total Trainer Aktif', (string) $summary['totalActiveTrainers'], $summary['totalActiveTrainers'].' Trainer']);
             fputcsv($handle, ['Total Check-in Periode', (string) $summary['totalCheckIns'], $summary['totalCheckIns'].' Presensi']);
+            fputcsv($handle, ['Total Kunjungan Tamu Harian (Walk-In)', (string) $summary['walkInCount'], $summary['walkInCount'].' Kunjungan']);
             fputcsv($handle, ['Pendapatan Paket Membership (Terverifikasi)', (string) (int) round($summary['membershipRevenue']), CsvExportHelper::formatIdr($summary['membershipRevenue'])]);
             fputcsv($handle, ['Pendapatan Paket Sesi PT Bruto (Terverifikasi)', (string) (int) round($summary['ptRevenue']), CsvExportHelper::formatIdr($summary['ptRevenue'])]);
+            fputcsv($handle, ['Pendapatan Tamu Harian (Walk-In)', (string) (int) round($summary['walkInRevenue']), CsvExportHelper::formatIdr($summary['walkInRevenue'])]);
             fputcsv($handle, ['Total Pendapatan Bruto Terverifikasi', (string) (int) round($summary['totalRevenue']), CsvExportHelper::formatIdr($summary['totalRevenue'])]);
             fputcsv($handle, ['Total Komisi Personal Trainer (70%)', (string) (int) round($summary['totalTrainerCommission']), CsvExportHelper::formatIdr($summary['totalTrainerCommission'])]);
             fputcsv($handle, ['Total Porsi Gym dari Sesi PT (30%)', (string) (int) round($summary['totalPtGymRevenue']), CsvExportHelper::formatIdr($summary['totalPtGymRevenue'])]);
