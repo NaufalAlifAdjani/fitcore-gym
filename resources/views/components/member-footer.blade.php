@@ -1,8 +1,16 @@
 @php
-    $studioName = (string) \App\Models\Setting::get('gym_name', 'FitCore Athletic Gym');
-    $studioAddress = (string) \App\Models\Setting::get('gym_address', 'Sudirman Central Business District (SCBD) Lot 8, Jakarta Selatan 12190');
-    $studioPhone = (string) \App\Models\Setting::get('gym_phone', '+62 811-9988-771');
-    $studioEmail = (string) \App\Models\Setting::get('gym_email', 'support@fitcore.test');
+    try {
+        $footerSettings = \App\Models\Setting::query()
+            ->whereIn('key', ['gym_name', 'gym_address', 'gym_phone', 'gym_email'])
+            ->pluck('value', 'key');
+    } catch (\Throwable) {
+        $footerSettings = collect();
+    }
+
+    $studioName = (string) ($footerSettings->get('gym_name') ?? 'FitCore Athletic Gym');
+    $studioAddress = (string) ($footerSettings->get('gym_address') ?? 'Sudirman Central Business District (SCBD) Lot 8, Jakarta Selatan 12190');
+    $studioPhone = (string) ($footerSettings->get('gym_phone') ?? '+62 811-9988-771');
+    $studioEmail = (string) ($footerSettings->get('gym_email') ?? 'support@fitcore.test');
     $waDigits = preg_replace('/[^0-9]/', '', $studioPhone) ?: '628119988771';
     if (str_starts_with($waDigits, '0')) {
         $waDigits = '62'.substr($waDigits, 1);

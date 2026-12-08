@@ -3,10 +3,13 @@
         <div class="mx-auto max-w-6xl space-y-8">
 
             <!-- 1. Header Sambutan -->
-            <header class="space-y-2">
-                <h1 class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] tracking-tight leading-tight">
-                    Selamat Datang, {{ Auth::user()->name }}!
-                </h1>
+            <header class="space-y-1.5">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#565A66]">Selamat Datang Kembali,</p>
+                    <h1 class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] tracking-tight leading-tight">
+                        {{ $user->name }}
+                    </h1>
+                </div>
                 <p class="font-inter text-xs sm:text-sm text-[#565A66] max-w-2xl leading-relaxed">
                     Kelola keanggotaan gym Anda, jadwalkan sesi latihan bersama pelatih FitCore, dan akses kartu QR digital untuk check-in mandiri.
                 </p>
@@ -16,19 +19,22 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- Status Membership -->
                 <div class="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] flex flex-col justify-between">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Status Member</span>
-                        @if (isset($activeMembership) && $activeMembership)
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>
-                        @else
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-[#565A66] border border-[#E5E7EB]">Belum Aktif</span>
-                        @endif
+                        <div class="flex items-center gap-2">
+                            @if (isset($activeMembership) && $activeMembership)
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>
+                            @else
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-[#565A66] border border-[#E5E7EB]">Belum Aktif</span>
+                                <a href="{{ route('member.membership.packages') }}" class="text-xs font-bold text-[#FF5722] hover:underline">Pilih Paket</a>
+                            @endif
+                        </div>
                     </div>
                     <div class="mt-3">
                         <div class="font-poppins font-extrabold text-xl text-[#16151A] leading-snug">
                             {{ $activeMembership->package->name ?? 'Non-Aktif' }}
                         </div>
-                        <p class="mt-1 text-xs text-[#565A66]">
+                        <p class="mt-1 text-xs {{ isset($activeMembership) && $activeMembership ? 'text-emerald-600 font-medium' : 'text-[#565A66]' }}">
                             @if (isset($activeMembership) && $activeMembership && isset($maxEndDate) && $maxEndDate)
                                 Sisa {{ max(0, (int) now('Asia/Jakarta')->startOfDay()->diffInDays(\Carbon\Carbon::parse($maxEndDate)->startOfDay(), false) + 1) }} hari (s/d {{ \Carbon\Carbon::parse($maxEndDate)->translatedFormat('d M Y') }})
                             @elseif (isset($activeMembership) && $activeMembership && $activeMembership->end_date)
@@ -68,11 +74,16 @@
                     </div>
                     <div class="mt-3">
                         @if (isset($upcomingSession) && $upcomingSession)
-                            <div class="font-poppins font-extrabold text-base text-[#16151A] leading-snug truncate">
-                                {{ $upcomingSession->trainer->name ?? 'Personal Trainer' }}
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="font-poppins font-extrabold text-base text-[#16151A] leading-snug truncate">
+                                    {{ $upcomingSession->trainer->name ?? 'Personal Trainer' }}
+                                </div>
+                                <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold {{ $upcomingSession->status === \App\Enums\PtSessionStatus::Confirmed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                                    {{ $upcomingSession->status === \App\Enums\PtSessionStatus::Confirmed ? 'Terkonfirmasi' : 'Menunggu Konfirmasi' }}
+                                </span>
                             </div>
                             <p class="mt-1 text-xs text-[#565A66]">
-                                {{ \Carbon\Carbon::parse($upcomingSession->session_date)->translatedFormat('l, d M Y') }} &bull; {{ substr($upcomingSession->start_time, 0, 5) }} WIB
+                                {{ \Carbon\Carbon::parse($upcomingSession->session_date)->translatedFormat('l, d M Y') }} &bull; {{ substr($upcomingSession->start_time, 0, 5) }} - {{ substr($upcomingSession->end_time, 0, 5) }} WIB
                             </p>
                         @else
                             <div class="font-poppins font-bold text-base text-[#16151A]">Belum Ada Sesi Terjadwal</div>
@@ -148,7 +159,7 @@
                                 :user="$currentTrainer"
                                 label="Hubungi PT"
                                 size="full"
-                                :message="'Halo ' . $currentTrainer->name . ', saya ' . Auth::user()->name . ' dari FitCore Athletic. Saya ingin berkoordinasi mengenai jadwal latihan PT.'"
+                                :message="'Halo ' . $currentTrainer->name . ', saya ' . $user->name . ' dari FitCore Athletic. Saya ingin berkoordinasi mengenai jadwal latihan PT.'"
                             />
                         @endif
                     </div>
