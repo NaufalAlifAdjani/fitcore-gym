@@ -10,7 +10,7 @@
     <x-card :padding="false" class="!rounded-3xl border border-[#E5E7EB] p-6 sm:p-8 shadow-[0_4px_12px_rgba(0,0,0,0.04)] bg-white">
         <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-4 mb-6">
             <div>
-                <h2 class="font-heading text-lg font-extrabold text-[#16151A] flex items-center gap-2">
+                <h2 class="font-poppins text-lg font-extrabold text-[#16151A] flex items-center gap-2">
                     <svg class="h-5 w-5 text-[#FF5722]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="5" width="18" height="14" rx="2" />
                         <path d="M3 10h18" />
@@ -39,7 +39,7 @@
                         />
                         <div>
                             <div class="flex items-center gap-2.5">
-                                <span class="font-heading font-extrabold text-[#16151A] text-sm sm:text-base">
+                                <span class="font-poppins font-extrabold text-[#16151A] text-sm sm:text-base">
                                     {{ $bank->name }}
                                 </span>
                                 <span class="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs font-bold text-[#16151A]">

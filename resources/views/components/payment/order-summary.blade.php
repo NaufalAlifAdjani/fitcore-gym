@@ -11,7 +11,7 @@
 ])
 
 <x-card :padding="false" {{ $attributes->merge(['class' => '!rounded-3xl border border-[#E5E7EB] p-6 sm:p-8 shadow-[0_4px_12px_rgba(0,0,0,0.04)] bg-white']) }}>
-    <h2 class="font-heading text-lg font-extrabold text-[#16151A] border-b border-[#E5E7EB] pb-4">
+    <h2 class="font-poppins text-lg font-extrabold text-[#16151A] border-b border-[#E5E7EB] pb-4">
         Ringkasan Pesanan
     </h2>
 
@@ -19,11 +19,11 @@
     <div class="mt-5 flex items-start justify-between gap-3">
         <div>
             @if ($badge)
-                <span class="inline-block px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-orange-50 text-[#FF5722] border border-orange-200">
+                <span class="inline-block px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-orange-50 text-[#FF5722] border border-orange-200">
                     {{ $badge }}
                 </span>
             @endif
-            <h3 class="font-heading text-xl font-extrabold text-[#16151A] mt-2">
+            <h3 class="font-poppins text-xl font-extrabold text-[#16151A] mt-2">
                 {{ $title }}
             </h3>
             @if ($trainerName)
@@ -36,7 +36,7 @@
             </a>
         </div>
         <div class="text-right">
-            <span class="font-heading text-lg font-extrabold text-[#16151A]">
+            <span class="font-poppins text-lg font-extrabold text-[#16151A]">
                 Rp {{ number_format($basePrice, 0, ',', '.') }}
             </span>
         </div>
@@ -69,7 +69,7 @@
             TOTAL PEMBAYARAN :
         </span>
         <div class="mt-1 flex items-baseline justify-between">
-            <span class="font-heading text-2xl sm:text-3xl font-black text-[#FF5722] tracking-tight" x-text="'Rp ' + total.toLocaleString('id-ID')">
+            <span class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#FF5722] tracking-tight" x-text="'Rp ' + total.toLocaleString('id-ID')">
                 Rp {{ number_format($totalAmount, 0, ',', '.') }}
             </span>
             <span class="text-[11px] text-[#FF5722] font-semibold">Tepat s/d 3 digit terakhir</span>

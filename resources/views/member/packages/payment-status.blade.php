@@ -26,7 +26,7 @@
                     </div>
                 @endif
 
-                <h1 class="font-heading text-2xl font-extrabold text-[#16151A] mt-6 sm:text-3xl">
+                <h1 class="font-poppins text-2xl font-extrabold text-[#16151A] mt-6 sm:text-3xl">
                     @if ($payment->status === 'pending')
                         Bukti Pembayaran Diterima
                     @elseif ($payment->status === 'verified')

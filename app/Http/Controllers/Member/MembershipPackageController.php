@@ -33,6 +33,16 @@ class MembershipPackageController extends Controller
     ) {}
 
     /**
+     * Menentukan apakah request berasal dari rute atau tampilan mobile.
+     */
+    private function isMobileContext(?Request $request = null): bool
+    {
+        $req = $request ?? request();
+
+        return $req->is('m/*') || $req->routeIs('mobile.*') || $req->boolean('is_mobile');
+    }
+
+    /**
      * Menampilkan katalog paket membership untuk member.
      */
     public function index(): View
@@ -75,7 +85,7 @@ class MembershipPackageController extends Controller
     {
         if (auth()->check() && ! auth()->user()->isProfileComplete()) {
             $message = 'Mohon lengkapi biodata (Nomor Telepon, Alamat, dll) Anda terlebih dahulu sebelum melakukan pembelian paket.';
-            $redirectRoute = request()->is('m/*') || request()->routeIs('mobile.*')
+            $redirectRoute = $this->isMobileContext()
                 ? 'mobile.member.profile.index'
                 : 'profile.edit';
 
@@ -85,8 +95,12 @@ class MembershipPackageController extends Controller
         }
 
         if (! $package->is_active) {
+            $targetRoute = $this->isMobileContext()
+                ? 'mobile.member.packages'
+                : 'member.membership.packages';
+
             return redirect()
-                ->route('member.membership.packages')
+                ->route($targetRoute)
                 ->with('error', 'Paket membership yang dipilih sedang tidak aktif.');
         }
 
@@ -106,8 +120,8 @@ class MembershipPackageController extends Controller
 
         if ($currentActive && $newTierRank < $currentTierRank) {
             $currentTierName = $currentActive->package?->name ?? 'tingkat lebih tinggi';
-            $targetRoute = (request()->is('m/*') || request()->routeIs('mobile.*'))
-                ? 'mobile.packages.index'
+            $targetRoute = $this->isMobileContext()
+                ? 'mobile.member.packages'
                 : 'member.membership.packages';
 
             return redirect()->route($targetRoute)
@@ -134,7 +148,7 @@ class MembershipPackageController extends Controller
     {
         if (auth()->check() && ! auth()->user()->isProfileComplete()) {
             $message = 'Mohon lengkapi biodata (Nomor Telepon, Alamat, dll) Anda terlebih dahulu sebelum melakukan pembelian paket.';
-            $redirectRoute = $request->is('m/*') || $request->routeIs('mobile.*')
+            $redirectRoute = $this->isMobileContext($request)
                 ? 'mobile.member.profile.index'
                 : 'profile.edit';
 
@@ -144,8 +158,12 @@ class MembershipPackageController extends Controller
         }
 
         if (! $package->is_active) {
+            $targetRoute = $this->isMobileContext($request)
+                ? 'mobile.member.packages'
+                : 'member.membership.packages';
+
             return redirect()
-                ->route('member.membership.packages')
+                ->route($targetRoute)
                 ->with('error', 'Paket membership yang dipilih sedang tidak aktif.');
         }
 
@@ -165,8 +183,8 @@ class MembershipPackageController extends Controller
 
         if ($currentActive && $newTierRank < $currentTierRank) {
             $currentTierName = $currentActive->package?->name ?? 'tingkat lebih tinggi';
-            $targetRoute = ($request->is('m/*') || $request->routeIs('mobile.*'))
-                ? 'mobile.packages.index'
+            $targetRoute = $this->isMobileContext($request)
+                ? 'mobile.member.packages'
                 : 'member.membership.packages';
 
             return redirect()->route($targetRoute)
@@ -265,7 +283,7 @@ class MembershipPackageController extends Controller
     {
         if (auth()->check() && ! auth()->user()->isProfileComplete()) {
             $message = 'Mohon lengkapi biodata (Nomor Telepon, Alamat, dll) Anda terlebih dahulu sebelum melakukan pembelian paket.';
-            $redirectRoute = $request->is('m/*') || $request->routeIs('mobile.*')
+            $redirectRoute = $this->isMobileContext($request)
                 ? 'mobile.member.profile.index'
                 : 'profile.edit';
 
@@ -286,17 +304,21 @@ class MembershipPackageController extends Controller
 
         if (! $package->is_active) {
             $message = 'Paket membership yang dipilih sedang tidak aktif.';
+            $targetRoute = $this->isMobileContext($request)
+                ? 'mobile.member.packages'
+                : 'member.membership.packages';
+
             if ($request->expectsJson()) {
                 $request->session()->flash('error', $message);
 
                 return response()->json([
                     'message' => $message,
-                    'redirect' => route('member.membership.packages'),
+                    'redirect' => route($targetRoute),
                 ]);
             }
 
             return redirect()
-                ->route('member.membership.packages')
+                ->route($targetRoute)
                 ->with('error', $message);
         }
 
@@ -316,8 +338,8 @@ class MembershipPackageController extends Controller
 
         if ($currentActive && $newTierRank < $currentTierRank) {
             $currentTierName = $currentActive->package?->name ?? 'tingkat lebih tinggi';
-            $targetRoute = ($request->is('m/*') || $request->routeIs('mobile.*'))
-                ? 'mobile.packages.index'
+            $targetRoute = $this->isMobileContext($request)
+                ? 'mobile.member.packages'
                 : 'member.membership.packages';
             $message = "Anda saat ini memiliki keanggotaan aktif {$currentTierName}. Pembelian tier yang lebih rendah hanya dapat dilakukan setelah masa aktif membership Anda berakhir.";
 
@@ -429,7 +451,9 @@ class MembershipPackageController extends Controller
         Notification::send($admins, new AdminNewPaymentNotification($payment));
 
         $successMessage = 'Bukti pembayaran berhasil dikirim. Tim kami akan segera melakukan verifikasi.';
-        $redirectUrl = route('member.membership.payment-status', $payment->id);
+        $redirectUrl = $this->isMobileContext($request)
+            ? route('mobile.member.packages.payment-status', $payment->id)
+            : route('member.membership.payment-status', $payment->id);
 
         if ($request->expectsJson()) {
             $request->session()->flash('success', $successMessage);

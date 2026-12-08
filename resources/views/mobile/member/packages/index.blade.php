@@ -45,13 +45,20 @@ TEMA: FitCore Light + Dark Hero Accent (#16151A, #F6F6F7, #FF5722)
             heading-tag="h1"
             title-primary="Pilihan Paket"
             title-highlight="Membership FitCore"
-            footnote="*Masa aktif dimulai sejak pembayaran terverifikasi oleh admin."
+            footnote="*Masa aktif dimulai sejak pembayaran terverifikasi oleh admin. Tidak ada biaya tersembunyi di luar harga paket."
         />
 
         <!-- 2. SECTION BAWAH: OUR GYM BENEFITS (STATIS: FASILITAS, ALAT GYM, SERTIFIKASI PT) -->
         <x-membership.gym-benefits :is-mobile="true" />
 
         <!-- 3. Bantuan & CS Front Desk -->
+        @php
+            $studioPhone = (string) \App\Models\Setting::get('gym_phone', '+62 811-9988-771');
+            $waDigits = preg_replace('/[^0-9]/', '', $studioPhone) ?: '628119988771';
+            if (str_starts_with($waDigits, '0')) {
+                $waDigits = '62'.substr($waDigits, 1);
+            }
+        @endphp
         <div class="p-4 bg-white border border-[#E5E7EB] rounded-2xl flex items-center justify-between shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -64,8 +71,9 @@ TEMA: FitCore Light + Dark Hero Accent (#16151A, #F6F6F7, #FF5722)
                     <p class="text-[10px] text-[#565A66]">Hubungi Customer Service FitCore</p>
                 </div>
             </div>
-            <a href="https://wa.me/6281234567890?text=Halo%20FitCore%2C%20saya%20ingin%20tanya%20mengenai%20paket%20membership"
+            <a href="https://wa.me/{{ $waDigits }}?text=Halo%20FitCore%2C%20saya%20ingin%20tanya%20mengenai%20paket%20membership"
                target="_blank"
+               rel="noopener noreferrer"
                class="px-3 py-1.5 rounded-full text-[10px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-xs">
                 WhatsApp
             </a>

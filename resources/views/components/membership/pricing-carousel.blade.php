@@ -247,7 +247,7 @@
                                             </button>
                                             @if ($currentActive?->end_date)
                                                 <p class="mt-1.5 text-center text-[10px] font-medium text-[#565A66] leading-tight">
-                                                    Tersedia setelah {{ \Carbon\Carbon::parse($currentActive->end_date)->translatedFormat('d M Y') }}
+                                                    Tersedia setelah {{ \Carbon\Carbon::parse($currentActive->end_date)->locale('id')->translatedFormat('d M Y') }}
                                                 </p>
                                             @endif
                                         @elseif ($isCurrentTier)
