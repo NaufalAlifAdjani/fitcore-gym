@@ -19,7 +19,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[#E5E7EB] pb-5">
             <div class="space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#16151A] text-white">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#FF5722]/10 text-[#FF5722] border border-[#FF5722]/20">
                         Shift {{ $trainer->shift_label }}
                     </span>
                     <span class="font-inter text-xs font-medium text-[#565A66]">
@@ -44,18 +44,18 @@
 
         <!-- 2. Asymmetric Operational Anchor + Unified Tabular Metrics Strip -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <!-- Primary Anchor: Dark Focus Card (Agenda & Sesi Terdekat) -->
-            <div class="lg:col-span-5 rounded-2xl bg-[#16151A] text-white p-6 flex flex-col justify-between relative overflow-hidden">
+            <!-- Primary Anchor: Light Editorial Focus Card (Sesi Hari Ini & Agenda Berikutnya) -->
+            <div class="lg:col-span-5 rounded-2xl bg-white border border-[#E5E7EB] border-t-4 border-t-[#FF5722] shadow-sm p-6 flex flex-col justify-between">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 font-inter">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
                             Sesi Hari Ini
                         </span>
                         <div class="mt-1 flex items-baseline gap-2 tabular-nums">
-                            <span class="font-poppins text-4xl font-extrabold tracking-tight text-white">
+                            <span class="font-poppins text-4xl font-extrabold tracking-tight text-[#16151A]">
                                 {{ $todaySessionsCount }}
                             </span>
-                            <span class="font-inter text-xs font-semibold text-zinc-400">
+                            <span class="font-inter text-xs font-semibold text-[#565A66]">
                                 Sesi Terjadwal
                             </span>
                         </div>
@@ -63,28 +63,28 @@
 
                     @if ($pendingCount > 0)
                         <a href="{{ route('trainer.sessions.index', ['m' => 'tasks', 'status' => 'pending']) }}"
-                           class="inline-flex items-center gap-1.5 rounded-full bg-[#FF5722] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#E64A19] transition">
+                           class="inline-flex items-center gap-1.5 rounded-full bg-orange-50 text-[#FF5722] border border-orange-200 px-3 py-1 text-[11px] font-bold hover:bg-[#FF5722] hover:text-white transition">
                             <span>{{ $pendingCount }} Butuh Respon</span>
                         </a>
                     @endif
                 </div>
 
-                <div class="mt-6 pt-4 border-t border-white/10">
+                <div class="mt-5 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB] p-4">
                     @if ($nextSession)
                         <div class="flex items-center justify-between gap-3">
                             <div class="min-w-0">
                                 <span class="block text-[10px] font-bold uppercase tracking-wider text-[#FF5722]">
                                     Agenda Berikutnya
                                 </span>
-                                <p class="font-poppins text-sm font-bold text-white truncate mt-0.5">
+                                <p class="font-poppins text-sm font-bold text-[#16151A] truncate mt-0.5">
                                     {{ $nextSession->member?->name ?? 'Member FitCore' }}
                                 </p>
-                                <p class="font-inter text-xs text-zinc-400 tabular-nums mt-0.5">
+                                <p class="font-inter text-xs text-[#565A66] tabular-nums mt-0.5">
                                     {{ substr($nextSession->start_time, 0, 5) }} - {{ substr($nextSession->end_time, 0, 5) }} WIB &middot; {{ $nextSession->status?->label() }}
                                 </p>
                             </div>
                             <a href="{{ route('trainer.sessions.index', ['d' => $nowWib->toDateString(), 'v' => 'day']) }}"
-                               class="shrink-0 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition"
+                               class="shrink-0 w-9 h-9 rounded-full bg-white border border-[#E5E7EB] hover:border-[#FF5722] hover:text-[#FF5722] flex items-center justify-center text-[#16151A] transition shadow-sm"
                                aria-label="Lihat sesi terdekat">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
@@ -93,7 +93,7 @@
                         </div>
                     @else
                         <div class="flex items-center justify-between gap-3">
-                            <p class="font-inter text-xs text-zinc-400">
+                            <p class="font-inter text-xs text-[#565A66]">
                                 {{ $todaySessionsCount > 0 ? 'Seluruh jadwal sesi hari ini telah melewati jam latihan.' : 'Belum ada sesi terjadwal untuk hari ini.' }}
                             </p>
                             <a href="{{ route('trainer.sessions.index') }}" class="shrink-0 text-xs font-bold text-[#FF5722] hover:underline whitespace-nowrap">
@@ -270,7 +270,7 @@
                                     @if ($member?->avatar_url)
                                         <img src="{{ $member->avatar_url }}" alt="{{ $memberName }}" class="h-10 w-10 shrink-0 rounded-full object-cover border border-[#E5E7EB]">
                                     @else
-                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#16151A] text-white font-poppins text-xs font-bold">
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-50 border border-orange-200 text-[#FF5722] font-poppins text-xs font-bold">
                                             {{ $initials }}
                                         </div>
                                     @endif

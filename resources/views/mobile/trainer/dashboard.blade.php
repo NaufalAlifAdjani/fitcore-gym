@@ -59,53 +59,53 @@
             </p>
         </header>
 
-        <!-- 2. Operational Focus Anchor (Dark Contrast Card) -->
-        <div class="rounded-2xl bg-[#16151A] text-white p-4 space-y-4">
+        <!-- 2. Operational Focus Card (Light Mode + Blaze Orange Accent) -->
+        <div class="rounded-2xl bg-white border border-[#E5E7EB] border-t-4 border-t-[#FF5722] shadow-sm p-4 space-y-3.5">
             <div class="flex items-start justify-between gap-3">
                 <div>
-                    <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#565A66]">
                         Sesi Hari Ini
                     </span>
                     <div class="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
-                        <span class="font-poppins text-3xl font-extrabold text-white">
+                        <span class="font-poppins text-3xl font-extrabold text-[#16151A]">
                             {{ $todaySessionsCount }}
                         </span>
-                        <span class="text-xs font-medium text-zinc-400">terjadwal</span>
+                        <span class="text-xs font-medium text-[#565A66]">terjadwal</span>
                     </div>
                 </div>
 
                 <div class="text-right">
-                    <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#565A66]">
                         Butuh Respon
                     </span>
-                    <div class="mt-0.5 font-poppins text-2xl font-extrabold tabular-nums {{ $pendingCount > 0 ? 'text-[#FF5722]' : 'text-white' }}">
+                    <div class="mt-0.5 font-poppins text-2xl font-extrabold tabular-nums {{ $pendingCount > 0 ? 'text-[#FF5722]' : 'text-[#16151A]' }}">
                         {{ $pendingCount }}
                     </div>
                 </div>
             </div>
 
-            <div class="pt-3 border-t border-white/10">
+            <div class="rounded-xl bg-[#F6F6F7] border border-[#E5E7EB] p-3">
                 @if ($nextSession)
                     <a href="{{ route('mobile.trainer.sessions.show', $nextSession) }}" class="flex items-center justify-between gap-2 group">
                         <div class="min-w-0">
                             <span class="block text-[10px] font-bold uppercase tracking-wider text-[#FF5722]">
                                 Sesi Berikutnya
                             </span>
-                            <p class="font-poppins text-xs font-bold text-white truncate">
+                            <p class="font-poppins text-xs font-bold text-[#16151A] truncate">
                                 {{ $nextSession->member?->name ?? 'Member FitCore' }}
                             </p>
-                            <p class="text-[11px] text-zinc-400 tabular-nums">
+                            <p class="text-[11px] text-[#565A66] tabular-nums">
                                 {{ substr($nextSession->start_time, 0, 5) }} - {{ substr($nextSession->end_time, 0, 5) }} WIB
                             </p>
                         </div>
-                        <span class="w-8 h-8 rounded-full bg-white/10 group-hover:bg-[#FF5722] flex items-center justify-center text-white transition shrink-0">
+                        <span class="w-8 h-8 rounded-full bg-white border border-[#E5E7EB] group-hover:border-[#FF5722] group-hover:text-[#FF5722] flex items-center justify-center text-[#16151A] transition shrink-0 shadow-sm">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
                         </span>
                     </a>
                 @else
-                    <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-[#565A66]">
                         <span>{{ $todaySessionsCount > 0 ? 'Sesi hari ini selesai.' : 'Tidak ada jadwal tersisa hari ini.' }}</span>
                         <a href="{{ route('mobile.trainer.sessions.index') }}" class="font-bold text-[#FF5722] hover:underline shrink-0">
                             Kalender &rarr;
@@ -163,7 +163,7 @@
                         @if ($pending->member?->avatar_url)
                             <img src="{{ $pending->member->avatar_url }}" alt="{{ $pending->member->name }}" class="w-10 h-10 rounded-full object-cover shrink-0 border border-[#E5E7EB]">
                         @else
-                            <div class="w-10 h-10 rounded-full bg-[#16151A] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                            <div class="w-10 h-10 rounded-full bg-orange-50 border border-orange-200 text-[#FF5722] flex items-center justify-center font-bold text-xs shrink-0">
                                 {{ strtoupper(substr($pending->member->name ?? 'M', 0, 2)) }}
                             </div>
                         @endif
