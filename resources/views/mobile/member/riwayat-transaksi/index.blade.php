@@ -60,21 +60,19 @@
             @endif
 
             <div class="flex items-center gap-2">
-                <div class="relative flex-1 min-w-0">
+                <div class="flex flex-1 min-w-0 items-center gap-2.5 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2 focus-within:border-[#FF5722] focus-within:bg-white focus-within:ring-1 focus-within:ring-[#FF5722] transition">
                     <label for="mobile-search-input" class="sr-only">Cari invoice atau nama paket</label>
-                    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#565A66]">
-                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
-                            <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                        </svg>
-                    </span>
+                    <svg class="h-4 w-4 text-[#565A66] shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+                        <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
                     <input
                         id="mobile-search-input"
                         type="search"
                         name="search"
                         value="{{ $currentSearch }}"
                         placeholder="Cari invoice / nama paket..."
-                        class="w-full rounded-full border border-[#E5E7EB] bg-[#F9FAFB] pl-8.5 pr-3 py-2 text-xs font-inter text-[#16151A] placeholder-[#565A66] focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] transition"
+                        class="w-full min-w-0 border-0 bg-transparent p-0 text-xs font-inter text-[#16151A] placeholder-[#565A66] focus:outline-none focus:ring-0"
                     />
                 </div>
                 <button
