@@ -48,7 +48,7 @@
                         </td>
 
                         {{-- NOMINAL --}}
-                        <td class="whitespace-nowrap px-5 py-4 font-poppins font-bold text-sm text-[#16151A]">
+                        <td class="whitespace-nowrap px-5 py-4 font-poppins font-bold text-sm text-[#16151A] tabular-nums">
                             Rp {{ number_format($payment->amount, 0, ',', '.') }}
                         </td>
 
@@ -145,11 +145,8 @@
                                             aria-modal="true"
                                             aria-labelledby="reject-row-title-{{ $payment->id }}"
                                         >
-                                            <div class="w-full max-w-lg rounded-[16px] bg-white p-6 shadow-2xl sm:p-8 text-left" x-on:click.stop>
-                                                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600" aria-hidden="true">
-                                                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                                                </div>
-                                                <h2 id="reject-row-title-{{ $payment->id }}" class="mt-4 font-poppins text-lg font-bold text-[#16151A]">
+                                            <div class="w-full max-w-lg rounded-2xl border border-[#E5E7EB] border-t-4 border-t-rose-600 bg-white p-6 shadow-2xl sm:p-8 text-left" x-on:click.stop>
+                                                <h2 id="reject-row-title-{{ $payment->id }}" class="font-poppins text-lg font-extrabold text-[#16151A]">
                                                     Tolak Pembayaran ({{ $payment->invoice_id }})
                                                 </h2>
                                                 <p class="mt-1 font-inter text-xs leading-5 text-[#565A66]">

@@ -3,7 +3,7 @@
         class="min-h-screen bg-[#F6F6F7] px-4 py-6 text-[#16151A] sm:px-6 lg:px-8 w-full max-w-full">
         <div class="mx-auto max-w-4xl space-y-6">
             <!-- Header -->
-            <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <header class="flex flex-col gap-4 border-b border-[#E5E7EB] pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div class="min-w-0 flex-1">
                     <h1 class="text-2xl sm:text-3xl font-extrabold font-poppins text-[#16151A] tracking-tight">
                         Scanner Check-in QR Code (Member &amp; Trainer)
@@ -25,23 +25,14 @@
 
             <!-- Scanner Card -->
             <div
-                class="bg-white rounded-[20px] shadow-[0_4px_12px_rgba(0,0,0,0.06)] border border-[#E5E7EB] p-6 sm:p-8 space-y-6">
+                class="bg-white rounded-2xl shadow-sm border border-[#E5E7EB] p-6 sm:p-8 space-y-6">
                 <!-- Hardware Scanner (USB/Wireless Gun) & Manual Input Section -->
-                <div class="rounded-2xl bg-[#F6F6F7]/80 border border-[#E5E7EB] p-4 sm:p-5 space-y-3">
+                <div class="rounded-2xl bg-[#FAFAFA] border border-[#E5E7EB] p-4 sm:p-5 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span
-                                class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#ED1B45]/10 text-[#ED1B45] shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                                </svg>
-                            </span>
-                            <label for="hardware-scanner-input"
-                                class="font-poppins text-xs font-bold uppercase tracking-wider text-[#16151A]">
-                                Alat Scanner Fisik (USB / Wireless) &amp; Input Manual
-                            </label>
-                        </div>
+                        <label for="hardware-scanner-input"
+                            class="font-poppins text-xs font-bold uppercase tracking-wider text-[#16151A]">
+                            Alat Scanner Fisik (USB / Wireless) &amp; Input Manual
+                        </label>
                         <span
                             class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold font-inter bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
                             Siap Terima Scanner / Input Manual
@@ -148,31 +139,22 @@
 
             <!-- Table: Daftar Kehadiran Member Hari Ini -->
             <div
-                class="bg-white rounded-[20px] shadow-[0_4px_12px_rgba(0,0,0,0.06)] border border-[#E5E7EB] p-6 sm:p-8 space-y-4">
+                class="bg-white rounded-2xl shadow-sm border border-[#E5E7EB] overflow-hidden">
                 <div
-                    class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
-                    <div class="flex items-center gap-3">
-                        <span
-                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-[#FF5722] border border-orange-200 shrink-0">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                            </svg>
-                        </span>
-                        <div>
-                            <h2 class="font-poppins text-lg font-bold text-[#16151A]">
-                                Daftar Kehadiran Member Hari Ini
-                            </h2>
-                            <p class="font-inter text-xs text-[#565A66]">
-                                Data presensi masuk gym per tanggal
-                                {{ now('Asia/Jakarta')->locale('id')->translatedFormat('d F Y') }}
-                            </p>
-                        </div>
+                    class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-[#E5E7EB]">
+                    <div>
+                        <h2 class="font-poppins text-base font-bold text-[#16151A]">
+                            Daftar Kehadiran Member Hari Ini
+                        </h2>
+                        <p class="font-inter text-xs text-[#565A66] mt-0.5">
+                            Data presensi masuk gym per tanggal
+                            {{ now('Asia/Jakarta')->locale('id')->translatedFormat('d F Y') }}
+                        </p>
                     </div>
 
                     <div class="flex items-center gap-2">
                         <span
-                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold font-inter bg-slate-100 text-slate-700 border border-slate-200">
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold font-inter bg-[#F6F6F7] text-[#565A66] border border-[#E5E7EB] tabular-nums">
                             Total Hadir: <strong id="today-checkin-count"
                                 class="text-[#FF5722] ml-1">{{ $todayCheckIns->count() }}</strong> Member
                         </span>
@@ -184,13 +166,13 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr
-                                class="border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter bg-[#F6F6F7]/60">
-                                <th scope="col" class="py-3 px-4 rounded-l-xl">Waktu</th>
-                                <th scope="col" class="py-3 px-4">Member</th>
-                                <th scope="col" class="py-3 px-4">Paket Membership</th>
-                                <th scope="col" class="py-3 px-4">Masa Berlaku</th>
-                                <th scope="col" class="py-3 px-4">Petugas</th>
-                                <th scope="col" class="py-3 px-4 rounded-r-xl text-center">Status</th>
+                                class="border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter bg-[#FAFAFA]">
+                                <th scope="col" class="py-3.5 px-6">Waktu</th>
+                                <th scope="col" class="py-3.5 px-4">Member</th>
+                                <th scope="col" class="py-3.5 px-4">Paket Membership</th>
+                                <th scope="col" class="py-3.5 px-4">Masa Berlaku</th>
+                                <th scope="col" class="py-3.5 px-4">Petugas</th>
+                                <th scope="col" class="py-3.5 px-6 text-center">Status</th>
                             </tr>
                         </thead>
                         <tbody id="today-checkin-tbody"
@@ -274,43 +256,37 @@
                 </div>
             </div>
 
-            <!-- Panduan Penggunaan Scanner Card -->
+            <!-- Panduan Penggunaan Scanner Card (Hairline Grid) -->
             <div
-                class="bg-white rounded-[20px] shadow-[0_4px_12px_rgba(0,0,0,0.06)] border border-[#E5E7EB] p-6 sm:p-8 space-y-4">
-                <div class="flex items-center gap-2.5">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF5722]/10 text-[#FF5722]">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
-                    </span>
+                class="bg-white rounded-2xl shadow-sm border border-[#E5E7EB] overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#E5E7EB]">
                     <h2 class="font-poppins text-base font-bold text-[#16151A]">
                         Panduan SOP Scanner Check-in
                     </h2>
                 </div>
 
-                <div class="grid gap-3 sm:grid-cols-2 text-xs font-inter text-[#565A66]">
-                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-[#F6F6F7]">
+                <div class="grid sm:grid-cols-2 divide-y sm:divide-y-0 border-[#E5E7EB] text-xs font-inter text-[#565A66]">
+                    <div class="flex items-start gap-3 p-5 sm:border-r sm:border-b border-[#E5E7EB]">
                         <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-sm">1</span>
-                        <span><strong>Alat Scanner Fisik (Rekomendasi):</strong> Tancapkan scanner USB/Wireless, arahkan
+                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F6F6F7] border border-[#E5E7EB] font-bold text-[#FF5722] text-[10px] tabular-nums">1</span>
+                        <span><strong class="text-[#16151A]">Alat Scanner Fisik (Rekomendasi):</strong> Tancapkan scanner USB/Wireless, arahkan
                             laser scanner ke layar HP member.</span>
                     </div>
-                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-[#F6F6F7]">
+                    <div class="flex items-start gap-3 p-5 sm:border-b border-[#E5E7EB]">
                         <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-sm">2</span>
-                        <span><strong>Kamera Webcam:</strong> Berikan izin kamera browser, klik <strong>Mulai
+                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F6F6F7] border border-[#E5E7EB] font-bold text-[#FF5722] text-[10px] tabular-nums">2</span>
+                        <span><strong class="text-[#16151A]">Kamera Webcam:</strong> Berikan izin kamera browser, klik <strong>Mulai
                                 Scanner</strong>, lalu posisikan QR Code di layar.</span>
                     </div>
-                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-[#F6F6F7]">
+                    <div class="flex items-start gap-3 p-5 sm:border-r border-[#E5E7EB]">
                         <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-sm">3</span>
+                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F6F6F7] border border-[#E5E7EB] font-bold text-[#FF5722] text-[10px] tabular-nums">3</span>
                         <span>Sistem otomatis memverifikasi masa aktif membership dan status verifikasi bayar tanpa
                             intervensi manual.</span>
                     </div>
-                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-[#F6F6F7]">
+                    <div class="flex items-start gap-3 p-5">
                         <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-sm">4</span>
+                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F6F6F7] border border-[#E5E7EB] font-bold text-[#FF5722] text-[10px] tabular-nums">4</span>
                         <span>Check-in berlaku maksimal 1x per hari per member. Data langsung masuk ke tabel kehadiran
                             hari ini secara real-time.</span>
                     </div>

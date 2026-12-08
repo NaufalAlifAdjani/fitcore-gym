@@ -14,11 +14,6 @@
             <!-- 1. Editorial Header -->
             <div class="flex flex-col gap-4 border-b border-[#E5E7EB] pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <nav class="mb-1.5 flex items-center gap-2 text-xs font-medium text-[#565A66]">
-                        <span>{{ auth()->user()->isOwner() ? 'Owner' : 'Admin' }}</span>
-                        <span>/</span>
-                        <span class="font-semibold text-[#16151A]">Tamu Harian (Walk-In)</span>
-                    </nav>
                     <h1 class="font-poppins text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16151A]">
                         Tamu Harian &amp; Day Pass (Walk-In)
                     </h1>

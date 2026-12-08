@@ -11,9 +11,8 @@
     <section x-transition class="max-h-[94vh] w-full max-w-6xl overflow-y-auto rounded-[20px] bg-white shadow-2xl">
         <header class="sticky top-0 z-10 flex items-start justify-between border-b border-[#E5E7EB] bg-white px-5 py-4 sm:px-7">
             <div>
-                <p class="font-inter text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF5722]">Pemeriksaan Transaksi</p>
-                <h2 id="payment-detail-title" class="mt-1 font-poppins text-xl font-bold text-[#16151A]">Detail Pembayaran</h2>
-                <p class="mt-1 font-inter text-xs text-[#565A66]" x-text="selectedPayment?.invoice_id || ''"></p>
+                <h2 id="payment-detail-title" class="font-poppins text-xl font-extrabold text-[#16151A]">Detail Pembayaran</h2>
+                <p class="mt-0.5 font-inter text-xs text-[#565A66] tabular-nums" x-text="selectedPayment?.invoice_id || ''"></p>
             </div>
             <x-button type="button" variant="ghost" size="xs" x-on:click="closeModals()" aria-label="Tutup detail" class="!rounded-full !p-2">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
@@ -32,18 +31,18 @@
 
                     @include('admin.verifikasi-pembayaran.partials.receipt-viewer')
 
-                    <div class="grid grid-cols-3 gap-3 rounded-2xl bg-[#F6F6F7] p-4">
-                        <div>
-                            <p class="font-inter text-[10px] font-semibold uppercase tracking-wide text-[#565A66]">Bank Pengirim</p>
+                    <div class="grid grid-cols-3 divide-x divide-[#E5E7EB] rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] overflow-hidden">
+                        <div class="p-3.5">
+                            <p class="font-inter text-[10px] font-bold uppercase tracking-wide text-[#565A66]">Bank Pengirim</p>
                             <p class="mt-1 font-inter text-xs font-bold text-[#16151A]" x-text="selectedPayment.bank_sender"></p>
                         </div>
-                        <div>
-                            <p class="font-inter text-[10px] font-semibold uppercase tracking-wide text-[#565A66]">Waktu Transfer</p>
-                            <p class="mt-1 font-inter text-xs font-bold text-[#16151A]" x-text="formatDate(selectedPayment.transfer_date)"></p>
+                        <div class="p-3.5">
+                            <p class="font-inter text-[10px] font-bold uppercase tracking-wide text-[#565A66]">Waktu Transfer</p>
+                            <p class="mt-1 font-inter text-xs font-bold text-[#16151A] tabular-nums" x-text="formatDate(selectedPayment.transfer_date)"></p>
                         </div>
-                        <div>
-                            <p class="font-inter text-[10px] font-semibold uppercase tracking-wide text-[#565A66]">Nominal</p>
-                            <p class="mt-1 font-poppins text-xs font-bold text-[#FF5722]" x-text="formatCurrency(selectedPayment.amount)"></p>
+                        <div class="p-3.5">
+                            <p class="font-inter text-[10px] font-bold uppercase tracking-wide text-[#565A66]">Nominal</p>
+                            <p class="mt-1 font-poppins text-xs font-bold text-[#FF5722] tabular-nums" x-text="formatCurrency(selectedPayment.amount)"></p>
                         </div>
                     </div>
                 </div>
@@ -52,7 +51,7 @@
                     <section class="rounded-2xl border border-[#E5E7EB] p-5">
                         <h3 class="font-poppins text-sm font-bold text-[#16151A]">Profil Pemesan</h3>
                         <div class="mt-4 flex items-center gap-3">
-                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FF5722]/10 font-poppins text-lg font-bold text-[#FF5722]" x-text="(selectedPayment.member?.name || 'M').charAt(0).toUpperCase()"></span>
+                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-50 border border-orange-200 font-poppins text-lg font-bold text-[#FF5722]" x-text="(selectedPayment.member?.name || 'M').charAt(0).toUpperCase()"></span>
                             <div class="min-w-0">
                                 <p class="truncate font-inter text-sm font-bold text-[#16151A]" x-text="selectedPayment.member?.name || 'Member tidak tersedia'"></p>
                                 <p class="truncate font-inter text-xs text-[#565A66]" x-text="selectedPayment.member?.email || '-'"></p>
