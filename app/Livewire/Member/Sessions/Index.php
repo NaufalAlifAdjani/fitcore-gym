@@ -43,8 +43,9 @@ class Index extends Component
     {
         if (empty($this->date)) {
             $memberId = Auth::id() ?? 1;
-            $currentMonthStart = now()->startOfMonth()->toDateString();
-            $currentMonthEnd = now()->endOfMonth()->toDateString();
+            $todayWib = now('Asia/Jakarta');
+            $currentMonthStart = $todayWib->copy()->startOfMonth()->toDateString();
+            $currentMonthEnd = $todayWib->copy()->endOfMonth()->toDateString();
 
             $hasSessionThisMonth = PtSession::where('member_id', $memberId)
                 ->whereBetween('session_date', [$currentMonthStart, $currentMonthEnd])
@@ -52,15 +53,15 @@ class Index extends Component
 
             if (! $hasSessionThisMonth) {
                 $nextSession = PtSession::where('member_id', $memberId)
-                    ->where('session_date', '>=', now()->toDateString())
+                    ->where('session_date', '>=', $todayWib->toDateString())
                     ->orderBy('session_date', 'asc')
                     ->first();
 
                 $this->date = $nextSession
                     ? Carbon::parse($nextSession->session_date)->toDateString()
-                    : now()->toDateString();
+                    : $todayWib->toDateString();
             } else {
-                $this->date = now()->toDateString();
+                $this->date = $todayWib->toDateString();
             }
         }
 
@@ -86,7 +87,7 @@ class Index extends Component
         try {
             Carbon::parse($value);
         } catch (\Exception $e) {
-            $this->date = now()->toDateString();
+            $this->date = now('Asia/Jakarta')->toDateString();
         }
     }
 
@@ -124,7 +125,7 @@ class Index extends Component
 
     public function goToToday(): void
     {
-        $this->date = now()->toDateString();
+        $this->date = now('Asia/Jakarta')->toDateString();
     }
 
     public function goToDate(string $dateString): void
@@ -274,7 +275,7 @@ class Index extends Component
     {
         return PtSession::with('trainer')
             ->where('member_id', Auth::id() ?? 1)
-            ->where('session_date', '>=', now()->toDateString())
+            ->where('session_date', '>=', now('Asia/Jakarta')->toDateString())
             ->orderBy('session_date', 'asc')
             ->orderBy('start_time', 'asc')
             ->first();

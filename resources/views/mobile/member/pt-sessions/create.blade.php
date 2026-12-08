@@ -6,30 +6,29 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 --}}
 
 @php
-    $cleanCoachName = function (?string $name): string {
-        if (! $name) return 'Coach';
-        $cleaned = preg_replace('/^(Coach\s+)+/i', '', trim($name));
-        return 'Coach ' . $cleaned;
-    };
-
     $boundTrainer = $trainer ?? $trainers->first();
-    $initialDate = now()->addDay()->toDateString();
-    $initialDateLabel = now()->addDay()->locale('id')->translatedFormat('l, d F Y');
+    $trainerDisplayName = $boundTrainer?->name ?? 'Pelatih';
+    $resolvedDuration = $sessionDuration ?? (int) \App\Models\Setting::get('pt_session_duration', config('pt_booking.session_duration_minutes', 60));
+
+    $tomorrowWib = now('Asia/Jakarta')->addDay();
+    $initialDate = $tomorrowWib->toDateString();
+    $initialDateLabel = $tomorrowWib->locale('id')->translatedFormat('l, d F Y');
     $remainingQuota = $quota->remaining_sessions ?? 0;
 
     $firstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $boundTrainer?->name ?? '')))[0]);
-    $trainerPhoto = file_exists(public_path("images/trainers/coach-{$firstName}.jpg"))
+    $trainerPhoto = ($firstName && file_exists(public_path("images/trainers/coach-{$firstName}.jpg")))
         ? asset("images/trainers/coach-{$firstName}.jpg")
         : $boundTrainer?->avatar_url;
 @endphp
 
 <x-layouts.mobile-app title="Booking Sesi PT - FitCore Athletic" active-tab="pt-sessions">
     <div x-data="ptBookingMobile({
-        trainerId: {{ $boundTrainer->id ?? 1 }},
-        trainerName: '{{ $cleanCoachName($boundTrainer?->name) }}',
-        trainerSpec: '{{ $boundTrainer?->trainerProfile?->specialization ?? 'Personal Trainer' }}',
-        trainerPhoto: '{{ $trainerPhoto ?? '' }}',
-        trainerShift: '{{ $boundTrainer?->shift_label ?? 'Shift Pagi' }}',
+        trainerId: {{ $boundTrainer?->id ?? 'null' }},
+        trainerName: @js($trainerDisplayName),
+        trainerSpec: @js($boundTrainer?->trainerProfile?->specialization ?? 'Personal Trainer'),
+        trainerPhoto: @js($trainerPhoto ?? ''),
+        trainerShift: @js($boundTrainer?->shift_label ?? 'Shift Pagi'),
+        durationMinutes: {{ $resolvedDuration }},
         initialDate: '{{ $initialDate }}',
         initialDateLabel: '{{ $initialDateLabel }}',
         slotsUrl: '{{ route('pt-sessions.slots') }}',
@@ -46,7 +45,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 </svg>
                 <span class="text-xs font-semibold">Kembali</span>
             </a>
-            <h1 class="text-sm font-black font-poppins text-[#16151A] tracking-wide">
+            <h1 class="text-sm font-extrabold font-poppins text-[#16151A] tracking-wide">
                 Booking Sesi PT
             </h1>
             <div class="w-8"></div>
@@ -86,20 +85,13 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         </div>
                     </template>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1">
-                            <h2 class="text-sm font-bold text-[#16151A] font-poppins truncate" x-text="trainerName">
-                                {{ $cleanCoachName($boundTrainer?->name) }}
-                            </h2>
-                            <span class="text-[#FF5722] text-xs font-bold shrink-0">✓</span>
-                        </div>
+                        <h2 class="text-sm font-bold text-[#16151A] font-poppins truncate" x-text="trainerName">
+                            {{ $trainerDisplayName }}
+                        </h2>
                         <p class="text-[11px] text-[#565A66] truncate font-sans" x-text="trainerSpec">
                             {{ $boundTrainer?->trainerProfile?->specialization ?? 'Personal Trainer' }}
                         </p>
-                        <div class="flex items-center gap-2 pt-0.5 text-[10px]">
-                            <span class="text-amber-500 font-bold">★ 4.9</span>
-                            <span class="text-gray-300">•</span>
-                            <span class="text-[#565A66]" x-text="trainerShift"></span>
-                        </div>
+                        <div class="pt-0.5 text-[10px] text-[#565A66]" x-text="trainerShift"></div>
                     </div>
                 </div>
 
@@ -197,7 +189,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 <button type="button"
                         @click="goToToday()"
                         class="px-3 py-1 text-[11px] font-semibold text-[#16151A] bg-white border border-[#E5E7EB] rounded-full hover:border-[#FF5722] hover:text-[#FF5722] active:bg-gray-100 transition shadow-2xs cursor-pointer">
-                    Today
+                    Hari Ini
                 </button>
             </div>
 
@@ -228,9 +220,9 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
             <!-- Grid Kalender 7 Kolom -->
             <div class="rounded-2xl border border-[#E5E7EB] overflow-hidden bg-white">
-                <!-- Day Names Header Row (SUN, MON, TUE, WED, THU, FRI, SAT) -->
+                <!-- Day Names Header Row (MIN, SEN, SEL, RAB, KAM, JUM, SAB) -->
                 <div class="grid grid-cols-7 border-b border-[#E5E7EB] bg-gray-50/70 text-center">
-                    <template x-for="header in ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']" :key="header">
+                    <template x-for="header in ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB']" :key="header">
                         <div class="text-[9px] font-bold text-[#565A66] py-2" x-text="header"></div>
                     </template>
                 </div>
@@ -294,7 +286,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         Pilih Jam Sesi
                     </h2>
                     <p class="text-[10px] text-[#565A66] mt-0.5">
-                        Jadwal untuk: <span class="font-bold text-[#FF5722]" x-text="formattedSelectedDate || selectedDate"></span> (Durasi 60 Menit)
+                        Jadwal untuk: <span class="font-bold text-[#FF5722]" x-text="formattedSelectedDate || selectedDate"></span> (Durasi <span x-text="durationMinutes"></span> Menit)
                     </p>
                 </div>
                 <span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 shrink-0">
@@ -311,9 +303,9 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             <!-- Daftar Slot Jam (Pagi, Siang & Sore, Malam) -->
             <div x-show="!isLoadingSlots" class="space-y-4">
 
-                <!-- Periode 1: Pagi (07:00 - 11:00) -->
+                <!-- Periode 1: Pagi (06:00 - 11:00) -->
                 <div class="space-y-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66] block">Sesi Pagi (07:00 – 11:00)</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66] block">Sesi Pagi (06:00 – 11:00)</span>
                     <div class="grid grid-cols-2 gap-2 text-xs font-bold">
                         <template x-for="slot in slots.morning" :key="slot.time">
                             <div class="relative">
@@ -346,9 +338,9 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     </div>
                 </div>
 
-                <!-- Periode 2: Siang & Sore (13:00 - 17:00) -->
+                <!-- Periode 2: Siang & Sore (12:00 - 16:00) -->
                 <div class="space-y-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66] block">Sesi Siang &amp; Sore (13:00 – 17:00)</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66] block">Sesi Siang &amp; Sore (12:00 – 16:00)</span>
                     <div class="grid grid-cols-2 gap-2 text-xs font-bold">
                         <template x-for="slot in slots.afternoon" :key="slot.time">
                             <div class="relative">
@@ -381,9 +373,9 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     </div>
                 </div>
 
-                <!-- Periode 3: Malam (18:00 - 22:00) -->
+                <!-- Periode 3: Malam (17:00 - 21:00) -->
                 <div class="space-y-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66] block">Sesi Malam (18:00 – 22:00)</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66] block">Sesi Malam (17:00 – 21:00)</span>
                     <div class="grid grid-cols-2 gap-2 text-xs font-bold">
                         <template x-for="slot in slots.evening" :key="slot.time">
                             <div class="relative">
@@ -437,14 +429,14 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 <!-- Jam Sesi -->
                 <div class="flex items-start justify-between">
                     <span class="text-[#565A66]">Jam Sesi:</span>
-                    <span class="font-bold text-[#FF5722]" x-text="selectedSlot ? (selectedSlot + ' - ' + endSlotTime + ' WIB (60 Menit)') : 'Pilih slot jam'"></span>
+                    <span class="font-bold text-[#FF5722]" x-text="selectedSlot ? (selectedSlot + ' - ' + endSlotTime + ' WIB (' + durationMinutes + ' Menit)') : 'Pilih slot jam'"></span>
                 </div>
 
                 <!-- Pelatih -->
                 <div class="flex items-start justify-between">
                     <span class="text-[#565A66]">Pelatih Terikat:</span>
                     <span class="font-bold text-[#16151A] font-poppins" x-text="trainerName">
-                        {{ $cleanCoachName($boundTrainer?->name) }}
+                        {{ $trainerDisplayName }}
                     </span>
                 </div>
 
@@ -537,6 +529,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 trainerSpec: config.trainerSpec,
                 trainerPhoto: config.trainerPhoto,
                 trainerShift: config.trainerShift,
+                durationMinutes: Number(config.durationMinutes || 60),
 
                 selectedDate: config.initialDate,
                 formattedSelectedDate: config.initialDateLabel || config.initialDate,
@@ -667,8 +660,10 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 selectSlot(time) {
                     this.selectedSlot = time;
                     const [h, m] = time.split(':').map(Number);
-                    const endH = String((h + 1) % 24).padStart(2, '0');
-                    this.endSlotTime = `${endH}:${String(m).padStart(2, '0')}`;
+                    const totalMinutes = (h * 60 + m + this.durationMinutes) % (24 * 60);
+                    const endH = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+                    const endM = String(totalMinutes % 60).padStart(2, '0');
+                    this.endSlotTime = `${endH}:${endM}`;
                 }
             };
         }

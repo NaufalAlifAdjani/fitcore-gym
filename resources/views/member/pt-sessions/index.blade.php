@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-member-layout title="Booking Sesi PT - FitCore Athletic" active-nav="booking">
     @php
         $bookedId = session('booked_session_id') ?? request('booked');
         $bookedSession = $bookedId ? \App\Models\PtSession::with(['trainer.trainerProfile', 'quota'])->find($bookedId) : null;
@@ -32,12 +32,12 @@
                     <!-- Left: Title, Subtitle, & Quota Bar -->
                     <div class="space-y-6 max-w-xl">
                         <div>
-                            <h1 class="text-3xl sm:text-5xl font-extrabold font-heading text-[#16151A] tracking-tight leading-tight">
+                            <h1 class="text-3xl sm:text-5xl font-extrabold font-poppins text-[#16151A] tracking-tight leading-tight">
                                 Riwayat Sesi <span class="text-[#FF5722]">Personal</span><br>
                                 <span class="text-[#FF5722]">Trainer</span>
                             </h1>
                             <p class="text-xs sm:text-sm text-[#565A66] mt-3 leading-relaxed">
-                                Monitoring performa latihan presisi tinggi bersama pelatih profesional bersertifikasi.
+                                Kelola jadwal latihan privat dan pantau sisa kuota sesi personal trainer Anda.
                             </p>
                         </div>
 
@@ -66,12 +66,12 @@
                             <p class="text-[11px] text-[#565A66]">
                                 @if ($hasActiveQuota && $quota->end_date)
                                     Masa berlaku paket hingga
-                                    {{ \Carbon\Carbon::parse($quota->end_date)->translatedFormat('d F Y') }}
+                                    {{ \Carbon\Carbon::parse($quota->end_date)->locale('id')->translatedFormat('d F Y') }}
                                 @elseif ($quota && $quota->remaining_sessions <= 0)
                                     Sisa kuota sesi latihan telah habis
                                 @elseif ($quota && $quota->isExpired())
                                     Masa berlaku paket telah berakhir pada
-                                    {{ \Carbon\Carbon::parse($quota->end_date)->translatedFormat('d F Y') }}
+                                    {{ \Carbon\Carbon::parse($quota->end_date)->locale('id')->translatedFormat('d F Y') }}
                                 @else
                                     Belum memiliki paket sesi PT aktif
                                 @endif
@@ -84,15 +84,15 @@
                         <!-- 3 Stat Boxes (Clean White Cards) -->
                         <div class="flex items-center gap-3">
                             <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 text-center min-w-[90px] shadow-xs">
-                                <div class="text-3xl font-extrabold font-heading text-[#16151A]">{{ $counts['pending'] }}</div>
+                                <div class="text-3xl font-extrabold font-poppins text-[#16151A]">{{ $counts['pending'] }}</div>
                                 <div class="text-[10px] font-extrabold text-[#565A66] uppercase tracking-wider mt-1">MENUNGGU</div>
                             </div>
                             <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 text-center min-w-[90px] shadow-xs">
-                                <div class="text-3xl font-extrabold font-heading text-[#16151A]">{{ $counts['confirmed'] }}</div>
+                                <div class="text-3xl font-extrabold font-poppins text-[#16151A]">{{ $counts['confirmed'] }}</div>
                                 <div class="text-[10px] font-extrabold text-[#565A66] uppercase tracking-wider mt-1">TERKONFIRMASI</div>
                             </div>
                             <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 text-center min-w-[90px] shadow-xs">
-                                <div class="text-3xl font-extrabold font-heading text-[#16151A]">{{ $counts['cancelled'] }}</div>
+                                <div class="text-3xl font-extrabold font-poppins text-[#16151A]">{{ $counts['cancelled'] }}</div>
                                 <div class="text-[10px] font-extrabold text-[#565A66] uppercase tracking-wider mt-1">DIBATALKAN</div>
                             </div>
                         </div>
@@ -217,7 +217,7 @@
 
                 <!-- Title & Description -->
                 <div>
-                    <h3 class="text-2xl font-black text-[#16151A] font-heading tracking-tight">
+                    <h3 class="text-2xl font-extrabold text-[#16151A] font-poppins tracking-tight">
                         Booking Berhasil <span class="text-[#FF5722]">Diajukan!</span>
                     </h3>
                     <p class="text-xs text-[#565A66] mt-2 leading-relaxed">
@@ -230,7 +230,7 @@
                     <div class="p-4 rounded-2xl bg-gray-50 border border-[#E5E7EB] text-left text-xs space-y-2.5">
                         <div class="flex items-center justify-between">
                             <span class="text-[#565A66]">Pelatih:</span>
-                            <span class="font-bold text-[#16151A]">{{ $bookedSession->trainer->name ?? 'Coach' }}</span>
+                            <span class="font-bold text-[#16151A]">{{ $bookedSession->trainer->name ?? 'Pelatih' }}</span>
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-[#565A66]">Tanggal Sesi:</span>
@@ -251,4 +251,4 @@
             </div>
         </div>
     @endif
-</x-app-layout>
+</x-member-layout>

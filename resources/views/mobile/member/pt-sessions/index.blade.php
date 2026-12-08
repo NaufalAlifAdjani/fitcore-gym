@@ -28,7 +28,7 @@
 
         <!-- 1. Header Halaman (Bersih, Alami, & Tipografi Jelas) -->
         <header class="space-y-1">
-            <h1 class="text-2xl font-black font-poppins text-[#16151A] tracking-tight">
+            <h1 class="text-2xl font-extrabold font-poppins text-[#16151A] tracking-tight">
                 Sesi Latihan PT
             </h1>
             <p class="text-xs text-[#565A66] leading-relaxed">
@@ -44,7 +44,7 @@
 
             <div>
                 <div class="flex items-baseline gap-1.5">
-                    <span class="font-poppins font-black text-2xl text-[#16151A]">{{ $remainingSessions }}</span>
+                    <span class="font-poppins font-extrabold text-2xl text-[#16151A]">{{ $remainingSessions }}</span>
                     <span class="text-xs font-semibold text-[#565A66]">/ {{ $totalSessions }} Sesi Tersedia</span>
                 </div>
 
@@ -55,8 +55,8 @@
                 </div>
             </div>
 
-            @if ($remainingSessions <= 0)
-                <!-- Notice Banner untuk Member yang Belum Memiliki Kuota -->
+            @if (! $hasActiveQuota)
+                <!-- Notice Banner untuk Member yang Belum Memiliki Kuota Aktif -->
                 <div class="p-3 rounded-xl bg-orange-50/90 border border-orange-200/80 flex items-start gap-2.5 text-xs text-[#565A66]">
                     <svg class="w-4 h-4 text-[#FF5722] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -64,7 +64,7 @@
                     <div class="space-y-0.5">
                         <p class="font-bold text-[#16151A]">Kuota Sesi PT Belum Tersedia</p>
                         <p class="text-[11px] leading-relaxed">
-                            Beli paket sesi PT terlebih dahulu agar Anda dapat memilih pelatih dan menjadwalkan sesi latihan.
+                            Beli paket sesi PT terlebih dahulu agar Anda dapat menjadwalkan sesi latihan privat.
                         </p>
                     </div>
                 </div>
@@ -72,8 +72,10 @@
 
             <div class="flex items-center justify-between text-[11px] text-[#565A66] pt-2 border-t border-[#E5E7EB]/70">
                 <span>
-                    @if ($quota && $quota->end_date)
-                        Berlaku s/d {{ \Carbon\Carbon::parse($quota->end_date)->translatedFormat('d F Y') }}
+                    @if ($hasActiveQuota && $quota->end_date)
+                        Berlaku s/d {{ \Carbon\Carbon::parse($quota->end_date)->locale('id')->translatedFormat('d F Y') }}
+                    @elseif ($quota && $quota->isExpired())
+                        Berakhir {{ \Carbon\Carbon::parse($quota->end_date)->locale('id')->translatedFormat('d F Y') }}
                     @else
                         Belum ada paket aktif
                     @endif
@@ -84,10 +86,10 @@
 
         <!-- 3. Tombol Utama Booking / Beli Sesi PT (Posisi Tepat di Bawah Kartu Kuota - Ergonomis Mobile) -->
         <div>
-            @if ($remainingSessions > 0)
+            @if ($hasActiveQuota)
                 <a href="{{ route('mobile.member.pt-sessions.create') }}"
                    class="w-full py-3.5 px-4 rounded-2xl bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-bold font-poppins text-sm tracking-wide shadow-md shadow-orange-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span class="text-base leading-none font-black">+</span>
+                    <span class="text-base leading-none font-bold">+</span>
                     <span>Booking Sesi Baru</span>
                 </a>
             @else
@@ -109,11 +111,11 @@
         <!-- 4. Ringkasan Status Sesi (3 Kolom Bersih, Rapi & Elegan di Bawah Tombol Utama) -->
         <div class="grid grid-cols-3 gap-2.5">
             <div class="bg-white border border-[#E5E7EB] rounded-2xl p-3.5 text-center shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
-                <div class="text-2xl font-black font-poppins text-[#16151A]">{{ $counts['pending'] ?? 0 }}</div>
+                <div class="text-2xl font-extrabold font-poppins text-[#16151A]">{{ $counts['pending'] ?? 0 }}</div>
                 <div class="text-xs font-semibold text-[#565A66] mt-1">Menunggu</div>
             </div>
             <div class="bg-white border border-[#E5E7EB] rounded-2xl p-3.5 text-center shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
-                <div class="text-2xl font-black font-poppins text-[#16151A]">{{ $counts['confirmed'] ?? 0 }}</div>
+                <div class="text-2xl font-extrabold font-poppins text-[#16151A]">{{ $counts['confirmed'] ?? 0 }}</div>
                 <div class="text-xs font-semibold text-[#565A66] mt-1">Terkonfirmasi</div>
             </div>
             <div class="bg-white border border-[#E5E7EB] rounded-2xl p-3.5 text-center shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
@@ -200,7 +202,7 @@
 
                 <!-- Title & Description -->
                 <div>
-                    <h3 class="text-xl font-black text-[#16151A] font-heading tracking-tight">
+                    <h3 class="text-xl font-extrabold text-[#16151A] font-poppins tracking-tight">
                         Booking Berhasil <span class="text-[#FF5722]">Diajukan!</span>
                     </h3>
                     <p class="text-xs text-[#565A66] mt-2 leading-relaxed">
@@ -213,7 +215,7 @@
                     <div class="p-3.5 rounded-2xl bg-gray-50 border border-[#E5E7EB] text-left text-xs space-y-2">
                         <div class="flex items-center justify-between">
                             <span class="text-[#565A66]">Pelatih:</span>
-                            <span class="font-bold text-[#16151A]">{{ $bookedSession->trainer->name ?? 'Coach' }}</span>
+                            <span class="font-bold text-[#16151A]">{{ $bookedSession->trainer->name ?? 'Pelatih' }}</span>
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-[#565A66]">Tanggal Sesi:</span>
