@@ -176,7 +176,7 @@ class MobileTrainerTest extends TestCase
         $response = $this->actingAs($trainer)->get(route('mobile.trainer.sessions.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Jadwal Sesi Klien');
+        $response->assertSee('Jadwal Sesi Personal Trainer');
         $response->assertSee('Semua');
         $response->assertSee('Hari Ini');
         $response->assertSee('Menunggu');

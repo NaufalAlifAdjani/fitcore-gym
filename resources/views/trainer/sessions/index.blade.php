@@ -8,8 +8,7 @@
     <!-- 1. Editorial Page Header -->
     <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between border-b border-[#E5E7EB] pb-4">
         <div>
-            <p class="text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Jadwal Sesi Klien &middot; Personal Trainer</p>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#16151A] tracking-tight font-poppins mt-0.5">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#16151A] tracking-tight font-poppins">
                 Jadwal Sesi Personal Trainer
             </h1>
             <span class="sr-only">Semua status sesi: Hari Ini, Menunggu, Terkonfirmasi</span>
