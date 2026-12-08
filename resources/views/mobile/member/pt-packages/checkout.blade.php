@@ -6,7 +6,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 --}}
 
 @php
-    $defaultBankId = $banks->first()?->id ?? 1;
+    $defaultBankId = $banks->first()?->id ?? '';
     $uniqueCode = (int) ($uniqueCode ?? random_int(100, 999));
     $totalFinal = (int) ($subtotal + $uniqueCode);
 @endphp
@@ -34,7 +34,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
         <!-- 2. Judul Halaman -->
         <div class="space-y-1">
-            <h1 class="text-xl font-black font-poppins text-[#16151A] tracking-tight">
+            <h1 class="text-xl font-extrabold font-poppins text-[#16151A] tracking-tight">
                 Rincian &amp; Pembayaran
             </h1>
             <p class="text-xs text-[#565A66] leading-relaxed">
@@ -63,10 +63,10 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-3">
             <div class="flex items-start justify-between border-b border-[#E5E7EB] pb-2.5">
                 <div>
-                    <span class="inline-flex px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-orange-50 text-[#FF5722] border border-orange-200">
+                    <span class="inline-flex px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-orange-50 text-[#FF5722] border border-orange-200">
                         {{ $sessionCount }} SESI PT • MASA AKTIF {{ $validityDays ?? 30 }} HARI
                     </span>
-                    <h2 class="font-poppins font-black text-base text-[#16151A] mt-1">
+                    <h2 class="font-poppins font-extrabold text-base text-[#16151A] mt-1">
                         {{ $packageName }}
                     </h2>
                 </div>
@@ -96,7 +96,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 </div>
                 <div class="flex justify-between items-baseline pt-2 border-t border-[#E5E7EB]">
                     <span class="font-bold text-[#16151A]">Total Pembayaran</span>
-                    <span class="font-poppins font-black text-lg text-[#FF5722]">
+                    <span class="font-poppins font-extrabold text-lg text-[#FF5722]">
                         Rp {{ number_format($totalFinal, 0, ',', '.') }}
                     </span>
                 </div>
@@ -106,6 +106,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         <!-- 5. Form Pilihan Bank & Submit -->
         <form action="{{ route('mobile.member.pt-packages.process-checkout') }}" method="POST" class="space-y-4">
             @csrf
+            <input type="hidden" name="is_mobile" value="1">
             <input type="hidden" name="package_id" value="{{ $packageId }}">
             <input type="hidden" name="trainer_id" value="{{ $trainerId }}">
             <input type="hidden" name="unique_code" value="{{ $uniqueCode }}">

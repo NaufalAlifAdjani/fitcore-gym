@@ -46,7 +46,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 Pilih Personal Trainer
             </h1>
             <p class="text-xs text-[#565A66] leading-relaxed">
-                Pilih pelatih profesional bersertifikasi untuk mendampingi target kebugaran Anda.
+                Pilih pelatih FitCore untuk mendampingi program latihan dan target kebugaran Anda.
             </p>
         </div>
 
@@ -64,14 +64,14 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         @if($cPhotoCurrent)
                             <img src="{{ $cPhotoCurrent }}" class="w-full h-full object-cover" alt="{{ $currentTrainer->name }}">
                         @else
-                            <div class="w-full h-full flex items-center justify-center text-white font-black text-sm bg-[#FF5722]">
+                            <div class="w-full h-full flex items-center justify-center text-white font-extrabold text-sm bg-[#FF5722]">
                                 {{ substr($coachFirstName, 0, 1) }}
                             </div>
                         @endif
                     </div>
                     <div class="flex-1 min-w-0">
-                        <span class="inline-block text-[9px] font-black uppercase tracking-wider bg-[#FF5722] text-white px-2 py-0.5 rounded-full">
-                            ★ Pelatih Anda Saat Ini
+                        <span class="inline-block text-[9px] font-bold uppercase tracking-wider bg-[#FF5722] text-white px-2 py-0.5 rounded-full">
+                            Pelatih Anda Saat Ini
                         </span>
                         <h3 class="font-extrabold text-sm text-[#16151A] truncate mt-0.5">{{ $currentTrainer->name }}</h3>
                         <p class="text-[10px] text-[#565A66] truncate">{{ $currentTrainer->trainerProfile?->specialization ?? 'Personal Trainer' }}</p>
@@ -170,7 +170,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <div class="p-3 bg-[#F6F6F7] flex-1 flex flex-col justify-between space-y-2.5">
                         <div class="space-y-1">
                             <!-- Nama -->
-                            <h3 class="font-poppins font-black text-xs text-[#16151A] leading-snug line-clamp-1">
+                            <h3 class="font-poppins font-extrabold text-xs text-[#16151A] leading-snug line-clamp-1">
                                 {{ $trainer['name'] }}
                             </h3>
 
@@ -233,7 +233,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
-            <h4 class="text-sm font-black font-poppins text-[#16151A]">Pelatih Tidak Ditemukan</h4>
+            <h4 class="text-sm font-extrabold font-poppins text-[#16151A]">Pelatih Tidak Ditemukan</h4>
             <p class="text-xs text-[#565A66]">
                 Tidak ada pelatih yang cocok dengan filter atau kata kunci "<span x-text="searchQuery" class="font-bold text-[#16151A]"></span>".
             </p>

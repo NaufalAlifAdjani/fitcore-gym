@@ -1,9 +1,9 @@
-<x-fitcore-layout :title="'Beli Paket Personal Trainer | FITCORE ATHLETIC'">
+<x-member-layout title="Beli Paket Personal Trainer - FitCore Athletic" active-nav="pt">
 
     {{-- HERO SECTION (Clean Crisp White) --}}
-    <section class="bg-white border-b border-[#E5E7EB] py-12 md:py-16">
+    <section class="bg-white border-b border-[#E5E7EB] py-12 md:py-16 font-inter">
         <div class="max-w-7xl mx-auto px-6 md:px-12">
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-[#16151A] tracking-tight leading-tight">
+            <h1 class="font-poppins text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#16151A] tracking-tight leading-tight">
                 Beli Paket <span class="text-[#FF5722]">Personal</span><br>
                 <span class="text-[#FF5722]">Trainer</span>
             </h1>
@@ -60,7 +60,7 @@
                         <div>
                             <h4 class="font-extrabold text-base text-[#16151A]">Sisa Masa Aktif Membership Tidak Mencukupi</h4>
                             <p class="text-xs text-[#565A66] mt-0.5">
-                                Sisa masa aktif membership Anda ({{ $remainingDays }} hari{{ $effectiveEndDate ? ', berlaku s.d. '.$effectiveEndDate->translatedFormat('d M Y') : '' }}) kurang dari masa aktif paket PT yang tersedia. Perpanjang atau upgrade membership terlebih dahulu.
+                                Sisa masa aktif membership Anda ({{ $remainingDays }} hari{{ $effectiveEndDate ? ', berlaku s.d. '.$effectiveEndDate->locale('id')->translatedFormat('d M Y') : '' }}) kurang dari masa aktif paket PT yang tersedia. Perpanjang atau upgrade membership terlebih dahulu.
                             </p>
                         </div>
                     </div>
@@ -80,7 +80,7 @@
                             </p>
                             @if($effectiveEndDate)
                                 <p class="text-xs text-emerald-800/80 mt-0.5">
-                                    Berlaku hingga {{ $effectiveEndDate->translatedFormat('d M Y') }}. Anda hanya dapat membeli paket PT dengan masa aktif maksimal {{ $remainingDays }} hari.
+                                    Berlaku hingga {{ $effectiveEndDate->locale('id')->translatedFormat('d M Y') }}. Anda hanya dapat membeli paket PT dengan masa aktif maksimal {{ $remainingDays }} hari.
                                 </p>
                             @endif
                         </div>
@@ -101,7 +101,7 @@
                             </svg>
                         </div>
                         <div>
-                            <h4 class="font-black text-sm sm:text-base text-[#16151A]">Sisa Kuota Sesi Latihan Anda Masih Tersedia ({{ $activeRemainingSessions }} Sesi)</h4>
+                            <h4 class="font-poppins font-extrabold text-sm sm:text-base text-[#16151A]">Sisa Kuota Sesi Latihan Anda Masih Tersedia ({{ $activeRemainingSessions }} Sesi)</h4>
                             <p class="text-xs text-[#565A66] mt-0.5">
                                 Pembelian paket sesi PT baru dapat dilakukan kembali saat sisa kuota aktif Anda maksimal <strong>2 sesi</strong>. Silakan gunakan sisa sesi latihan Anda terlebih dahulu.
                             </p>
@@ -127,14 +127,14 @@
                             @if($cPhotoCurrent)
                                 <img src="{{ $cPhotoCurrent }}" class="w-full h-full object-cover" alt="{{ $currentTrainer->name }}">
                             @else
-                                <div class="w-full h-full flex items-center justify-center text-white font-black text-sm bg-[#FF5722]">
+                                <div class="w-full h-full flex items-center justify-center text-white font-extrabold text-sm bg-[#FF5722]">
                                     {{ substr($coachFirstName, 0, 1) }}
                                 </div>
                             @endif
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="text-[10px] font-black uppercase tracking-wider bg-[#FF5722] text-white px-2.5 py-0.5 rounded-full shadow-2xs">
+                                <span class="text-[10px] font-bold uppercase tracking-wider bg-[#FF5722] text-white px-2.5 py-0.5 rounded-full shadow-2xs">
                                     Pelatih Anda
                                 </span>
                                 <h3 class="font-extrabold text-base text-[#16151A]">{{ $currentTrainer->name }}</h3>
@@ -150,7 +150,7 @@
             {{-- HEADER BARIS --}}
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                 <div>
-                    <h2 class="text-2xl sm:text-3xl font-black text-[#16151A] tracking-tight">
+                    <h2 class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tracking-tight">
                         Pilih sesi sesuai kebutuhanmu!
                     </h2>
                     <p class="text-xs sm:text-sm text-[#565A66] mt-1 font-inter">
@@ -312,4 +312,4 @@
         </div>
     </section>
 
-</x-fitcore-layout>
+</x-member-layout>

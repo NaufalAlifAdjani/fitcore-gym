@@ -135,17 +135,17 @@ class PtPackagePurchaseController extends Controller
 
         if ($dbTrainers->isEmpty()) {
             $trainers = [
-                ['id' => 1, 'name' => 'Coach Rama Prasetya', 'title' => 'Coach Rama Prasetya, CSCS', 'specialization' => 'Hypertrophy & Strength Conditioning', 'photo' => asset('images/trainers/coach-rama.jpg'), 'is_active_highlight' => true, 'days_label' => 'Senin – Sabtu', 'periods' => ['morning', 'afternoon', 'evening'], 'periods_label' => 'Pagi – Malam', 'experience' => 8, 'bio' => 'Head Coach dengan spesialisasi hipertrofi dan kekuatan atletik tingkat lanjut.'],
-                ['id' => 2, 'name' => 'Coach Sarah Jenkins', 'title' => 'Coach Sarah Jenkins, CPT', 'specialization' => 'Fat Loss & Functional Mobility', 'photo' => asset('images/trainers/coach-sarah.jpg'), 'is_active_highlight' => false, 'days_label' => 'Senin – Sabtu', 'periods' => ['morning', 'afternoon'], 'periods_label' => 'Pagi – Siang', 'experience' => 5, 'bio' => 'Spesialis penurunan lemak tubuh, mobilitas fungsional, dan program pasca cedera.'],
-                ['id' => 3, 'name' => 'Coach Dimas Pratama', 'title' => 'Coach Dimas Pratama, CSCS', 'specialization' => 'Powerlifting & Athletic Performance', 'photo' => asset('images/trainers/coach-dimas.jpg'), 'is_active_highlight' => false, 'days_label' => 'Senin – Sabtu', 'periods' => ['afternoon', 'evening'], 'periods_label' => 'Siang – Malam', 'experience' => 6, 'bio' => 'Fokus pada teknik powerlifting presisi, performa daya ledak, dan kekuatan maksimal.'],
-                ['id' => 4, 'name' => 'Coach Maya Anindita', 'title' => 'Coach Maya Anindita, RYT', 'specialization' => 'Calisthenics, Yoga & Flexibility', 'photo' => asset('images/trainers/coach-maya.jpg'), 'is_active_highlight' => false, 'days_label' => 'Senin – Sabtu', 'periods' => ['morning', 'afternoon', 'evening'], 'periods_label' => 'Pagi – Malam', 'experience' => 4, 'bio' => 'Pendampingan fleksibilitas, calisthenics, keseimbangan tubuh, dan teknik yoga dinamis.'],
+                ['id' => 1, 'name' => 'Coach Rama Prasetya', 'title' => 'Coach Rama Prasetya', 'specialization' => 'Hypertrophy & Strength Conditioning', 'photo' => asset('images/trainers/coach-rama.jpg'), 'is_active_highlight' => true, 'days_label' => 'Senin – Sabtu', 'periods' => ['morning', 'afternoon', 'evening'], 'periods_label' => 'Pagi – Malam', 'experience' => 8, 'bio' => 'Head Coach dengan spesialisasi hipertrofi dan kekuatan atletik tingkat lanjut.'],
+                ['id' => 2, 'name' => 'Coach Sarah Jenkins', 'title' => 'Coach Sarah Jenkins', 'specialization' => 'Fat Loss & Functional Mobility', 'photo' => asset('images/trainers/coach-sarah.jpg'), 'is_active_highlight' => false, 'days_label' => 'Senin – Sabtu', 'periods' => ['morning', 'afternoon'], 'periods_label' => 'Pagi – Siang', 'experience' => 5, 'bio' => 'Spesialis penurunan lemak tubuh, mobilitas fungsional, dan program pasca cedera.'],
+                ['id' => 3, 'name' => 'Coach Dimas Pratama', 'title' => 'Coach Dimas Pratama', 'specialization' => 'Powerlifting & Athletic Performance', 'photo' => asset('images/trainers/coach-dimas.jpg'), 'is_active_highlight' => false, 'days_label' => 'Senin – Sabtu', 'periods' => ['afternoon', 'evening'], 'periods_label' => 'Siang – Malam', 'experience' => 6, 'bio' => 'Fokus pada teknik powerlifting presisi, performa daya ledak, dan kekuatan maksimal.'],
+                ['id' => 4, 'name' => 'Coach Maya Anindita', 'title' => 'Coach Maya Anindita', 'specialization' => 'Calisthenics, Yoga & Flexibility', 'photo' => asset('images/trainers/coach-maya.jpg'), 'is_active_highlight' => false, 'days_label' => 'Senin – Sabtu', 'periods' => ['morning', 'afternoon', 'evening'], 'periods_label' => 'Pagi – Malam', 'experience' => 4, 'bio' => 'Pendampingan fleksibilitas, calisthenics, keseimbangan tubuh, dan teknik yoga dinamis.'],
             ];
         } else {
             $trainers = $dbTrainers->map(function (User $trainer, int $index): array {
                 $cFirstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $trainer->name)))[0]);
                 $cPhoto = file_exists(public_path("images/trainers/coach-{$cFirstName}.jpg"))
                     ? asset("images/trainers/coach-{$cFirstName}.jpg")
-                    : ($trainer->trainerProfile?->photo_path ? asset('storage/'.$trainer->trainerProfile->photo_path) : ($trainer->avatar_url ?? null));
+                    : ($trainer->avatar_url ?? null);
 
                 $summary = $trainer->getWorkingScheduleSummary();
 
@@ -214,9 +214,9 @@ class PtPackagePurchaseController extends Controller
         $banks = Bank::where('status', 'active')->orderBy('id')->get();
         if ($banks->isEmpty()) {
             $banks = collect([
-                (object) ['id' => 1, 'name' => 'Bank BCA', 'account_number' => '8271 0812 3456 7890', 'account_holder' => 'PT MAXFIT INDONESIA PERFORMA'],
-                (object) ['id' => 2, 'name' => 'Bank Mandiri', 'account_number' => '1370 0192 8374 6500', 'account_holder' => 'PT MAXFIT INDONESIA PERFORMA'],
-                (object) ['id' => 3, 'name' => 'Bank BNI', 'account_number' => '0912 3847 5610 2938', 'account_holder' => 'PT MAXFIT INDONESIA PERFORMA'],
+                (object) ['id' => 1, 'name' => 'Bank BCA', 'account_number' => '8271 0812 3456 7890', 'account_holder' => 'FitCore Athletic Indonesia'],
+                (object) ['id' => 2, 'name' => 'Bank Mandiri', 'account_number' => '1370 0192 8374 6500', 'account_holder' => 'FitCore Athletic Indonesia'],
+                (object) ['id' => 3, 'name' => 'Bank BNI', 'account_number' => '0912 3847 5610 2938', 'account_holder' => 'FitCore Athletic Indonesia'],
             ]);
         }
 
@@ -274,7 +274,7 @@ class PtPackagePurchaseController extends Controller
             $bank = Bank::create([
                 'name' => 'BCA',
                 'account_number' => '8271 0812 3456 7890',
-                'account_holder' => 'PT MAXFIT INDONESIA PERFORMA',
+                'account_holder' => 'FitCore Athletic Indonesia',
                 'status' => 'active',
             ]);
         }
@@ -300,7 +300,7 @@ class PtPackagePurchaseController extends Controller
             'status' => 'pending',
         ]);
 
-        $targetRoute = ($request->routeIs('mobile.*') || str_contains(url()->previous(), '/m/'))
+        $targetRoute = $this->isMobileFlow($request)
             ? 'mobile.member.pt-packages.upload-payment'
             : 'member.pt-packages.upload-payment';
 
@@ -318,34 +318,39 @@ class PtPackagePurchaseController extends Controller
     {
         $payment = null;
         if ($paymentId && is_numeric($paymentId)) {
-            $payment = Payment::with(['bank', 'ptPackage'])->find($paymentId);
+            $payment = Payment::with(['bank', 'ptPackage'])->findOrFail($paymentId);
+            if ($payment->member_id !== $request->user()?->id && $request->user()?->role !== 'admin') {
+                abort(403, 'Anda tidak memiliki akses ke transaksi ini.');
+            }
         }
 
-        $orderNumber = $payment?->invoice_id ?? ($payment ? ('#PT-'.date('Y').'-'.str_pad($payment->id, 4, '0', STR_PAD_LEFT)) : '#PT-2024-8849');
+        $orderNumber = $payment?->invoice_id ?? ('#PT-'.date('Y').'-0000');
         $trainerId = (int) $request->query('trainer_id', $payment?->trainer_id ?? 0);
         $trainer = User::where('role', 'trainer')->where('id', $trainerId)->first()
             ?? ($payment?->trainer_id ? User::find($payment->trainer_id) : null)
             ?? User::where('role', 'trainer')->where('email', 'rama@gym.test')->first()
             ?? User::where('role', 'trainer')->first();
-        $trainerName = $trainer?->name ?? 'Coach Rama Prasetya';
+        $trainerName = $trainer?->name ?? 'Pelatih FitCore';
 
-        $packageName = $payment?->ptPackage?->name ?? 'Paket Performance Pro';
-        $packageSubtext = '12 Sesi Pelatihan Terstruktur + Monitoring InBody Bulanan';
+        $packageName = $payment?->ptPackage?->name ?? 'Paket Personal Trainer FitCore';
+        $packageSubtext = $payment?->ptPackage?->pt_session_count
+            ? "{$payment->ptPackage->pt_session_count} Sesi Personal Trainer FitCore"
+            : 'Paket Sesi Personal Trainer FitCore';
         $uniqueCode = (int) $request->query('unique_code', 0);
         if ($payment) {
-            $basePrice = $payment->ptPackage ? (float) $payment->ptPackage->price : 3000000;
+            $basePrice = $payment->ptPackage ? (float) $payment->ptPackage->price : (float) $payment->amount;
             $uniqueCode = max(0, (int) ($payment->amount - $basePrice));
         }
         if ($uniqueCode <= 0) {
             $uniqueCode = random_int(100, 999);
         }
-        $totalAmount = $payment ? $payment->amount : (3000000 + $uniqueCode);
-        $packagePrice = $payment ? max(0, $payment->amount - $uniqueCode) : 3000000;
+        $totalAmount = $payment ? $payment->amount : $uniqueCode;
+        $packagePrice = $payment ? max(0, $payment->amount - $uniqueCode) : 0;
 
         $bank = $payment?->bank ?? (object) [
-            'name' => 'BANK CENTRAL ASIA (BCA)',
+            'name' => 'Bank BCA',
             'account_number' => '8271 0812 3456 7890',
-            'account_holder' => 'PT MAXFIT INDONESIA PERFORMA',
+            'account_holder' => 'FitCore Athletic Indonesia',
             'code' => 'BCA 014',
         ];
 
@@ -382,9 +387,21 @@ class PtPackagePurchaseController extends Controller
             'sender_name.required' => 'Nama pengirim / pemilik rekening wajib diisi.',
         ]);
 
-        $payment = ($paymentId && is_numeric($paymentId))
-            ? Payment::find($paymentId)
-            : null;
+        $payment = null;
+        if ($paymentId && is_numeric($paymentId)) {
+            $payment = Payment::findOrFail($paymentId);
+            if ($payment->member_id !== $request->user()?->id && $request->user()?->role !== 'admin') {
+                abort(403, 'Anda tidak memiliki akses ke transaksi ini.');
+            }
+            if ($payment->status !== 'pending') {
+                $statusMsg = 'Bukti pembayaran hanya dapat diunggah untuk transaksi yang berstatus menunggu verifikasi.';
+                if ($request->expectsJson()) {
+                    return response()->json(['status' => 'error', 'message' => $statusMsg], 422);
+                }
+
+                return back()->with('error', $statusMsg);
+            }
+        }
 
         $file = $request->file('proof_image');
         $proofPath = $file
@@ -415,7 +432,7 @@ class PtPackagePurchaseController extends Controller
         }
 
         $isMobile = $this->isMobileFlow($request);
-        $successMessage = 'Bukti pembayaran berhasil diunggah! Tim finance akan memverifikasi dalam 1×24 jam.';
+        $successMessage = 'Bukti pembayaran berhasil diunggah! Tim admin akan memverifikasi dalam maksimal 1x24 jam.';
         $redirectUrl = $payment
             ? route($isMobile ? 'mobile.member.packages.payment-status' : 'member.membership.payment-status', $payment->id)
             : route($this->ptPackagesIndexRoute($request));
@@ -615,6 +632,7 @@ class PtPackagePurchaseController extends Controller
     {
         return $request->is('m/*')
             || $request->routeIs('mobile.*')
+            || $request->boolean('is_mobile')
             || str_contains(url()->previous(), '/m/');
     }
 

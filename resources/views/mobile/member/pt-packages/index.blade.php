@@ -17,6 +17,10 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 <p class="text-xs text-[#565A66] mt-1 leading-relaxed">
                     Makin banyak sesi yang diambil, makin hemat harga per sesinya. Masa aktif paket PT maksimal sesuai sisa masa aktif membership Anda.
                 </p>
+                <div class="mt-2.5 inline-flex items-center gap-1.5 bg-orange-50 border border-orange-200 text-[#16151A] px-3 py-1 rounded-full">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#FF5722] text-white flex items-center justify-center text-[9px] font-bold">✓</span>
+                    <span class="text-[11px] font-bold text-[#16151A]">1 sesi = {{ (int) \App\Models\Setting::get('pt_session_duration', 60) }} menit</span>
+                </div>
             </div>
             <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#FF5722]/5 blur-xl pointer-events-none"></div>
         </div>
@@ -45,17 +49,17 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         @if($cPhotoCurrent)
                             <img src="{{ $cPhotoCurrent }}" class="w-full h-full object-cover" alt="{{ $currentTrainer->name }}">
                         @else
-                            <div class="w-full h-full flex items-center justify-center text-white font-black text-xs bg-[#FF5722]">
+                            <div class="w-full h-full flex items-center justify-center text-white font-extrabold text-xs bg-[#FF5722]">
                                 {{ substr($coachFirstName, 0, 1) }}
                             </div>
                         @endif
                     </div>
                     <div class="flex-1 min-w-0">
-                        <span class="inline-block text-[9px] font-black uppercase tracking-wider bg-[#FF5722] text-white px-2 py-0.5 rounded-full">
+                        <span class="inline-block text-[9px] font-bold uppercase tracking-wider bg-[#FF5722] text-white px-2 py-0.5 rounded-full">
                             Pelatih Anda
                         </span>
                         <h3 class="font-extrabold text-xs text-[#16151A] truncate mt-0.5">{{ $currentTrainer->name }}</h3>
-                        <p class="text-[10px] text-[#565A66] truncate">Lanjut sesi baru bersama Coach {{ $coachFirstName }}</p>
+                        <p class="text-[10px] text-[#565A66] truncate">Lanjut sesi baru bersama {{ $currentTrainer->name }}</p>
                     </div>
                 </div>
             </div>
@@ -108,7 +112,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <div>
                         <h4 class="font-extrabold text-xs text-[#16151A]">Sisa Masa Aktif Tidak Mencukupi</h4>
                         <p class="text-[11px] text-[#565A66] mt-0.5 leading-relaxed">
-                            Sisa masa aktif membership Anda ({{ $remainingDays }} hari{{ $effectiveEndDate ? ', s.d. '.$effectiveEndDate->translatedFormat('d M Y') : '' }}) kurang dari masa aktif paket PT yang tersedia. Perpanjang atau upgrade membership terlebih dahulu.
+                            Sisa masa aktif membership Anda ({{ $remainingDays }} hari{{ $effectiveEndDate ? ', s.d. '.$effectiveEndDate->locale('id')->translatedFormat('d M Y') : '' }}) kurang dari masa aktif paket PT yang tersedia. Perpanjang atau upgrade membership terlebih dahulu.
                         </p>
                     </div>
                 </div>
@@ -125,7 +129,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <span class="font-extrabold text-emerald-800 shrink-0">Sisa {{ $remainingDays }} Hari</span>
                 </div>
                 <div class="flex items-center justify-between text-[10px] text-emerald-800/80 pl-4">
-                    <span>{{ $effectiveEndDate ? 'Berlaku s.d. '.$effectiveEndDate->translatedFormat('d M Y') : '' }}</span>
+                    <span>{{ $effectiveEndDate ? 'Berlaku s.d. '.$effectiveEndDate->locale('id')->translatedFormat('d M Y') : '' }}</span>
                     <a href="{{ route('mobile.member.packages') }}" class="font-bold text-[#FF5722] hover:underline">Perpanjang</a>
                 </div>
             </div>
