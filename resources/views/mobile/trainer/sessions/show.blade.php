@@ -72,7 +72,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 @if ($member?->avatar_url)
                     <img src="{{ $member->avatar_url }}" alt="{{ $member->name }}" class="w-14 h-14 rounded-2xl object-cover border-2 border-orange-200 shrink-0 shadow-sm">
                 @else
-                    <div class="w-14 h-14 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-extrabold text-xl shrink-0 shadow-inner">
+                    <div class="w-14 h-14 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-extrabold text-xl shrink-0">
                         {{ strtoupper(substr($member->name ?? 'M', 0, 2)) }}
                     </div>
                 @endif
@@ -120,14 +120,14 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
                 <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
                     <span class="text-[10px] uppercase font-bold text-[#565A66] block">Jam Sesi</span>
-                    <span class="font-bold text-[#FF5722] mt-0.5 block font-poppins">
+                    <span class="font-bold text-[#FF5722] mt-0.5 block font-poppins tabular-nums">
                         {{ substr($ptSession->start_time, 0, 5) }} - {{ substr($ptSession->end_time, 0, 5) }} WIB
                     </span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
                     <span class="text-[10px] uppercase font-bold text-[#565A66] block">Durasi</span>
-                    <span class="font-bold text-[#16151A] mt-0.5 block">{{ $durationMinutes }} Menit</span>
+                    <span class="font-bold text-[#16151A] mt-0.5 block tabular-nums">{{ $durationMinutes }} Menit</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
@@ -139,12 +139,12 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             </div>
 
             @if ($activeSessionQuota)
-                <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200/80 text-xs flex items-center justify-between">
+                <div class="p-3.5 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB] text-xs flex items-center justify-between gap-2">
                     <div>
-                        <span class="text-[10px] font-bold text-blue-800 uppercase block">Saldo Kuota Member</span>
-                        <span class="text-[#16151A] font-semibold">Tersisa {{ $activeSessionQuota->remaining_sessions ?? 0 }} sesi dari total {{ $activeSessionQuota->total_sessions ?? 0 }} sesi</span>
+                        <span class="text-[10px] font-bold text-[#565A66] uppercase block">Saldo Kuota Member</span>
+                        <span class="text-[#16151A] font-semibold tabular-nums">Tersisa {{ $activeSessionQuota->remaining_sessions ?? 0 }} sesi dari total {{ $activeSessionQuota->total_sessions ?? 0 }} sesi</span>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold text-[10px]">
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px] shrink-0">
                         {{ $activeSessionQuota->status === 'active' ? 'Aktif' : ucfirst((string) $activeSessionQuota->status) }}
                     </span>
                 </div>
@@ -167,7 +167,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <form method="POST" action="{{ route('mobile.trainer.sessions.confirm', $ptSession) }}" class="flex-1">
                         @csrf
                         <button type="submit"
-                                class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-md shadow-orange-500/20 cursor-pointer">
+                                class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-sm cursor-pointer">
                             Konfirmasi Sesi
                         </button>
                     </form>
