@@ -42,7 +42,7 @@
 
                         @if ($isActive)
                             <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/50 bg-emerald-500/90 px-3 py-1 text-[11px] font-bold text-white shadow-md">
-                                <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-white"></span>
+                                <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
                                 AKTIF
                             </span>
                         @else
@@ -122,7 +122,7 @@
             </div>
 
             <!-- Attendance Summary & History -->
-            <div class="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-xs">
+            <div class="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
                 <div class="mb-5 flex flex-col gap-2 border-b border-[#E5E7EB] pb-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 class="font-poppins text-lg font-bold text-[#16151A]">Riwayat Check-in Saya</h2>

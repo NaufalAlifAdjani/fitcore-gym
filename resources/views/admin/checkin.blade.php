@@ -16,7 +16,7 @@
                 @can('manage-walk-in')
                     <a
                         href="{{ route('admin.walk-in.index') }}"
-                        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#FF5722] px-5 py-2.5 font-inter text-xs font-bold text-white shadow-sm shadow-[#FF5722]/25 transition hover:bg-[#E64A19]"
+                        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#FF5722] px-5 py-2.5 font-inter text-xs font-bold text-white shadow-sm transition hover:bg-[#E64A19]"
                     >
                         <span>+ Catat Tamu Harian (Walk-In)</span>
                     </a>
@@ -59,7 +59,7 @@
                             </div>
                             <input id="hardware-scanner-input" type="text" autocomplete="off" autofocus
                                 placeholder="Tembak QR dengan alat scanner atau masukkan ID Member / ID Trainer / Email / Token..."
-                                class="w-full rounded-xl border border-[#E5E7EB] bg-white py-2.5 pl-10 pr-4 text-sm font-inter text-[#16151A] shadow-xs focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] transition placeholder:text-slate-400" />
+                                class="w-full rounded-xl border border-[#E5E7EB] bg-white py-2.5 pl-10 pr-4 text-sm font-inter text-[#16151A] shadow-sm focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] transition placeholder:text-slate-400" />
                         </div>
                         <button id="btn-submit-hardware" type="submit"
                             class="bg-[#16151A] hover:bg-black text-white px-5 py-2.5 rounded-xl font-inter font-semibold transition text-sm flex items-center justify-center gap-2 cursor-pointer shrink-0">
@@ -205,9 +205,9 @@
                                         <div class="flex items-center gap-3">
                                             @if ($checkIn->member?->avatar_url)
                                                 <img src="{{ $checkIn->member->avatar_url }}" alt="{{ $checkIn->member->name }}"
-                                                    class="h-11 w-11 rounded-full object-cover border-2 border-[#E5E7EB] shrink-0 shadow-xs">
+                                                    class="h-11 w-11 rounded-full object-cover border-2 border-[#E5E7EB] shrink-0 shadow-sm">
                                             @else
-                                                <div class="h-11 w-11 rounded-full bg-orange-50 border border-orange-200 text-[#FF5722] font-poppins font-bold flex items-center justify-center text-xs shrink-0 shadow-xs">
+                                                <div class="h-11 w-11 rounded-full bg-orange-50 border border-orange-200 text-[#FF5722] font-poppins font-bold flex items-center justify-center text-xs shrink-0 shadow-sm">
                                                     {{ strtoupper(substr($checkIn->member->name ?? 'M', 0, 2)) }}
                                                 </div>
                                             @endif
@@ -292,25 +292,25 @@
                 <div class="grid gap-3 sm:grid-cols-2 text-xs font-inter text-[#565A66]">
                     <div class="flex items-start gap-2.5 p-3 rounded-xl bg-[#F6F6F7]">
                         <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-xs">1</span>
+                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-sm">1</span>
                         <span><strong>Alat Scanner Fisik (Rekomendasi):</strong> Tancapkan scanner USB/Wireless, arahkan
                             laser scanner ke layar HP member.</span>
                     </div>
                     <div class="flex items-start gap-2.5 p-3 rounded-xl bg-[#F6F6F7]">
                         <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-xs">2</span>
+                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-sm">2</span>
                         <span><strong>Kamera Webcam:</strong> Berikan izin kamera browser, klik <strong>Mulai
                                 Scanner</strong>, lalu posisikan QR Code di layar.</span>
                     </div>
                     <div class="flex items-start gap-2.5 p-3 rounded-xl bg-[#F6F6F7]">
                         <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-xs">3</span>
+                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-sm">3</span>
                         <span>Sistem otomatis memverifikasi masa aktif membership dan status verifikasi bayar tanpa
                             intervensi manual.</span>
                     </div>
                     <div class="flex items-start gap-2.5 p-3 rounded-xl bg-[#F6F6F7]">
                         <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-xs">4</span>
+                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#FF5722] text-[10px] shadow-sm">4</span>
                         <span>Check-in berlaku maksimal 1x per hari per member. Data langsung masuk ke tabel kehadiran
                             hari ini secara real-time.</span>
                     </div>

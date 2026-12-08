@@ -57,7 +57,7 @@
                     <button
                         type="button"
                         @click="activeTab = 'operational'"
-                        :class="activeTab === 'operational' ? 'bg-white text-[#16151A] shadow-xs' : 'hover:text-[#16151A]'"
+                        :class="activeTab === 'operational' ? 'bg-white text-[#16151A] shadow-sm' : 'hover:text-[#16151A]'"
                         class="px-4 py-2 rounded-xl transition duration-150 cursor-pointer"
                     >
                         Aturan Sesi & QR
@@ -65,7 +65,7 @@
                     <button
                         type="button"
                         @click="activeTab = 'profile'"
-                        :class="activeTab === 'profile' ? 'bg-white text-[#16151A] shadow-xs' : 'hover:text-[#16151A]'"
+                        :class="activeTab === 'profile' ? 'bg-white text-[#16151A] shadow-sm' : 'hover:text-[#16151A]'"
                         class="px-4 py-2 rounded-xl transition duration-150 cursor-pointer"
                     >
                         Profil & Kontak
@@ -73,7 +73,7 @@
                     <button
                         type="button"
                         @click="activeTab = 'banks'"
-                        :class="activeTab === 'banks' ? 'bg-white text-[#16151A] shadow-xs' : 'hover:text-[#16151A]'"
+                        :class="activeTab === 'banks' ? 'bg-white text-[#16151A] shadow-sm' : 'hover:text-[#16151A]'"
                         class="px-4 py-2 rounded-xl transition duration-150 cursor-pointer"
                     >
                         Rekening Bank
@@ -83,7 +83,7 @@
 
             <!-- 2. Flash Notifications -->
             @if (session('success'))
-                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between shadow-xs">
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between shadow-sm">
                     <div class="flex items-center gap-3">
                         <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
@@ -95,7 +95,7 @@
             @endif
 
             @if (session('info'))
-                <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-800 text-sm font-semibold flex items-center justify-between shadow-xs">
+                <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-800 text-sm font-semibold flex items-center justify-between shadow-sm">
                     <div class="flex items-center gap-3">
                         <svg class="w-5 h-5 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
@@ -107,7 +107,7 @@
             @endif
 
             @if ($errors->any())
-                <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm font-semibold flex items-start gap-3 shadow-xs">
+                <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm font-semibold flex items-start gap-3 shadow-sm">
                     <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
                     </svg>
@@ -150,7 +150,7 @@
                                 <label for="change_deadline_hours" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Batas Reschedule / Batal Sesi (Jam) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="change_deadline_hours"
@@ -175,7 +175,7 @@
                                 <label for="min_booking_notice_hours" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Minimal Waktu Booking di Muka (Jam) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="min_booking_notice_hours"
@@ -200,7 +200,7 @@
                                 <label for="session_duration_minutes" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Durasi Standar Sesi (Menit) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="session_duration_minutes"
@@ -227,7 +227,7 @@
                                 <label for="auto_cancel_pending_hours_before" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Batas Auto-cancel Konfirmasi Trainer (Jam) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="auto_cancel_pending_hours_before"
@@ -252,7 +252,7 @@
                                 <label for="qr_token_ttl" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Durasi Refresh Dynamic QR (Detik) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="qr_token_ttl"
@@ -278,7 +278,7 @@
                                 <label for="walk_in_default_price" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Tarif Default Tamu Harian / Walk-In (Rp) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="walk_in_default_price"
