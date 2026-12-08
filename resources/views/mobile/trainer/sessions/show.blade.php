@@ -8,15 +8,15 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
 @php
     $isPending = $ptSession->status === \App\Enums\PtSessionStatus::Pending;
-    $isConfirmed = $ptSession->status === \App\Enums\PtSessionStatus::Confirmed;
-    $isDone = in_array($ptSession->status, [\App\Enums\PtSessionStatus::Completed, \App\Enums\PtSessionStatus::Done]);
+    $isConfirmed = in_array($ptSession->status, [\App\Enums\PtSessionStatus::Confirmed, \App\Enums\PtSessionStatus::Scheduled], true);
+    $isDone = in_array($ptSession->status, [\App\Enums\PtSessionStatus::Completed, \App\Enums\PtSessionStatus::Done], true);
     $isCancelled = $ptSession->status === \App\Enums\PtSessionStatus::Cancelled;
     $member = $ptSession->member;
     $memberProfile = $member?->memberProfile;
-    $cleanPhone = preg_replace('/[^0-9]/', '', (string) ($member?->phone ?? ''));
-    if ($cleanPhone && str_starts_with($cleanPhone, '0')) {
-        $cleanPhone = '62' . substr($cleanPhone, 1);
-    }
+    $activeSessionQuota = $ptSession->quota ?? $ptSession->memberPtQuota;
+    $durationMinutes = ($ptSession->start_time && $ptSession->end_time)
+        ? max(1, \Carbon\Carbon::parse($ptSession->start_time)->diffInMinutes(\Carbon\Carbon::parse($ptSession->end_time)))
+        : (int) config('pt_booking.session_duration_minutes', 60);
 @endphp
 
 <x-layouts.mobile-trainer title="Detail Sesi Klien - FitCore Coach" active="sessions">
@@ -26,13 +26,13 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         <div class="flex items-center justify-between pb-1">
             <div class="flex items-center gap-3">
                 <a href="{{ route('mobile.trainer.sessions.index') }}"
-                   class="w-9 h-9 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#16151A] hover:bg-gray-50 transition shadow-2xs">
+                   class="w-9 h-9 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#16151A] hover:bg-gray-50 transition shadow-sm">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
                 </a>
                 <div>
-                    <h1 class="text-xl font-black font-poppins text-[#16151A] tracking-tight">Detail Sesi Latihan</h1>
+                    <h1 class="text-xl font-extrabold font-poppins text-[#16151A] tracking-tight">Detail Sesi Latihan</h1>
                     <p class="text-[11px] font-semibold text-[#565A66]">ID Sesi #{{ str_pad($ptSession->id, 5, '0', STR_PAD_LEFT) }}</p>
                 </div>
             </div>
@@ -59,12 +59,23 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
         <!-- 2. Kartu Identitas Klien / Member -->
         <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-3">
-            <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Profil Klien Latihan</span>
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66]">Profil Klien Latihan</span>
+                @if ($member)
+                    <a href="{{ route('mobile.trainer.clients.show', $member->id) }}" class="text-[11px] font-bold text-[#FF5722] hover:underline">
+                        Lihat Riwayat Klien
+                    </a>
+                @endif
+            </div>
 
             <div class="flex items-center gap-3.5">
-                <div class="w-14 h-14 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-black text-xl shrink-0 shadow-inner">
-                    {{ strtoupper(substr($member->name ?? 'M', 0, 2)) }}
-                </div>
+                @if ($member?->avatar_url)
+                    <img src="{{ $member->avatar_url }}" alt="{{ $member->name }}" class="w-14 h-14 rounded-2xl object-cover border-2 border-orange-200 shrink-0 shadow-sm">
+                @else
+                    <div class="w-14 h-14 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-extrabold text-xl shrink-0 shadow-inner">
+                        {{ strtoupper(substr($member->name ?? 'M', 0, 2)) }}
+                    </div>
+                @endif
 
                 <div class="flex-1 min-w-0">
                     <h3 class="text-base font-extrabold font-poppins text-[#16151A] truncate tracking-tight">
@@ -78,20 +89,17 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         <span class="truncate">{{ $member->email ?? '-' }}</span>
                     </div>
 
-                    <div class="flex items-center gap-2 mt-2">
+                    <div class="flex flex-wrap items-center gap-2 mt-2">
                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-[#565A66] border border-[#E5E7EB]">
                             ID: {{ $memberProfile->member_code ?? ('MEM-' . str_pad($member->id ?? 0, 5, '0', STR_PAD_LEFT)) }}
                         </span>
-                        @if ($cleanPhone)
-                            <a href="https://wa.me/{{ $cleanPhone }}?text=Halo%20{{ urlencode($member->name ?? 'Member') }},%20saya%20Coach%20{{ urlencode($ptSession->trainer->name ?? '') }}%20dari%20FitCore%20Gym"
-                               target="_blank"
-                               rel="noopener noreferrer"
-                               class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
-                                <svg class="w-3 h-3 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.699c.974.554 1.769.82 2.796.82 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.766-5.768-5.766zm9.969 5.766c0 5.508-4.462 9.969-9.969 9.969-1.758 0-3.417-.463-4.871-1.272l-5.16 1.353 1.378-5.034c-.9-1.517-1.416-3.292-1.416-5.016 0-5.508 4.462-9.969 9.969-9.969 5.507 0 9.969 4.461 9.969 9.969z"/>
-                                </svg>
-                                <span>WhatsApp Klien</span>
-                            </a>
+                        @if ($member)
+                            <x-whatsapp-contact-button
+                                :user="$member"
+                                label="WhatsApp Klien"
+                                size="xs"
+                                :message="'Halo ' . ($member->name ?? 'Member') . ', saya Coach ' . ($ptSession->trainer->name ?? '') . ' dari FitCore Gym'"
+                            />
                         @endif
                     </div>
                 </div>
@@ -106,7 +114,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
                     <span class="text-[10px] uppercase font-bold text-[#565A66] block">Hari &amp; Tanggal</span>
                     <span class="font-bold text-[#16151A] mt-0.5 block font-poppins">
-                        {{ \Carbon\Carbon::parse($ptSession->session_date)->translatedFormat('l, d M Y') }}
+                        {{ \Carbon\Carbon::parse($ptSession->session_date)->locale('id')->translatedFormat('l, d M Y') }}
                     </span>
                 </div>
 
@@ -119,25 +127,25 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
                 <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
                     <span class="text-[10px] uppercase font-bold text-[#565A66] block">Durasi</span>
-                    <span class="font-bold text-[#16151A] mt-0.5 block">60 Menit</span>
+                    <span class="font-bold text-[#16151A] mt-0.5 block">{{ $durationMinutes }} Menit</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
                     <span class="text-[10px] uppercase font-bold text-[#565A66] block">Paket PT</span>
                     <span class="font-bold text-[#16151A] mt-0.5 block truncate">
-                        {{ $ptSession->quota->ptPackage->name ?? 'Paket Sesi PT' }}
+                        {{ $activeSessionQuota?->ptPackage?->name ?? 'Paket Sesi PT' }}
                     </span>
                 </div>
             </div>
 
-            @if ($ptSession->quota)
+            @if ($activeSessionQuota)
                 <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200/80 text-xs flex items-center justify-between">
                     <div>
                         <span class="text-[10px] font-bold text-blue-800 uppercase block">Saldo Kuota Member</span>
-                        <span class="text-[#16151A] font-semibold">Tersisa {{ $ptSession->quota->remaining_sessions ?? 0 }} sesi dari total {{ $ptSession->quota->total_sessions ?? 0 }} sesi</span>
+                        <span class="text-[#16151A] font-semibold">Tersisa {{ $activeSessionQuota->remaining_sessions ?? 0 }} sesi dari total {{ $activeSessionQuota->total_sessions ?? 0 }} sesi</span>
                     </div>
                     <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold text-[10px]">
-                        Aktif
+                        {{ $activeSessionQuota->status === 'active' ? 'Aktif' : ucfirst((string) $activeSessionQuota->status) }}
                     </span>
                 </div>
             @endif
@@ -175,12 +183,32 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 </div>
                 <p class="text-xs text-[#565A66]">Jadwal ini sudah terdaftar dalam agenda resmi. Pastikan Anda hadir tepat waktu di area gym.</p>
             </div>
+        @elseif ($isDone)
+            <div class="bg-white border border-blue-200 rounded-2xl p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-2">
+                <div class="flex items-center gap-2 text-blue-800 font-bold text-xs">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>Sesi Telah Selesai</span>
+                </div>
+                <p class="text-xs text-[#565A66]">
+                    Sesi latihan ini telah selesai dan tercatat dalam riwayat komisi Anda.
+                    @if ($ptSession->completed_at)
+                        (Diselesaikan: {{ $ptSession->completed_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB)
+                    @endif
+                </p>
+            </div>
+        @elseif ($isCancelled)
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-1.5">
+                <span class="block text-xs font-bold text-gray-700">Sesi Dibatalkan</span>
+                <p class="text-xs text-[#565A66]">Sesi latihan ini telah dibatalkan dan kuota member telah dikembalikan.</p>
+            </div>
         @endif
 
         <!-- 5. Modal Konfirmasi Penolakan Sesi -->
         <div x-show="showRejectModal"
              x-cloak
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"

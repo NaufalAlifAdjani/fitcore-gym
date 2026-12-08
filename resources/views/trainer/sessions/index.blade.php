@@ -25,10 +25,10 @@
                     <button 
                         type="button" 
                         wire:click="goToToday"
-                        class="px-5 py-2 text-sm font-semibold text-[#16151A] bg-white border border-[#E5E7EB] rounded-full hover:border-[#FF5722] hover:text-[#FF5722] active:bg-gray-100 transition shadow-2xs cursor-pointer"
-                        title="Hari Ini (Today)"
+                        class="px-5 py-2 text-sm font-semibold text-[#16151A] bg-white border border-[#E5E7EB] rounded-full hover:border-[#FF5722] hover:text-[#FF5722] active:bg-gray-100 transition shadow-sm cursor-pointer"
+                        title="Kembali ke Hari Ini"
                     >
-                        Today
+                        Hari Ini
                     </button>
 
                     <!-- Prev Arrow -->
@@ -58,11 +58,11 @@
                     <!-- Month, Week, or Day Title -->
                     <h2 class="text-xl sm:text-2xl font-bold text-[#16151A] tracking-tight ml-2 font-['Poppins']">
                         @if($view === 'week')
-                            {{ $this->weekDays[0]->format('M j') }} &ndash; {{ $this->weekDays[6]->format('M j, Y') }}
+                            {{ $this->weekDays[0]->locale('id')->translatedFormat('d M') }} &ndash; {{ $this->weekDays[6]->locale('id')->translatedFormat('d M Y') }}
                         @elseif($view === 'day')
-                            {{ \Carbon\Carbon::parse($date)->format('l, F j, Y') }}
+                            {{ \Carbon\Carbon::parse($date)->locale('id')->translatedFormat('l, d F Y') }}
                         @else
-                            {{ \Carbon\Carbon::parse($date)->format('F Y') }}
+                            {{ \Carbon\Carbon::parse($date)->locale('id')->translatedFormat('F Y') }}
                         @endif
                     </h2>
                 </div>
@@ -74,9 +74,9 @@
                     <button 
                         type="button" 
                         @click="open = !open"
-                        class="px-4 py-2 text-sm font-semibold text-[#16151A] bg-white border border-[#E5E7EB] rounded-full hover:border-[#FF5722] flex items-center gap-2 shadow-2xs transition cursor-pointer"
+                        class="px-4 py-2 text-sm font-semibold text-[#16151A] bg-white border border-[#E5E7EB] rounded-full hover:border-[#FF5722] flex items-center gap-2 shadow-sm transition cursor-pointer"
                     >
-                        <span class="capitalize">{{ $view === 'month' ? 'Month' : ($view === 'week' ? 'Week' : 'Day') }}</span>
+                        <span>{{ $view === 'month' ? 'Bulan' : ($view === 'week' ? 'Minggu' : 'Hari') }}</span>
                         <svg class="w-4 h-4 text-[#565A66] transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
@@ -90,7 +90,7 @@
                             @click="open = false"
                             class="w-full text-left px-4 py-2 text-sm font-medium transition hover:bg-gray-50 flex items-center justify-between cursor-pointer {{ $view === 'day' ? 'text-[#FF5722] font-bold bg-[#FF5722]/10' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
-                            <span>Day</span>
+                            <span>Hari</span>
                             @if($view === 'day')
                                 <svg class="w-4 h-4 text-[#FF5722]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             @endif
@@ -101,7 +101,7 @@
                             @click="open = false"
                             class="w-full text-left px-4 py-2 text-sm font-medium transition hover:bg-gray-50 flex items-center justify-between cursor-pointer {{ $view === 'week' ? 'text-[#FF5722] font-bold bg-[#FF5722]/10' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
-                            <span>Week</span>
+                            <span>Minggu</span>
                             @if($view === 'week')
                                 <svg class="w-4 h-4 text-[#FF5722]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             @endif
@@ -112,7 +112,7 @@
                             @click="open = false"
                             class="w-full text-left px-4 py-2 text-sm font-medium transition hover:bg-gray-50 flex items-center justify-between cursor-pointer {{ $view === 'month' ? 'text-[#FF5722] font-bold bg-[#FF5722]/10' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
-                            <span>Month</span>
+                            <span>Bulan</span>
                             @if($view === 'month')
                                 <svg class="w-4 h-4 text-[#FF5722]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             @endif
@@ -121,7 +121,7 @@
                 </div>
 
                     <!-- View Segmented Switcher (Calendar / Task) -->
-                    <div class="inline-flex items-center rounded-full border border-[#E5E7EB] p-1 bg-gray-100 shadow-2xs">
+                    <div class="inline-flex items-center rounded-full border border-[#E5E7EB] p-1 bg-gray-100 shadow-sm">
                         <button 
                             type="button" 
                             wire:click="setMode('calendar')"
@@ -154,7 +154,7 @@
                     <!-- Header Tasks & Filter Tabs -->
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-[#E5E7EB]">
                         <div>
-                            <h3 class="text-xl font-bold text-[#16151A] font-heading">Daftar Sesi Latihan</h3>
+                            <h3 class="text-xl font-bold text-[#16151A] font-poppins">Daftar Sesi Latihan</h3>
                             <p class="text-xs text-[#565A66] mt-0.5">Kelola status dan konfirmasi jadwal sesi member</p>
                         </div>
 
@@ -167,7 +167,7 @@
                                 class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer {{ $taskStatusFilter === 'all' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                             >
                                 <span>Semua</span>
-                                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $taskStatusFilter === 'all' ? 'bg-white/20 text-white' : 'bg-gray-200 text-[#565A66]' }}">
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $taskStatusFilter === 'all' ? 'bg-white/20 text-white' : 'bg-gray-200 text-[#565A66]' }}">
                                     {{ $this->taskStatusCounts['all'] }}
                                 </span>
                             </button>
@@ -179,7 +179,7 @@
                                 class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer {{ $taskStatusFilter === 'pending' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                             >
                                 <span>Menunggu</span>
-                                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $taskStatusFilter === 'pending' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700 font-bold' }}">
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $taskStatusFilter === 'pending' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700 font-bold' }}">
                                     {{ $this->taskStatusCounts['pending'] }}
                                 </span>
                             </button>
@@ -191,7 +191,7 @@
                                 class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer {{ $taskStatusFilter === 'confirmed' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                             >
                                 <span>Terkonfirmasi</span>
-                                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $taskStatusFilter === 'confirmed' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700 font-bold' }}">
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $taskStatusFilter === 'confirmed' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700 font-bold' }}">
                                     {{ $this->taskStatusCounts['confirmed'] }}
                                 </span>
                             </button>
@@ -203,7 +203,7 @@
                                 class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer {{ $taskStatusFilter === 'completed' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                             >
                                 <span>Selesai</span>
-                                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $taskStatusFilter === 'completed' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-700 font-bold' }}">
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $taskStatusFilter === 'completed' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-700 font-bold' }}">
                                     {{ $this->taskStatusCounts['completed'] }}
                                 </span>
                             </button>
@@ -215,7 +215,7 @@
                                 class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer {{ $taskStatusFilter === 'cancelled' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                             >
                                 <span>Dibatalkan</span>
-                                <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $taskStatusFilter === 'cancelled' ? 'bg-white/20 text-white' : 'bg-zinc-200 text-zinc-700 font-bold' }}">
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $taskStatusFilter === 'cancelled' ? 'bg-white/20 text-white' : 'bg-zinc-200 text-zinc-700 font-bold' }}">
                                     {{ $this->taskStatusCounts['cancelled'] }}
                                 </span>
                             </button>
@@ -249,7 +249,7 @@
                                 <div class="space-y-3">
                                     <!-- Date Header (e.g. Thu, Oct 22) -->
                                     <div class="flex items-center gap-2">
-                                        <div class="text-xs sm:text-sm font-bold text-[#16151A] uppercase tracking-wider font-heading">
+                                        <div class="text-xs sm:text-sm font-bold text-[#16151A] uppercase tracking-wider font-poppins">
                                             {{ $taskDate }}
                                         </div>
                                         <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-[#565A66]">
@@ -265,15 +265,19 @@
                                             @endphp
                                             <div 
                                                 wire:key="task-session-{{ $taskSession->id }}"
-                                                class="flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#FF5722]/50 hover:shadow-md transition-all duration-200 group shadow-2xs"
+                                                class="flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#FF5722]/50 hover:shadow-md transition-all duration-200 group shadow-sm"
                                             >
                                                 <div>
                                                     <!-- Top Card Row: Member Info & Badge -->
                                                     <div class="flex items-start justify-between gap-3 mb-3">
                                                         <div class="flex items-center gap-2.5 min-w-0">
-                                                            <div class="w-8 h-8 rounded-full bg-[#FF5722]/10 text-[#FF5722] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#FF5722] group-hover:text-white transition-colors duration-200">
-                                                                {{ strtoupper(substr($taskSession->member->name ?? 'M', 0, 1)) }}
-                                                            </div>
+                                                            @if ($taskSession->member?->avatar_url)
+                                                                <img src="{{ $taskSession->member->avatar_url }}" alt="{{ $taskSession->member->name }}" class="w-8 h-8 rounded-full object-cover shrink-0 border border-[#E5E7EB]">
+                                                            @else
+                                                                <div class="w-8 h-8 rounded-full bg-[#FF5722]/10 text-[#FF5722] flex items-center justify-center font-bold text-xs shrink-0 group-hover:bg-[#FF5722] group-hover:text-white transition-colors duration-200">
+                                                                    {{ strtoupper(substr($taskSession->member->name ?? 'M', 0, 1)) }}
+                                                                </div>
+                                                            @endif
                                                             <div class="min-w-0">
                                                                 <h4 class="text-sm font-bold text-[#16151A] group-hover:text-[#FF5722] transition truncate">
                                                                     Sesi PT &bull; {{ $taskSession->member->name }}
@@ -336,7 +340,7 @@
                             <div class="min-w-[640px] md:min-w-0">
                                 <!-- Day Names Header Row (SUN, MON, TUE, WED, THU, FRI, SAT) -->
                                 <div class="grid grid-cols-7 border-b border-[#E5E7EB] bg-white">
-                                    @foreach(['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as $dayHeader)
+                                    @foreach(['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'] as $dayHeader)
                                         <div class="text-[11px] font-semibold text-[#565A66] uppercase tracking-wider text-center py-2.5">
                                             {{ $dayHeader }}
                                         </div>
@@ -372,9 +376,9 @@
                                                         {{ $gridDate->day }}
                                                     </div>
                                                 @elseif($isFirstOfMonth)
-                                                    <!-- 1st of Month: "Oct 1" format -->
+                                                    <!-- 1st of Month: "01 Okt" format -->
                                                     <div class="text-xs sm:text-sm font-semibold {{ $isCurrentMonth ? 'text-[#16151A]' : 'text-gray-400' }}">
-                                                        {{ $gridDate->format('M j') }}
+                                                        {{ $gridDate->locale('id')->translatedFormat('d M') }}
                                                     </div>
                                                 @else
                                                     <div class="text-xs sm:text-sm {{ $isCurrentMonth ? 'text-[#16151A] font-medium' : 'text-gray-400 font-normal' }}">
@@ -389,14 +393,15 @@
                                                     @php
                                                         $chipStyle = match($sessionItem->status) {
                                                             \App\Enums\PtSessionStatus::Pending => 'bg-amber-100 text-amber-900 border border-amber-300 font-medium',
-                                                            \App\Enums\PtSessionStatus::Confirmed => 'bg-emerald-600 text-white font-medium',
+                                                            \App\Enums\PtSessionStatus::Confirmed, \App\Enums\PtSessionStatus::Scheduled => 'bg-emerald-600 text-white font-medium',
+                                                            \App\Enums\PtSessionStatus::InProgress => 'bg-indigo-600 text-white font-medium',
+                                                            \App\Enums\PtSessionStatus::Completed, \App\Enums\PtSessionStatus::Done => 'bg-blue-100 text-blue-800 border border-blue-200 font-medium',
                                                             \App\Enums\PtSessionStatus::Cancelled => 'bg-gray-100 text-gray-400 line-through font-medium',
-                                                            default => 'bg-gray-100 text-gray-700 font-medium',
                                                         };
                                                         $startTimeFormatted = \Carbon\Carbon::parse($sessionItem->start_time)->format('H:i');
                                                     @endphp
                                                     <div 
-                                                        class="text-[10px] sm:text-[11px] leading-tight px-1.5 py-0.5 rounded truncate shadow-2xs {{ $chipStyle }}"
+                                                        class="text-[10px] sm:text-[11px] leading-tight px-1.5 py-0.5 rounded truncate shadow-sm {{ $chipStyle }}"
                                                         title="{{ $startTimeFormatted }} - {{ $sessionItem->member->name }} ({{ $sessionItem->status->label() }})"
                                                     >
                                                         <span class="font-bold whitespace-nowrap">{{ $startTimeFormatted }}</span>
@@ -406,7 +411,7 @@
 
                                                 @if($daySessions->count() > 2)
                                                     <div class="text-[10px] text-[#565A66] font-semibold px-1">
-                                                        +{{ $daySessions->count() - 2 }} more
+                                                        +{{ $daySessions->count() - 2 }} lainnya
                                                     </div>
                                                 @endif
                                             </div>
@@ -458,17 +463,20 @@
                                         type="button"
                                         wire:key="mobile-week-strip-{{ $wDateString }}"
                                         wire:click="goToDate('{{ $wDateString }}')"
-                                        class="flex flex-col items-center justify-center py-2 px-0.5 rounded-xl transition cursor-pointer select-none {{ $isSelected ? 'bg-[#FF5722] text-white shadow-xs font-bold' : ($isToday ? 'bg-white text-[#FF5722] font-semibold border border-[#FF5722]/40 shadow-2xs' : 'text-[#565A66] hover:bg-white') }}"
+                                        class="flex flex-col items-center justify-center py-2 px-0.5 rounded-xl transition cursor-pointer select-none {{ $isSelected ? 'bg-[#FF5722] text-white shadow-xs font-bold' : ($isToday ? 'bg-white text-[#FF5722] font-semibold border border-[#FF5722]/40 shadow-sm' : 'text-[#565A66] hover:bg-white') }}"
                                     >
-                                        <span class="text-[10px] uppercase tracking-wider {{ $isSelected ? 'text-white/80' : 'text-[#565A66]' }}">{{ $wDate->format('D') }}</span>
+                                        <span class="text-[10px] uppercase tracking-wider {{ $isSelected ? 'text-white/80' : 'text-[#565A66]' }}">{{ $wDate->locale('id')->translatedFormat('D') }}</span>
                                         <span class="text-sm font-bold mt-0.5">{{ $wDate->day }}</span>
                                         <!-- Session dot indicator -->
                                         <div class="flex items-center gap-0.5 mt-1 h-1.5">
                                             @if($hasPending)
+                                                <span class="w-1.5 h-1.5 rounded-full {{ $isSelected ? 'bg-white' : 'bg-amber-500' }}"></span>
                                             @endif
                                             @if($hasConfirmed)
+                                                <span class="w-1.5 h-1.5 rounded-full {{ $isSelected ? 'bg-white/90' : 'bg-emerald-500' }}"></span>
                                             @endif
                                             @if(!$hasPending && !$hasConfirmed && $daySessions->isNotEmpty())
+                                                <span class="w-1.5 h-1.5 rounded-full {{ $isSelected ? 'bg-white/70' : 'bg-blue-500' }}"></span>
                                             @endif
                                         </div>
                                     </button>
@@ -479,11 +487,11 @@
                             @php
                                 $weekSelectedDaySessions = $this->monthSessions->get($date) ?? collect();
                             @endphp
-                            <div class="rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden shadow-2xs">
+                            <div class="rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden shadow-sm">
                                 <div class="px-4 py-3 bg-gray-50/70 border-b border-[#E5E7EB] flex items-center justify-between">
                                     <div>
                                         <h4 class="text-sm font-bold text-[#16151A] font-['Poppins']">
-                                            {{ \Carbon\Carbon::parse($date)->translatedFormat('l, d F Y') }}
+                                            {{ \Carbon\Carbon::parse($date)->locale('id')->translatedFormat('l, d F Y') }}
                                         </h4>
                                         <p class="text-[11px] text-[#565A66]">Daftar sesi personal trainer pada hari ini</p>
                                     </div>
@@ -498,11 +506,14 @@
                                             $statusEnum = $session->status;
                                             $classes = $statusEnum->badgeClasses();
                                         @endphp
-                                        <div wire:key="week-mobile-agenda-session-{{ $session->id }}" class="flex flex-col gap-2.5 p-3 rounded-2xl border border-[#E5E7EB] bg-white shadow-2xs">
+                                        <div wire:key="week-mobile-agenda-session-{{ $session->id }}" class="flex flex-col gap-2.5 p-3 rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
                                             <div class="flex items-start gap-3 min-w-0">
+                                                @php
+                                                    $memberAvatarUrl = $session->member?->avatar_url;
+                                                @endphp
                                                 <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-[#565A66] text-xs overflow-hidden shrink-0 border border-[#E5E7EB]">
-                                                    @if($session->member->memberProfile?->photo_path)
-                                                        <img src="{{ asset('storage/' . $session->member->memberProfile->photo_path) }}" class="w-full h-full object-cover">
+                                                    @if($memberAvatarUrl)
+                                                        <img src="{{ $memberAvatarUrl }}" alt="{{ $session->member->name }}" class="w-full h-full object-cover">
                                                     @else
                                                         {{ strtoupper(substr($session->member->name, 0, 2)) }}
                                                     @endif
@@ -560,7 +571,7 @@
                                     <div class="min-w-[700px] md:min-w-0">
                                         <!-- Day Names Header Row -->
                                         <div class="grid grid-cols-7 border-b border-[#E5E7EB] bg-white">
-                                            @foreach(['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as $dayHeader)
+                                            @foreach(['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'] as $dayHeader)
                                                 <div class="text-[11px] font-semibold text-[#565A66] uppercase tracking-wider text-center py-2.5">
                                                     {{ $dayHeader }}
                                                 </div>
@@ -607,7 +618,7 @@
                                                                 $endTimeFormatted = \Carbon\Carbon::parse($sessionItem->end_time)->format('H:i');
                                                             @endphp
                                                             <div 
-                                                                class="text-[10px] leading-tight p-1.5 rounded-lg shadow-2xs {{ $chipStyle }}"
+                                                                class="text-[10px] leading-tight p-1.5 rounded-lg shadow-sm {{ $chipStyle }}"
                                                                 title="{{ $sessionItem->time_range }} - {{ $sessionItem->member->name }}"
                                                             >
                                                                 <div class="font-bold whitespace-nowrap">{{ $startTimeFormatted }} - {{ $endTimeFormatted }}</div>
@@ -658,11 +669,14 @@
                                             $statusEnum = $session->status;
                                             $classes = $statusEnum->badgeClasses();
                                         @endphp
-                                        <div wire:key="day-session-{{ $session->id }}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl border border-[#E5E7EB] bg-white hover:bg-gray-50/60 transition shadow-2xs sm:shadow-none">
+                                        <div wire:key="day-session-{{ $session->id }}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl border border-[#E5E7EB] bg-white hover:bg-gray-50/60 transition shadow-sm sm:shadow-none">
                                             <div class="flex items-center gap-3.5 min-w-0">
+                                                @php
+                                                    $dayMemberAvatarUrl = $session->member?->avatar_url;
+                                                @endphp
                                                 <div class="w-11 h-11 rounded-full bg-gray-100 flex items-center justify-center font-bold text-[#565A66] text-sm overflow-hidden shrink-0 border border-[#E5E7EB]">
-                                                    @if($session->member->memberProfile?->photo_path)
-                                                        <img src="{{ asset('storage/' . $session->member->memberProfile->photo_path) }}" class="w-full h-full object-cover">
+                                                    @if($dayMemberAvatarUrl)
+                                                        <img src="{{ $dayMemberAvatarUrl }}" alt="{{ $session->member->name }}" class="w-full h-full object-cover">
                                                     @else
                                                         {{ strtoupper(substr($session->member->name, 0, 2)) }}
                                                     @endif
@@ -689,7 +703,7 @@
                                                             type="button" 
                                                             wire:click="rejectSession({{ $session->id }})"
                                                             wire:loading.attr="disabled"
-                                                            class="w-full sm:w-auto px-3.5 py-1.5 bg-gray-100 hover:bg-rose-50 hover:text-rose-600 text-[#565A66] font-semibold rounded-xl text-xs transition cursor-pointer border border-[#E5E7EB] shadow-2xs text-center"
+                                                            class="w-full sm:w-auto px-3.5 py-1.5 bg-gray-100 hover:bg-rose-50 hover:text-rose-600 text-[#565A66] font-semibold rounded-xl text-xs transition cursor-pointer border border-[#E5E7EB] shadow-sm text-center"
                                                         >
                                                             Tolak
                                                         </button>
@@ -702,10 +716,19 @@
                                                             Terima
                                                         </button>
                                                     </div>
-                                                @elseif($statusEnum === \App\Enums\PtSessionStatus::Confirmed)
+                                                @elseif($statusEnum === \App\Enums\PtSessionStatus::Confirmed || $statusEnum === \App\Enums\PtSessionStatus::Scheduled)
                                                     <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold rounded-xl text-xs w-full sm:w-auto">
                                                         <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                                         Terkonfirmasi
+                                                    </span>
+                                                @elseif($statusEnum === \App\Enums\PtSessionStatus::InProgress)
+                                                    <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold rounded-xl text-xs w-full sm:w-auto">
+                                                        Berlangsung
+                                                    </span>
+                                                @elseif($statusEnum === \App\Enums\PtSessionStatus::Completed || $statusEnum === \App\Enums\PtSessionStatus::Done)
+                                                    <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 border border-blue-200 font-semibold rounded-xl text-xs w-full sm:w-auto">
+                                                        <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                        Selesai
                                                     </span>
                                                 @elseif($statusEnum === \App\Enums\PtSessionStatus::Cancelled)
                                                     <span class="inline-flex items-center justify-center px-3 py-1 bg-zinc-100 text-zinc-500 border border-zinc-200 font-medium rounded-xl text-xs w-full sm:w-auto">

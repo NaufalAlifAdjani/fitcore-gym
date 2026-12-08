@@ -108,8 +108,12 @@ class AutoRedirectMobile
                 return redirect()->route('mobile.trainer.sessions.index');
             }
 
+            if (preg_match('#^trainer/klien-saya/(\d+)$#', $request->path(), $matches)) {
+                return redirect()->route('mobile.trainer.clients.show', array_merge(['member' => $matches[1]], $query));
+            }
+
             if ($request->is('trainer/klien-saya') || $request->is('trainer/clients*')) {
-                return redirect()->route('mobile.trainer.clients.index');
+                return redirect()->route('mobile.trainer.clients.index', $query);
             }
 
             if ($request->is('trainer/pendapatan-komisi') || $request->is('trainer/commissions*')) {
@@ -254,6 +258,10 @@ class AutoRedirectMobile
 
             if ($request->is('m/trainer/sessions') || $request->is('m/trainer/sessions/*')) {
                 return redirect()->route('trainer.sessions.index', $query);
+            }
+
+            if (preg_match('#^m/trainer/clients/(\d+)$#', $request->path(), $matches)) {
+                return redirect()->route('trainer.clients.show', array_merge(['member' => $matches[1]], $query));
             }
 
             if ($request->is('m/trainer/clients') || $request->is('m/trainer/clients/*')) {

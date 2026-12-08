@@ -398,7 +398,8 @@ Route::prefix('m/trainer')->name('mobile.trainer.')->middleware(['auth', 'role:t
     Route::get('/sessions/{ptSession}', [TrainerDashboardController::class, 'mobileSessionShow'])->name('sessions.show');
     Route::post('/sessions/{ptSession}/confirm', [TrainerDashboardController::class, 'confirmSession'])->name('sessions.confirm');
     Route::post('/sessions/{ptSession}/reject', [TrainerDashboardController::class, 'rejectSession'])->name('sessions.reject');
-    Route::get('/clients', [TrainerDashboardController::class, 'mobileClientsIndex'])->name('clients.index');
+    Route::get('/clients', [TrainerClientController::class, 'index'])->name('clients.index');
+    Route::get('/clients/{member}', [TrainerClientController::class, 'show'])->whereNumber('member')->name('clients.show');
     Route::get('/commissions', [TrainerCommissionController::class, 'index'])->name('commissions.index');
     Route::get('/profile', [TrainerDashboardController::class, 'mobileProfileIndex'])->name('profile.index');
 });

@@ -32,7 +32,7 @@
                     <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">PT Aktif</span>
                 </div>
                 <h1 class="font-poppins font-extrabold text-2xl sm:text-3xl text-[#16151A] tracking-tight leading-tight">
-                    Coach {{ $trainer->name }} 👋
+                    {{ str_starts_with($trainer->name, 'Coach') ? $trainer->name : 'Coach ' . $trainer->name }} 👋
                 </h1>
             </div>
             <p class="font-inter text-xs text-[#565A66] leading-relaxed">
@@ -60,7 +60,7 @@
                 </div>
 
                 <div class="mt-3">
-                    <div class="font-poppins text-2xl font-black text-[#16151A]">
+                    <div class="font-poppins text-2xl font-extrabold text-[#16151A]">
                         {{ $todaySessionsCount }}
                     </div>
                 </div>
@@ -82,14 +82,17 @@
                 </div>
 
                 <div class="mt-3">
-                    <div class="font-poppins text-2xl font-black text-[#16151A]">
+                    <div class="font-poppins text-2xl font-extrabold text-[#16151A]">
                         {{ $completedSessions ?? 0 }}
                     </div>
                 </div>
             </div>
 
+            @php
+                $pendingCount = $pendingSessionsCount ?? $pendingSessions->count();
+            @endphp
             <!-- Card 3: Permintaan Pending (Butuh Respon) -->
-            <div class="rounded-2xl bg-white p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] border {{ $pendingSessions->count() > 0 ? 'border-amber-300 ring-2 ring-amber-100' : 'border-[#E5E7EB]' }} flex flex-col justify-between">
+            <div class="rounded-2xl bg-white p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] border {{ $pendingCount > 0 ? 'border-amber-300 ring-2 ring-amber-100' : 'border-[#E5E7EB]' }} flex flex-col justify-between">
                 <div class="flex items-center gap-2.5">
                     <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -103,8 +106,8 @@
                 </div>
 
                 <div class="mt-3">
-                    <div class="font-poppins text-2xl font-black text-amber-600">
-                        {{ $pendingSessions->count() }}
+                    <div class="font-poppins text-2xl font-extrabold text-amber-600">
+                        {{ $pendingCount }}
                     </div>
                 </div>
             </div>
@@ -124,7 +127,7 @@
                 </div>
 
                 <div class="mt-3">
-                    <div class="font-poppins text-lg font-black text-[#FF5722] truncate">
+                    <div class="font-poppins text-lg font-extrabold text-[#FF5722] truncate">
                         Rp {{ number_format($estimatedCommission, 0, ',', '.') }}
                     </div>
                 </div>
@@ -135,15 +138,20 @@
         <div class="space-y-3">
             <div class="flex items-center justify-between">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5 font-poppins">
-                    Permintaan Masuk ({{ $pendingSessions->count() }})
+                    Permintaan Masuk ({{ $pendingCount }})
                 </h3>
+                @if ($pendingCount > $pendingSessions->count())
+                    <a href="{{ route('mobile.trainer.sessions.index', ['m' => 'tasks', 'status' => 'pending']) }}" class="text-xs text-[#FF5722] font-bold hover:underline">
+                        Lihat Semua
+                    </a>
+                @endif
             </div>
 
             @forelse ($pendingSessions as $pending)
                 <div class="p-4 rounded-2xl bg-white border border-amber-200/80 space-y-3 shadow-[0_4px_12px_rgba(0,0,0,0.04)] relative">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-[#16151A]">
-                            {{ \Carbon\Carbon::parse($pending->session_date)->translatedFormat('l, d M Y') }}
+                            {{ \Carbon\Carbon::parse($pending->session_date)->locale('id')->translatedFormat('l, d M Y') }}
                         </span>
                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#FF5722] border border-orange-200">
                             {{ substr($pending->start_time, 0, 5) }} - {{ substr($pending->end_time, 0, 5) }} WIB
@@ -151,15 +159,19 @@
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0 border border-amber-200">
-                            {{ strtoupper(substr($pending->member->name ?? 'M', 0, 2)) }}
-                        </div>
+                        @if ($pending->member?->avatar_url)
+                            <img src="{{ $pending->member->avatar_url }}" alt="{{ $pending->member->name }}" class="w-11 h-11 rounded-2xl object-cover shrink-0 border border-amber-200">
+                        @else
+                            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0 border border-amber-200">
+                                {{ strtoupper(substr($pending->member->name ?? 'M', 0, 2)) }}
+                            </div>
+                        @endif
                         <div class="min-w-0 flex-1">
                             <h4 class="text-xs sm:text-sm font-bold text-[#16151A] truncate font-poppins">
                                 {{ $pending->member->name ?? 'Member FitCore' }}
                             </h4>
                             <p class="text-[11px] text-[#565A66] truncate">
-                                Paket: {{ $pending->quota->ptPackage->name ?? 'Paket Sesi PT' }}
+                                Paket: {{ ($pending->quota ?? $pending->memberPtQuota)?->ptPackage?->name ?? 'Paket Sesi PT' }}
                             </p>
                         </div>
                         <a href="{{ route('mobile.trainer.sessions.show', $pending) }}" class="text-[#565A66] hover:text-[#FF5722] p-1" title="Lihat Detail">
@@ -201,9 +213,9 @@
         <div class="space-y-3">
             <div class="flex items-center justify-between">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-[#16151A] font-poppins">
-                    Jadwal Hari Ini ({{ \Carbon\Carbon::today()->translatedFormat('d M Y') }})
+                    Jadwal Hari Ini ({{ \Carbon\Carbon::today('Asia/Jakarta')->locale('id')->translatedFormat('d M Y') }})
                 </h3>
-                <a href="{{ route('mobile.trainer.sessions.index', ['tab' => 'today']) }}" class="text-xs text-[#FF5722] font-bold hover:underline">
+                <a href="{{ route('mobile.trainer.sessions.index', ['d' => \Carbon\Carbon::today('Asia/Jakarta')->toDateString(), 'v' => 'day', 'm' => 'tasks']) }}" class="text-xs text-[#FF5722] font-bold hover:underline">
                     Lihat Semua
                 </a>
             </div>
@@ -215,7 +227,7 @@
                         <span class="text-xs font-bold text-[#FF5722]">
                             {{ substr($session->start_time, 0, 5) }} - {{ substr($session->end_time, 0, 5) }} WIB
                         </span>
-                        @if ($session->status === \App\Enums\PtSessionStatus::Confirmed)
+                        @if ($session->status === \App\Enums\PtSessionStatus::Confirmed || $session->status === \App\Enums\PtSessionStatus::Scheduled)
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 Terkonfirmasi
                             </span>
@@ -223,23 +235,31 @@
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                                 Menunggu
                             </span>
+                        @elseif (in_array($session->status, [\App\Enums\PtSessionStatus::Completed, \App\Enums\PtSessionStatus::Done], true))
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                Selesai
+                            </span>
                         @else
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600 border border-gray-200">
-                                {{ ucfirst($session->status->value ?? 'Sesi') }}
+                                {{ $session->status?->label() ?? 'Sesi' }}
                             </span>
                         @endif
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-gray-100 text-[#16151A] flex items-center justify-center font-bold text-xs shrink-0 border border-[#E5E7EB] group-hover:border-[#FF5722]/40 transition">
-                            {{ strtoupper(substr($session->member->name ?? 'M', 0, 2)) }}
-                        </div>
+                        @if ($session->member?->avatar_url)
+                            <img src="{{ $session->member->avatar_url }}" alt="{{ $session->member->name }}" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-[#E5E7EB] group-hover:border-[#FF5722]/40 transition">
+                        @else
+                            <div class="w-10 h-10 rounded-xl bg-gray-100 text-[#16151A] flex items-center justify-center font-bold text-xs shrink-0 border border-[#E5E7EB] group-hover:border-[#FF5722]/40 transition">
+                                {{ strtoupper(substr($session->member->name ?? 'M', 0, 2)) }}
+                            </div>
+                        @endif
                         <div class="min-w-0 flex-1">
                             <h4 class="text-xs sm:text-sm font-bold text-[#16151A] truncate font-poppins">
                                 {{ $session->member->name ?? 'Member FitCore' }}
                             </h4>
                             <p class="text-[11px] text-[#565A66] truncate font-sans">
-                                {{ $session->quota->ptPackage->name ?? 'Sesi Pelatihan PT' }}
+                                {{ ($session->quota ?? $session->memberPtQuota)?->ptPackage?->name ?? 'Sesi Pelatihan PT' }}
                             </p>
                         </div>
                         <svg class="w-4 h-4 text-gray-400 group-hover:text-[#FF5722] group-hover:translate-x-0.5 transition shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -266,12 +286,6 @@
 
                 <div class="space-y-2.5">
                     @foreach ($lowQuotaClients as $lq)
-                        @php
-                            $cleanPhone = preg_replace('/[^0-9]/', '', (string) ($lq->member->phone ?? ''));
-                            if ($cleanPhone && str_starts_with($cleanPhone, '0')) {
-                                $cleanPhone = '62' . substr($cleanPhone, 1);
-                            }
-                        @endphp
                         <div class="p-3.5 rounded-2xl bg-white border border-rose-200 flex items-center justify-between gap-3 shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
                             <div class="min-w-0">
                                 <h4 class="text-xs font-bold text-[#16151A] font-poppins truncate">
@@ -285,16 +299,13 @@
                                 </span>
                             </div>
 
-                            @if ($cleanPhone)
-                                <a href="https://wa.me/{{ $cleanPhone }}?text=Halo%20{{ urlencode($lq->member->name) }},%20kuota%20sesi%20latihan%20PT%20Anda%20di%20FitCore%20tersisa%20{{ $lq->remaining_sessions }}%20sesi.%20Yuk%20perpanjang%20paket%20agar%20latihan%20tetap%20konsisten!"
-                                   target="_blank"
-                                   rel="noopener noreferrer"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0 hover:bg-emerald-100 transition">
-                                    <svg class="w-3 h-3 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.699c.974.554 1.769.82 2.796.82 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.766-5.768-5.766zm9.969 5.766c0 5.508-4.462 9.969-9.969 9.969-1.758 0-3.417-.463-4.871-1.272l-5.16 1.353 1.378-5.034c-.9-1.517-1.416-3.292-1.416-5.016 0-5.508 4.462-9.969 9.969-9.969 5.507 0 9.969 4.461 9.969 9.969z"/>
-                                    </svg>
-                                    <span>Ingatkan</span>
-                                </a>
+                            @if ($lq->member)
+                                <x-whatsapp-contact-button
+                                    :user="$lq->member"
+                                    label="Ingatkan"
+                                    size="xs"
+                                    :message="'Halo ' . ($lq->member->name ?? 'Member') . ', kuota sesi latihan PT Anda di FitCore tersisa ' . $lq->remaining_sessions . ' sesi. Yuk perpanjang paket agar latihan tetap konsisten!'"
+                                />
                             @endif
                         </div>
                     @endforeach
@@ -305,7 +316,7 @@
         <!-- 6. Modal Konfirmasi Penolakan Sesi -->
         <div x-show="showRejectModal"
              x-cloak
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"

@@ -15,7 +15,7 @@
 
         <!-- 2. Flash Alerts -->
         @if (session('success'))
-            <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-4 text-sm text-emerald-800 flex items-center justify-between shadow-2xs">
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-4 text-sm text-emerald-800 flex items-center justify-between shadow-sm">
                 <div class="flex items-center gap-3">
                     <svg class="h-5 w-5 text-emerald-500 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
@@ -26,7 +26,7 @@
         @endif
 
         @if (session('error'))
-            <div class="rounded-2xl bg-rose-50 border border-rose-200/80 p-4 text-sm text-rose-800 flex items-center gap-3 shadow-2xs">
+            <div class="rounded-2xl bg-rose-50 border border-rose-200/80 p-4 text-sm text-rose-800 flex items-center gap-3 shadow-sm">
                 <svg class="h-5 w-5 text-rose-500 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
                 </svg>
@@ -37,8 +37,8 @@
         <!-- 3. Member Profile Card -->
         <div class="rounded-3xl bg-white p-6 sm:p-8 shadow-xs border border-gray-100 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="flex items-start sm:items-center gap-4 sm:gap-6">
-                @if ($member->avatar)
-                    <img src="{{ $member->avatar }}" alt="{{ $member->name }}" class="h-20 w-20 rounded-2xl object-cover border-2 border-gray-100 shadow-xs">
+                @if ($member->avatar_url)
+                    <img src="{{ $member->avatar_url }}" alt="{{ $member->name }}" class="h-20 w-20 rounded-2xl object-cover border-2 border-gray-100 shadow-sm">
                 @else
                     <div class="h-20 w-20 rounded-2xl bg-gradient-to-br from-rose-500 to-[#FF5722] text-white font-poppins font-extrabold flex items-center justify-center text-2xl shadow-sm">
                         {{ strtoupper(substr($member->name, 0, 2)) }}
@@ -63,18 +63,12 @@
                             {{ $member->email }}
                         </span>
                         @if ($member->phone)
-                            @php
-                                $cleanPhone = preg_replace('/[^0-9]/', '', (string) $member->phone);
-                                if (str_starts_with($cleanPhone, '0')) {
-                                    $cleanPhone = '62' . substr($cleanPhone, 1);
-                                }
-                            @endphp
-                            <a href="https://wa.me/{{ $cleanPhone }}" target="_blank" rel="noopener" class="flex items-center gap-1.5 text-emerald-600 hover:text-emerald-700 font-medium">
-                                <svg class="h-3.5 w-3.5 text-emerald-500" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.969.584 1.961.949 2.796.949 3.179 0 5.765-2.587 5.767-5.766.001-3.181-2.585-5.736-5.767-5.736zm3.374 8.204c-.144.405-.837.774-1.17.824-.311.045-.698.057-1.116-.076-.252-.08-.576-.187-.991-.366-1.752-.762-2.888-2.532-2.975-2.648-.087-.116-.71-1.026-.71-1.956 0-.93.487-1.387.661-1.579.174-.192.38-.24.507-.24.127 0 .253.002.363.007.116.006.273-.044.426.326.159.385.541 1.32.589 1.418.048.098.08.212.016.34-.064.128-.096.208-.19.319-.095.111-.2.248-.286.333-.095.095-.195.198-.084.388.111.19.493.813 1.056 1.315.726.647 1.339.847 1.53.942.19.095.302.08.414-.048.111-.128.476-.556.603-.746.127-.19.253-.159.428-.095.174.064 1.11.523 1.301.618.19.095.317.143.364.222.048.079.048.46-.096.865z"/>
-                                </svg>
-                                <span>{{ $member->phone }}</span>
-                            </a>
+                            <x-whatsapp-contact-button
+                                :user="$member"
+                                :label="$member->phone"
+                                size="xs"
+                                :message="'Halo ' . $member->name . ', saya Coach ' . $trainer->name . ' dari FitCore Gym'"
+                            />
                         @endif
                         @if ($member->memberProfile?->gender)
                             <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-gray-100 text-gray-600 uppercase">
@@ -108,7 +102,7 @@
 
         <!-- 4. Active Quota Package Information -->
         @if ($activeQuota)
-            <div class="rounded-2xl bg-gradient-to-r from-rose-50 via-white to-gray-50 p-5 sm:p-6 border border-rose-100 shadow-2xs">
+            <div class="rounded-2xl bg-gradient-to-r from-rose-50 via-white to-gray-50 p-5 sm:p-6 border border-rose-100 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <div class="flex items-center gap-2">
@@ -120,7 +114,7 @@
                             </h3>
                         </div>
                         <p class="font-inter text-xs text-gray-500 mt-1">
-                            Berlaku hingga <strong class="text-gray-700">{{ $activeQuota->end_date?->translatedFormat('d F Y') }}</strong> ({{ (int) now()->diffInDays($activeQuota->end_date, false) }} hari lagi).
+                            Berlaku hingga <strong class="text-gray-700">{{ $activeQuota->end_date?->locale('id')->translatedFormat('d F Y') }}</strong> ({{ $activeQuota->end_date ? (int) now('Asia/Jakarta')->startOfDay()->diffInDays($activeQuota->end_date->copy()->startOfDay(), false) : 0 }} hari lagi).
                         </p>
                     </div>
 
@@ -207,9 +201,9 @@
                                 <!-- Date Calendar Box -->
                                 <div class="flex flex-col items-center justify-center h-14 w-14 rounded-2xl bg-gray-50 border border-gray-100 shrink-0 text-center">
                                     <span class="text-[10px] font-inter font-bold text-gray-400 uppercase">
-                                        {{ $session->session_date->format('M') }}
+                                        {{ $session->session_date->locale('id')->translatedFormat('M') }}
                                     </span>
-                                    <span class="font-poppins text-lg font-black text-gray-900 leading-tight">
+                                    <span class="font-poppins text-lg font-extrabold text-gray-900 leading-tight">
                                         {{ $session->session_date->format('d') }}
                                     </span>
                                 </div>
@@ -235,14 +229,14 @@
                                             {{ $session->time_range }}
                                         </span>
                                         <span>•</span>
-                                        <span>{{ $session->session_date->translatedFormat('l, d F Y') }}</span>
-                                        @if ($session->quota?->ptPackage?->name)
+                                        <span>{{ $session->session_date->locale('id')->translatedFormat('l, d F Y') }}</span>
+                                        @if (($session->quota ?? $session->memberPtQuota)?->ptPackage?->name)
                                             <span>•</span>
-                                            <span>{{ $session->quota->ptPackage->name }}</span>
+                                            <span>{{ ($session->quota ?? $session->memberPtQuota)->ptPackage->name }}</span>
                                         @endif
                                         @if ($session->completed_at)
                                             <span>•</span>
-                                            <span class="text-emerald-600 font-medium">Diselesaikan: {{ $session->completed_at->format('d/m/Y H:i') }}</span>
+                                            <span class="text-emerald-600 font-medium">Diselesaikan: {{ $session->completed_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</span>
                                         @endif
                                     </div>
                                 </div>

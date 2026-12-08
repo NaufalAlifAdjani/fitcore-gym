@@ -72,7 +72,7 @@
                          x-transition:leave="transition-opacity ease-linear duration-300"
                          x-transition:leave-start="opacity-100"
                          x-transition:leave-end="opacity-0">
-                        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs" @click="sidebarOpen = false"></div>
+                        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" @click="sidebarOpen = false"></div>
                         <div class="relative flex flex-col w-full max-w-xs h-full bg-white shadow-2xl z-10">
                             <div class="flex items-center justify-between p-4 border-b border-[#E5E7EB]">
                                 <div class="flex items-center gap-2.5">
@@ -105,8 +105,8 @@
                                 <p>© {{ date('Y') }} FitCore Athletic Gym Indonesia. Seluruh Hak Cipta Dilindungi.</p>
                                 <div class="flex items-center gap-6">
                                     <span class="text-gray-400">Personal Trainer Portal</span>
-                                    <a href="#" class="hover:text-[#FF5722] transition">SOP Pelatih</a>
-                                    <a href="#" class="hover:text-[#FF5722] transition">Bantuan</a>
+                                    <a href="{{ route('trainer.dashboard') }}" class="hover:text-[#FF5722] transition">Dashboard</a>
+                                    <a href="{{ route('trainer.sessions.index') }}" class="hover:text-[#FF5722] transition">Jadwal Sesi</a>
                                 </div>
                             </div>
                         </footer>

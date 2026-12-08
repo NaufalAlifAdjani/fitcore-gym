@@ -585,4 +585,17 @@ class IndexTest extends TestCase
 
         Carbon::setTestNow();
     }
+
+    public function test_status_query_parameter_auto_switches_to_tasks_mode(): void
+    {
+        $trainer = User::factory()->create(['role' => 'trainer']);
+        TrainerProfile::factory()->create(['user_id' => $trainer->id]);
+
+        $this->actingAs($trainer);
+
+        Livewire::withQueryParams(['status' => 'pending'])
+            ->test(Index::class)
+            ->assertSet('mode', 'tasks')
+            ->assertSet('taskStatusFilter', 'pending');
+    }
 }

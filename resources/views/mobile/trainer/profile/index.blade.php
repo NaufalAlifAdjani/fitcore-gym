@@ -18,19 +18,19 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         <div class="flex items-center justify-between pb-1">
             <div class="flex items-center gap-3">
                 <a href="{{ $isPasswordTab ? route('mobile.trainer.profile.index') : route('mobile.trainer.dashboard') }}"
-                   class="w-9 h-9 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#16151A] hover:bg-gray-50 transition shadow-2xs">
+                   class="w-9 h-9 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#16151A] hover:bg-gray-50 transition shadow-sm">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
                 </a>
                 <div>
-                    <h1 class="text-xl font-black font-poppins text-[#16151A] tracking-tight">{{ $isPasswordTab ? 'Ganti Kata Sandi' : 'Profil Pelatih' }}</h1>
+                    <h1 class="text-xl font-extrabold font-poppins text-[#16151A] tracking-tight">{{ $isPasswordTab ? 'Ganti Kata Sandi' : 'Profil Pelatih' }}</h1>
                     <p class="text-[11px] font-semibold text-[#565A66]">{{ $isPasswordTab ? 'Amankan akun Anda dengan kata sandi baru' : 'Kelola informasi akun &amp; performa kepelatihan' }}</p>
                 </div>
             </div>
 
             @if (!$isPasswordTab)
-                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
                     Aktif
                 </span>
             @endif
@@ -38,7 +38,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
         <!-- Flash Status Notifications -->
         @if (session('status') === 'profile-updated')
-            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 shadow-2xs">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 shadow-sm">
                 <div class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 text-emerald-600">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -49,7 +49,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         @endif
 
         @if (session('status') === 'password-updated')
-            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 shadow-2xs">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 shadow-sm">
                 <div class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 text-emerald-600">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -60,7 +60,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         @endif
 
         @if ($errors->any() || $errors->updatePassword->any())
-            <div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold space-y-1 shadow-2xs">
+            <div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold space-y-1 shadow-sm">
                 <div class="flex items-center gap-2 font-bold text-red-800">
                     <svg class="w-4 h-4 text-red-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -85,7 +85,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 @if ($trainer->avatar_url)
                     <img src="{{ $trainer->avatar_url }}" alt="{{ $trainer->name }}" class="w-16 h-16 rounded-2xl object-cover border-2 border-orange-200 shadow-sm shrink-0">
                 @else
-                    <div class="w-16 h-16 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-black text-2xl shadow-inner shrink-0">
+                    <div class="w-16 h-16 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-extrabold text-2xl shadow-inner shrink-0">
                         {{ strtoupper(substr($trainer->name, 0, 2)) }}
                     </div>
                 @endif
@@ -144,17 +144,17 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
             <div class="grid grid-cols-3 gap-2 text-center">
                 <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
-                    <span class="text-lg font-black font-poppins text-[#16151A] block">{{ $completedSessions }}</span>
+                    <span class="text-lg font-extrabold font-poppins text-[#16151A] block">{{ $completedSessions }}</span>
                     <span class="text-[9px] uppercase font-bold text-[#565A66] block mt-0.5">Sesi Selesai</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
-                    <span class="text-lg font-black font-poppins text-[#16151A] block">{{ $activeMembersCount }}</span>
+                    <span class="text-lg font-extrabold font-poppins text-[#16151A] block">{{ $activeMembersCount }}</span>
                     <span class="text-[9px] uppercase font-bold text-[#565A66] block mt-0.5">Total Klien</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
-                    <span class="text-sm font-black font-poppins text-[#FF5722] block truncate">Rp {{ number_format($estimatedCommission, 0, ',', '.') }}</span>
+                    <span class="text-sm font-extrabold font-poppins text-[#FF5722] block truncate">Rp {{ number_format($estimatedCommission, 0, ',', '.') }}</span>
                     <span class="text-[9px] uppercase font-bold text-[#565A66] block mt-0.5">Estimasi Komisi</span>
                 </div>
             </div>

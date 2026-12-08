@@ -19,8 +19,8 @@ class GetTrainerSchedule
             ->orderBy('start_time', 'asc');
 
         if ($view === 'weekly') {
-            $start = $carbonDate->copy()->startOfWeek(Carbon::MONDAY)->toDateString();
-            $end = $carbonDate->copy()->endOfWeek(Carbon::SUNDAY)->toDateString();
+            $start = $carbonDate->copy()->startOfWeek(Carbon::SUNDAY)->toDateString();
+            $end = $carbonDate->copy()->endOfWeek(Carbon::SATURDAY)->toDateString();
             $query->whereBetween('session_date', [$start, $end])
                 ->orderBy('session_date', 'asc');
         } else {

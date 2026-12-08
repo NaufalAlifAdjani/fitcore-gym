@@ -3,7 +3,7 @@
         <!-- 1. Flash Alerts -->
         @if (session('success'))
             <div
-                class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-4 text-sm text-emerald-800 flex items-center justify-between shadow-2xs">
+                class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-4 text-sm text-emerald-800 flex items-center justify-between shadow-sm">
                 <div class="flex items-center gap-3">
                     <svg class="h-5 w-5 text-emerald-500 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd"
@@ -17,7 +17,7 @@
 
         @if (session('info'))
             <div
-                class="rounded-2xl bg-blue-50 border border-blue-200/80 p-4 text-sm text-blue-800 flex items-center gap-3 shadow-2xs">
+                class="rounded-2xl bg-blue-50 border border-blue-200/80 p-4 text-sm text-blue-800 flex items-center gap-3 shadow-sm">
                 <svg class="h-5 w-5 text-blue-500 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd"
                         d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z"
@@ -49,7 +49,7 @@
                         <line x1="8" y1="2" x2="8" y2="6" />
                         <line x1="3" y1="10" x2="21" y2="10" />
                     </svg>
-                    <span>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
+                    <span>{{ \Carbon\Carbon::now('Asia/Jakarta')->locale('id')->translatedFormat('l, d F Y') }}</span>
                 </div>
             </div>
         </div>
@@ -197,7 +197,7 @@
                                 Daftar sesi bimbingan latihan yang terjadwal untuk hari ini
                             </p>
                         </div>
-                        <a href="{{ route('trainer.sessions.index', ['d' => \Carbon\Carbon::today()->toDateString(), 'v' => 'day']) }}"
+                        <a href="{{ route('trainer.sessions.index', ['d' => \Carbon\Carbon::today('Asia/Jakarta')->toDateString(), 'v' => 'day']) }}"
                             class="inline-flex items-center gap-1 font-inter text-xs font-semibold text-[#FF5722] hover:text-[#c41639] transition">
                             <span>Buka Kalender</span>
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -230,7 +230,7 @@
                                 <div class="flex items-center gap-3.5 min-w-0">
                                     <!-- Time Pill -->
                                     <div
-                                        class="shrink-0 text-center px-2.5 py-1.5 rounded-lg bg-white border border-gray-200/70 shadow-2xs">
+                                        class="shrink-0 text-center px-2.5 py-1.5 rounded-lg bg-white border border-gray-200/70 shadow-sm">
                                         <span class="block font-poppins font-bold text-xs text-gray-900 leading-tight">
                                             {{ $startTimeFormatted }}
                                         </span>
@@ -241,10 +241,14 @@
 
                                     <!-- Member Info -->
                                     <div class="flex items-center gap-3 min-w-0">
-                                        <div
-                                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-50 text-[#FF5722] font-inter text-xs font-bold">
-                                            {{ $initials }}
-                                        </div>
+                                        @if ($member?->avatar_url)
+                                            <img src="{{ $member->avatar_url }}" alt="{{ $memberName }}" class="h-9 w-9 shrink-0 rounded-full object-cover border border-gray-200">
+                                        @else
+                                            <div
+                                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-50 text-[#FF5722] font-inter text-xs font-bold">
+                                                {{ $initials }}
+                                            </div>
+                                        @endif
                                         <div class="truncate">
                                             <div class="flex items-center gap-2">
                                                 <h4
@@ -314,19 +318,28 @@
             <!-- Right Column: Permintaan Booking & Peringatan Kuota (lg:col-span-5) -->
             <div class="lg:col-span-5 space-y-6">
                 <!-- 1. Permintaan Booking Baru (Pending Approvals) -->
-                <div class="rounded-2xl bg-white p-6 shadow-xs border border-gray-100">
+                @php
+                    $pendingCount = $pendingSessionsCount ?? $pendingSessions->count();
+                @endphp
+                <div class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
                     <div class="flex items-center justify-between pb-3.5 border-b border-gray-100">
                         <div class="flex items-center gap-2">
                             <h2 class="font-poppins text-base font-bold text-gray-900">
                                 Permintaan Booking
                             </h2>
-                            @if ($pendingSessions->count() > 0)
+                            @if ($pendingCount > 0)
                                 <span
                                     class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FF5722] text-white">
-                                    {{ $pendingSessions->count() }} Baru
+                                    {{ $pendingCount }} Baru
                                 </span>
                             @endif
                         </div>
+                        @if ($pendingCount > $pendingSessions->count())
+                            <a href="{{ route('trainer.sessions.index', ['m' => 'tasks', 'status' => 'pending']) }}"
+                               class="text-xs font-semibold text-[#FF5722] hover:underline">
+                                Lihat Semua
+                            </a>
+                        @endif
                     </div>
 
                     <div class="mt-4 space-y-3">
@@ -335,7 +348,7 @@
                                 $pMember = $pending->member;
                                 $pMemberName = $pMember?->name ?? 'Member FitCore';
                                 $pPackageName = ($pending->quota ?? $pending->memberPtQuota)?->ptPackage?->name ?? 'Paket PT';
-                                $pDateFormatted = \Carbon\Carbon::parse($pending->session_date)->translatedFormat('d M Y');
+                                $pDateFormatted = \Carbon\Carbon::parse($pending->session_date)->locale('id')->translatedFormat('d M Y');
                                 $pTimeFormatted = substr($pending->start_time, 0, 5) . ' - ' . substr($pending->end_time, 0, 5);
                             @endphp
 
@@ -373,7 +386,7 @@
                                         class="flex-1">
                                         @csrf
                                         <button type="submit"
-                                            class="w-full inline-flex justify-center items-center py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-inter text-xs font-semibold shadow-2xs transition cursor-pointer">
+                                            class="w-full inline-flex justify-center items-center py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-inter text-xs font-semibold shadow-sm transition cursor-pointer">
                                             Terima
                                         </button>
                                     </form>

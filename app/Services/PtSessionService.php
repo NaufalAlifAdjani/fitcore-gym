@@ -578,7 +578,7 @@ class PtSessionService
      */
     public function completePastConfirmedSessions(?int $trainerId = null, ?int $memberId = null): int
     {
-        $now = now();
+        $now = now('Asia/Jakarta');
         $today = $now->toDateString();
         $currentTime = $now->toTimeString();
 

@@ -37,7 +37,7 @@
                 <div>
                     <p class="text-xs font-bold text-[#565A66] uppercase tracking-wider font-inter">Komisi Bulan Ini</p>
                     <h3 class="text-2xl font-extrabold font-poppins text-[#10B981] mt-1">Rp {{ number_format($monthEarnings, 0, ',', '.') }}</h3>
-                    <p class="text-[11px] font-medium text-[#565A66] mt-1">{{ \Carbon\Carbon::parse($selectedMonth.'-01')->translatedFormat('F Y') }}</p>
+                    <p class="text-[11px] font-medium text-[#565A66] mt-1">{{ \Carbon\Carbon::parse($selectedMonth.'-01')->locale('id')->translatedFormat('F Y') }}</p>
                 </div>
                 <div class="h-12 w-12 rounded-2xl bg-[#DCFCE7] flex items-center justify-center text-[#16A34A] shrink-0">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -51,7 +51,7 @@
                 <div>
                     <p class="text-xs font-bold text-[#565A66] uppercase tracking-wider font-inter">Sesi Selesai Bulan Ini</p>
                     <h3 class="text-2xl font-extrabold font-poppins text-[#16151A] mt-1">{{ number_format($monthCount) }}</h3>
-                    <p class="text-[11px] font-medium text-[#3B82F6] mt-1">Sesi latihan completed</p>
+                    <p class="text-[11px] font-medium text-[#3B82F6] mt-1">Sesi latihan selesai</p>
                 </div>
                 <div class="h-12 w-12 rounded-2xl bg-[#DBEAFE] flex items-center justify-center text-[#2563EB] shrink-0">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -103,7 +103,7 @@
             </form>
 
             <div class="text-xs text-[#565A66] font-medium">
-                Menampilkan riwayat komisi sesi untuk <strong>{{ \Carbon\Carbon::parse($selectedMonth.'-01')->translatedFormat('F Y') }}</strong>
+                Menampilkan riwayat komisi sesi untuk <strong>{{ \Carbon\Carbon::parse($selectedMonth.'-01')->locale('id')->translatedFormat('F Y') }}</strong>
             </div>
         </div>
 
@@ -129,7 +129,7 @@
                                 <!-- Tanggal & Waktu -->
                                 <td class="py-4 px-6">
                                     <div class="font-bold text-[#16151A]">
-                                        {{ $session->session_date->format('d M Y') }}
+                                        {{ $session->session_date->locale('id')->translatedFormat('d M Y') }}
                                     </div>
                                     <div class="text-[11px] text-[#565A66] flex items-center gap-1 mt-0.5">
                                         <svg class="w-3 h-3 text-[#9CA3AF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">

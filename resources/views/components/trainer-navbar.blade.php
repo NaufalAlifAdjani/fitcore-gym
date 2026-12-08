@@ -1,16 +1,13 @@
 @php
     $user = Auth::user();
-    $rawName = $user?->name ?? 'Coach Rama Prasetya, CSCS';
+    $rawName = $user?->name ?? 'Personal Trainer';
 
     if (str_contains($rawName, ', CSCS')) {
         $displayName = str_replace(', CSCS', '', $rawName);
-        $displayTitle = 'CSCS - Head Trainer';
-    } elseif ($rawName === 'Coach Rama Prasetya') {
-        $displayName = 'Coach Rama Prasetya';
-        $displayTitle = 'CSCS - Head Trainer';
+        $displayTitle = $user?->trainerProfile?->specialization ?: 'CSCS - Head Trainer';
     } else {
-        $displayName = $rawName;
-        $displayTitle = $user?->trainerProfile?->specialization ?? 'Personal Trainer';
+        $displayName = str_starts_with($rawName, 'Coach') ? $rawName : 'Coach ' . $rawName;
+        $displayTitle = $user?->trainerProfile?->specialization ?: 'Personal Trainer';
     }
 @endphp
 
@@ -29,10 +26,10 @@
             </button>
 
             <!-- Brand Logo Lockup -->
-            <a href="{{ route('trainer.sessions.index') }}" class="flex items-center gap-3 group select-none">
+            <a href="{{ route('trainer.dashboard') }}" class="flex items-center gap-3 group select-none">
                 <img src="{{ asset('images/logo/logo.png') }}" alt="FitCore" class="h-8 w-auto object-contain">
                 <div class="hidden sm:flex flex-col pl-3 border-l border-[#E5E7EB] leading-none">
-                    <span class="text-xs font-black tracking-wider text-[#FF5722] uppercase">
+                    <span class="text-xs font-extrabold tracking-wider text-[#FF5722] uppercase">
                         PERSONAL TRAINER
                     </span>
                 </div>
@@ -55,7 +52,7 @@
                     <!-- Trainer Name & Title -->
                     <div class="text-right hidden sm:block">
                         <div
-                            class="text-sm font-bold text-[#16151A] font-heading leading-tight group-hover:text-[#FF5722] transition-colors">
+                            class="text-sm font-bold text-[#16151A] font-poppins leading-tight group-hover:text-[#FF5722] transition-colors">
                             {{ $displayName }}
                         </div>
                         <div class="text-xs text-[#565A66] font-medium leading-tight mt-0.5">

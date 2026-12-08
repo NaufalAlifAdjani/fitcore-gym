@@ -41,8 +41,8 @@
             <div class="rounded-2xl bg-white p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] flex flex-col justify-between">
                 <div>
                     <span class="text-[9px] font-bold text-[#565A66] uppercase tracking-wider block font-inter">Komisi Bulan Ini</span>
-                    <h3 class="text-lg font-black font-poppins text-[#10B981] mt-1">Rp {{ number_format($monthEarnings, 0, ',', '.') }}</h3>
-                    <p class="text-[10px] text-[#565A66] mt-0.5">{{ \Carbon\Carbon::parse($selectedMonth.'-01')->translatedFormat('F Y') }}</p>
+                    <h3 class="text-lg font-extrabold font-poppins text-[#10B981] mt-1">Rp {{ number_format($monthEarnings, 0, ',', '.') }}</h3>
+                    <p class="text-[10px] text-[#565A66] mt-0.5">{{ \Carbon\Carbon::parse($selectedMonth.'-01')->locale('id')->translatedFormat('F Y') }}</p>
                 </div>
             </div>
 
@@ -50,8 +50,8 @@
             <div class="rounded-2xl bg-white p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] flex flex-col justify-between">
                 <div>
                     <span class="text-[9px] font-bold text-[#565A66] uppercase tracking-wider block font-inter">Sesi Selesai</span>
-                    <h3 class="text-xl font-black font-poppins text-[#16151A] mt-1">{{ number_format($monthCount) }}</h3>
-                    <p class="text-[10px] text-[#3B82F6] font-semibold mt-0.5">Sesi completed</p>
+                    <h3 class="text-xl font-extrabold font-poppins text-[#16151A] mt-1">{{ number_format($monthCount) }}</h3>
+                    <p class="text-[10px] text-[#3B82F6] font-semibold mt-0.5">Sesi selesai</p>
                 </div>
             </div>
 
@@ -59,7 +59,7 @@
             <div class="rounded-2xl bg-white p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] flex flex-col justify-between">
                 <div>
                     <span class="text-[9px] font-bold text-[#565A66] uppercase tracking-wider block font-inter">Total Seluruh Waktu</span>
-                    <h3 class="text-lg font-black font-poppins text-[#FF5722] mt-1 truncate">Rp {{ number_format($allTimeEarnings, 0, ',', '.') }}</h3>
+                    <h3 class="text-lg font-extrabold font-poppins text-[#FF5722] mt-1 truncate">Rp {{ number_format($allTimeEarnings, 0, ',', '.') }}</h3>
                     <p class="text-[10px] text-[#565A66] mt-0.5">{{ $allTimeCount }} total sesi</p>
                 </div>
             </div>
@@ -68,7 +68,7 @@
             <div class="rounded-2xl bg-white p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] flex flex-col justify-between">
                 <div>
                     <span class="text-[9px] font-bold text-[#565A66] uppercase tracking-wider block font-inter">Tarif per Sesi</span>
-                    <h3 class="text-lg font-black font-poppins text-[#16151A] mt-1 truncate">Rp {{ number_format($currentRate, 0, ',', '.') }}</h3>
+                    <h3 class="text-lg font-extrabold font-poppins text-[#16151A] mt-1 truncate">Rp {{ number_format($currentRate, 0, ',', '.') }}</h3>
                     <p class="text-[10px] text-[#10B981] font-semibold mt-0.5">Sesuai grade trainer</p>
                 </div>
             </div>
@@ -107,7 +107,7 @@
                 <div class="p-4 rounded-2xl bg-white border border-[#E5E7EB] space-y-2.5 shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-[#16151A]">
-                            {{ \Carbon\Carbon::parse($session->session_date)->translatedFormat('d M Y') }}
+                            {{ \Carbon\Carbon::parse($session->session_date)->locale('id')->translatedFormat('d M Y') }}
                         </span>
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             Lunas / Selesai
@@ -125,7 +125,7 @@
                         </div>
 
                         <div class="text-right shrink-0">
-                            <span class="font-poppins font-black text-sm text-[#10B981]">
+                            <span class="font-poppins font-extrabold text-sm text-[#10B981]">
                                 +Rp {{ number_format($sessionEarnings, 0, ',', '.') }}
                             </span>
                         </div>
@@ -135,7 +135,7 @@
                 <div class="p-8 rounded-2xl bg-white border border-dashed border-[#E5E7EB] text-center space-y-2">
                     <p class="text-xs font-bold text-[#16151A]">Tidak Ada Sesi di Bulan Ini</p>
                     <p class="text-[11px] text-[#565A66]">
-                        Belum ada sesi latihan privat yang diselesaikan pada periode {{ \Carbon\Carbon::parse($selectedMonth.'-01')->translatedFormat('F Y') }}.
+                        Belum ada sesi latihan privat yang diselesaikan pada periode {{ \Carbon\Carbon::parse($selectedMonth.'-01')->locale('id')->translatedFormat('F Y') }}.
                     </p>
                 </div>
             @endforelse
