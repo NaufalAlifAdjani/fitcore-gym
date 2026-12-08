@@ -64,13 +64,13 @@
                     <div class="relative shrink-0">
                         @if($user?->avatar_url)
                             <img src="{{ $user->avatar_url }}" alt="{{ $displayName }}"
-                                class="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF5722]/20 shadow-xs">
+                                class="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF5722]/20 shadow-sm">
                         @elseif($user?->trainerProfile?->photo_path)
                             <img src="{{ asset('storage/' . $user->trainerProfile->photo_path) }}" alt="{{ $displayName }}"
-                                class="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF5722]/20 shadow-xs">
+                                class="w-10 h-10 rounded-full object-cover ring-2 ring-[#FF5722]/20 shadow-sm">
                         @else
                             <div
-                                class="w-10 h-10 rounded-full bg-[#16151A] text-white font-bold text-xs flex items-center justify-center ring-2 ring-[#FF5722]/20 shadow-xs">
+                                class="w-10 h-10 rounded-full bg-orange-50 border border-orange-200 text-[#FF5722] font-poppins font-bold text-xs flex items-center justify-center shadow-sm">
                                 {{ strtoupper(substr($displayName, 0, 2)) }}
                             </div>
                         @endif

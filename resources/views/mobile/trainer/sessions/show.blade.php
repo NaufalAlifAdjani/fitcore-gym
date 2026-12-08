@@ -70,9 +70,9 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
             <div class="flex items-center gap-3.5">
                 @if ($member?->avatar_url)
-                    <img src="{{ $member->avatar_url }}" alt="{{ $member->name }}" class="w-14 h-14 rounded-2xl object-cover border-2 border-orange-200 shrink-0 shadow-sm">
+                    <img src="{{ $member->avatar_url }}" alt="{{ $member->name }}" class="w-14 h-14 rounded-full object-cover border border-[#E5E7EB] shrink-0">
                 @else
-                    <div class="w-14 h-14 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-extrabold text-xl shrink-0">
+                    <div class="w-14 h-14 rounded-full bg-orange-50 border border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-extrabold text-lg shrink-0">
                         {{ strtoupper(substr($member->name ?? 'M', 0, 2)) }}
                     </div>
                 @endif
@@ -106,42 +106,46 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             </div>
         </div>
 
-        <!-- 3. Rincian Jadwal & Kuota Latihan -->
-        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-3.5">
-            <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Informasi Sesi</span>
+        <!-- 3. Rincian Jadwal & Kuota Latihan (Unified Hairline Grid) -->
+        <div class="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm overflow-hidden">
+            <div class="px-5 py-3 border-b border-[#E5E7EB] bg-[#FAFAFA]">
+                <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66]">Informasi Sesi</span>
+            </div>
 
-            <div class="grid grid-cols-2 gap-3 text-xs">
-                <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
-                    <span class="text-[10px] uppercase font-bold text-[#565A66] block">Hari &amp; Tanggal</span>
-                    <span class="font-bold text-[#16151A] mt-0.5 block font-poppins">
+            <div class="grid grid-cols-2 divide-x divide-[#E5E7EB] border-b border-[#E5E7EB] text-xs">
+                <div class="p-4">
+                    <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Hari &amp; Tanggal</span>
+                    <span class="font-bold text-[#16151A] mt-1 block font-poppins">
                         {{ \Carbon\Carbon::parse($ptSession->session_date)->locale('id')->translatedFormat('l, d M Y') }}
                     </span>
                 </div>
 
-                <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
-                    <span class="text-[10px] uppercase font-bold text-[#565A66] block">Jam Sesi</span>
-                    <span class="font-bold text-[#FF5722] mt-0.5 block font-poppins tabular-nums">
+                <div class="p-4">
+                    <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Jam Sesi</span>
+                    <span class="font-bold text-[#FF5722] mt-1 block font-poppins tabular-nums">
                         {{ substr($ptSession->start_time, 0, 5) }} - {{ substr($ptSession->end_time, 0, 5) }} WIB
                     </span>
                 </div>
+            </div>
 
-                <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
-                    <span class="text-[10px] uppercase font-bold text-[#565A66] block">Durasi</span>
-                    <span class="font-bold text-[#16151A] mt-0.5 block tabular-nums">{{ $durationMinutes }} Menit</span>
+            <div class="grid grid-cols-2 divide-x divide-[#E5E7EB] text-xs">
+                <div class="p-4">
+                    <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Durasi</span>
+                    <span class="font-bold text-[#16151A] mt-1 block tabular-nums">{{ $durationMinutes }} Menit</span>
                 </div>
 
-                <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
-                    <span class="text-[10px] uppercase font-bold text-[#565A66] block">Paket PT</span>
-                    <span class="font-bold text-[#16151A] mt-0.5 block truncate">
+                <div class="p-4">
+                    <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Paket PT</span>
+                    <span class="font-bold text-[#16151A] mt-1 block truncate">
                         {{ $activeSessionQuota?->ptPackage?->name ?? 'Paket Sesi PT' }}
                     </span>
                 </div>
             </div>
 
             @if ($activeSessionQuota)
-                <div class="p-3.5 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB] text-xs flex items-center justify-between gap-2">
+                <div class="px-5 py-3.5 border-t border-[#E5E7EB] bg-[#FAFAFA] text-xs flex items-center justify-between gap-2">
                     <div>
-                        <span class="text-[10px] font-bold text-[#565A66] uppercase block">Saldo Kuota Member</span>
+                        <span class="text-[10px] font-bold text-[#565A66] uppercase tracking-wider block">Saldo Kuota Member</span>
                         <span class="text-[#16151A] font-semibold tabular-nums">Tersisa {{ $activeSessionQuota->remaining_sessions ?? 0 }} sesi dari total {{ $activeSessionQuota->total_sessions ?? 0 }} sesi</span>
                     </div>
                     <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px] shrink-0">
@@ -216,15 +220,9 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
 
-            <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#E5E7EB] space-y-4"
+            <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#E5E7EB] border-t-4 border-t-rose-600 space-y-4"
                  @click.away="showRejectModal = false">
-                <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </div>
-
-                <div class="text-center">
+                <div>
                     <h3 class="font-poppins font-extrabold text-base text-[#16151A]">Tolak Permintaan Sesi?</h3>
                     <p class="text-xs text-[#565A66] mt-1 leading-relaxed">
                         Permintaan sesi dari <strong class="text-[#16151A]">{{ $member->name ?? 'Member' }}</strong> akan dibatalkan dan kuota sesi akan dikembalikan ke member.

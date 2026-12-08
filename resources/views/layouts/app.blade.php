@@ -76,12 +76,7 @@
                         <div class="relative flex flex-col w-full max-w-xs h-full bg-white shadow-2xl z-10">
                             <div class="flex items-center justify-between p-4 border-b border-[#E5E7EB]">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#FF5722] to-[#FFB703] flex items-center justify-center text-white font-black text-sm shadow-md shadow-[#FF5722]/20">
-                                        F
-                                    </div>
-                                    <span class="text-lg font-black tracking-tight text-[#16151A] font-heading uppercase">
-                                        FITCORE<span class="text-[#FF5722]">.</span>
-                                    </span>
+                                    <img src="{{ asset('images/logo/logo.png') }}" alt="FitCore" class="h-7 w-auto object-contain">
                                 </div>
                                 <button @click="sidebarOpen = false" class="text-[#565A66] hover:text-[#16151A] p-2 rounded-xl">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>

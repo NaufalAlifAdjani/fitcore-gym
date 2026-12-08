@@ -58,7 +58,7 @@
                 <nav class="space-y-1 px-3">
                     <!-- 1. Dashboard -->
                     <a href="{{ route('trainer.dashboard') }}"
-                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.dashboard') ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
+                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.dashboard') ? 'bg-[#FF5722] text-white shadow-sm' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
                         <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('trainer.dashboard') ? 'text-white' : 'text-[#565A66]' }}"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -69,7 +69,7 @@
 
                     <!-- 2. Jadwal Sesi PT -->
                     <a href="{{ route('trainer.sessions.index') }}"
-                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.sessions.*') ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
+                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.sessions.*') ? 'bg-[#FF5722] text-white shadow-sm' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
                         <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('trainer.sessions.*') ? 'text-white' : 'text-[#565A66]' }}"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -80,7 +80,7 @@
 
                     <!-- 3. Klien Saya -->
                     <a href="{{ route('trainer.clients.index') }}"
-                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.clients.*') ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
+                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.clients.*') ? 'bg-[#FF5722] text-white shadow-sm' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
                         <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('trainer.clients.*') ? 'text-white' : 'text-[#565A66]' }}"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -91,7 +91,7 @@
 
                     <!-- 4. Pendapatan / Komisi -->
                     <a href="{{ route('trainer.commissions.index') }}"
-                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.commissions.*') ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
+                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.commissions.*') ? 'bg-[#FF5722] text-white shadow-sm' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
                         <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('trainer.commissions.*') ? 'text-white' : 'text-[#565A66]' }}"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -218,32 +218,23 @@
             role="dialog" aria-modal="true" aria-labelledby="logout-modal-title"
             x-on:click.self="showLogoutModal = false">
             <div x-transition
-                class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-8 border-t-4 border-[#FF5722]">
-                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-[#FF5722]">
-                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M12 3.5 2.9 19.25a1.5 1.5 0 0 0 1.3 2.25h15.6a1.5 1.5 0 0 0 1.3-2.25L12 3.5Z"
-                            stroke-linejoin="round" />
-                        <path d="M12 9v5m0 3h.01" stroke-linecap="round" />
-                    </svg>
-                </div>
-
-                <div class="mt-5 text-center">
-                    <h2 id="logout-modal-title" class="font-poppins text-xl font-bold text-gray-900">Konfirmasi Keluar
-                    </h2>
-                    <p class="mt-2 font-inter text-sm leading-6 text-gray-500">
+                class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-[#E5E7EB] border-t-4 border-t-[#FF5722]">
+                <div>
+                    <h2 id="logout-modal-title" class="font-poppins text-lg font-extrabold text-[#16151A]">Konfirmasi Keluar</h2>
+                    <p class="mt-1.5 font-inter text-sm leading-relaxed text-[#565A66]">
                         Apakah Anda yakin ingin keluar dari sesi Trainer FitCore?
                     </p>
                 </div>
 
-                <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-center">
+                <div class="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
                     <button type="button" x-on:click="showLogoutModal = false"
-                        class="rounded-full bg-gray-100 px-5 py-2.5 font-inter text-sm font-semibold text-gray-600 transition hover:bg-gray-200 cursor-pointer">
+                        class="rounded-full border border-[#E5E7EB] bg-white px-5 py-2.5 font-inter text-xs font-bold text-[#565A66] transition hover:bg-gray-50 cursor-pointer">
                         Batal
                     </button>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
-                            class="w-full rounded-full bg-[#FF5722] px-5 py-2.5 font-inter text-sm font-semibold text-white transition hover:bg-[#E64A19] shadow-sm cursor-pointer">
+                            class="w-full rounded-full bg-[#FF5722] px-5 py-2.5 font-inter text-xs font-bold text-white transition hover:bg-[#E64A19] shadow-sm cursor-pointer">
                             Ya, Keluar
                         </button>
                     </form>

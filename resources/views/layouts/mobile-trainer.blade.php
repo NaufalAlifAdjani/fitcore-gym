@@ -75,9 +75,9 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                 : null);
                     @endphp
                     @if ($userPhoto)
-                        <img src="{{ $userPhoto }}" alt="{{ $trainerNavUser?->name ?? 'Trainer' }}" class="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shadow-xs">
+                        <img src="{{ $userPhoto }}" alt="{{ $trainerNavUser?->name ?? 'Trainer' }}" class="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shadow-sm">
                     @else
-                        <x-avatar-initial :initials="$trainerNavUser?->name ?? 'PT'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-xs" />
+                        <x-avatar-initial :initials="$trainerNavUser?->name ?? 'PT'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-sm" />
                     @endif
                 </button>
 
