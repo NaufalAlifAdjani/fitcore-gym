@@ -42,21 +42,13 @@
         <header class="space-y-1">
             <div class="flex items-center justify-between gap-2">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Selamat Bertugas,</p>
-                <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] font-bold text-[#16151A] bg-white px-2 py-0.5 rounded-full border border-[#E5E7EB]">
-                        Shift {{ $trainer->shift_label }}
-                    </span>
-                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                        PT Aktif
-                    </span>
-                </div>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    PT Aktif
+                </span>
             </div>
             <h1 class="font-poppins font-extrabold text-2xl text-[#16151A] tracking-tight leading-tight">
                 {{ $displayTrainerName }}
             </h1>
-            <p class="font-inter text-xs text-[#565A66]">
-                {{ $nowWib->locale('id')->translatedFormat('l, d F Y') }} &middot; {{ $trainer->shift_hours_text }}
-            </p>
         </header>
 
         <!-- 2. Operational Focus Card (Light Mode + Blaze Orange Accent) -->

@@ -31,7 +31,7 @@
 </head>
 
 <body class="font-sans antialiased bg-[#FAFAFA] text-gray-900">
-    <div x-data="{ sidebarOpen: false, showLogoutModal: false, showSopModal: false }" x-on:keydown.escape.window="showLogoutModal = false; showSopModal = false"
+    <div x-data="{ sidebarOpen: false, showLogoutModal: false }" x-on:keydown.escape.window="showLogoutModal = false"
         class="min-h-screen flex">
         <!-- Mobile Backdrop Overlay -->
         <div x-cloak x-show="sidebarOpen" x-transition.opacity x-on:click="sidebarOpen = false"
@@ -100,22 +100,6 @@
                         <span>Pendapatan / Komisi</span>
                     </a>
                 </nav>
-            </div>
-
-            <!-- Bottom Footer (Bantuan & SOP) -->
-            <div class="p-4">
-                <div class="rounded-2xl bg-gray-50 p-2 space-y-1">
-                    <button type="button" @click="showSopModal = true; sidebarOpen = false"
-                        class="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 font-inter text-xs font-medium text-gray-600 transition hover:bg-white hover:text-gray-900 hover:shadow-sm cursor-pointer">
-                        <svg class="h-4 w-4 shrink-0 text-gray-500" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10" />
-                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                            <line x1="12" y1="17" x2="12.01" y2="17" />
-                        </svg>
-                        <span>Bantuan & SOP</span>
-                    </button>
-                </div>
             </div>
         </aside>
 
@@ -210,45 +194,9 @@
                     <p>© {{ date('Y') }} FitCore Athletic Gym Indonesia. Seluruh Hak Cipta Dilindungi.</p>
                     <div class="flex items-center gap-6">
                         <span class="text-gray-400">Personal Trainer Portal</span>
-                        <button type="button" @click="showSopModal = true" class="hover:text-[#FF5722] transition cursor-pointer">SOP Pelatih</button>
-                        <button type="button" @click="showSopModal = true" class="hover:text-[#FF5722] transition cursor-pointer">Bantuan</button>
                     </div>
                 </div>
             </footer>
-        </div>
-
-        <!-- SOP & Bantuan Modal -->
-        <div x-cloak x-show="showSopModal" x-transition.opacity
-            class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 p-4 backdrop-blur-sm"
-            role="dialog" aria-modal="true" aria-labelledby="sop-modal-title"
-            x-on:click.self="showSopModal = false">
-            <div x-transition
-                class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-7 border-t-4 border-[#FF5722] space-y-4">
-                <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                    <h2 id="sop-modal-title" class="font-poppins text-lg font-bold text-gray-900">
-                        Panduan &amp; SOP Personal Trainer
-                    </h2>
-                    <button type="button" @click="showSopModal = false" class="text-gray-400 hover:text-gray-700 p-1 rounded-lg cursor-pointer">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                <ul class="space-y-2.5 text-xs sm:text-sm font-inter text-gray-600 leading-relaxed list-disc pl-5">
-                    <li>Konfirmasi permintaan sesi baru maksimal <strong>12 jam sebelum jadwal mulai</strong> agar tidak dibatalkan otomatis oleh sistem.</li>
-                    <li>Sesi yang sudah <strong>Terkonfirmasi</strong> dan melewati jam selesai akan ditandai <strong>Selesai</strong> secara otomatis beserta perhitungan komisi.</li>
-                    <li>Perubahan penjadwalan shift atau tarif komisi dilakukan melalui <strong>Admin FitCore</strong>.</li>
-                    <li>Kendala operasional? Hubungi tim Front Desk / Operasional FitCore Gym.</li>
-                </ul>
-
-                <div class="pt-2 flex justify-end">
-                    <button type="button" @click="showSopModal = false"
-                        class="rounded-full bg-[#FF5722] hover:bg-[#E64A19] px-5 py-2 font-inter text-xs font-semibold text-white transition cursor-pointer">
-                        Mengerti
-                    </button>
-                </div>
-            </div>
         </div>
 
         <!-- Logout Confirmation Modal -->

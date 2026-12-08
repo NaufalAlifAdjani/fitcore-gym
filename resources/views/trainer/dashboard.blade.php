@@ -17,15 +17,7 @@
     <div class="space-y-6">
         <!-- 1. Editorial Athletic Header -->
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[#E5E7EB] pb-5">
-            <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#FF5722]/10 text-[#FF5722] border border-[#FF5722]/20">
-                        Shift {{ $trainer->shift_label }}
-                    </span>
-                    <span class="font-inter text-xs font-medium text-[#565A66]">
-                        {{ $trainer->shift_hours_text }} &middot; {{ $nowWib->locale('id')->translatedFormat('l, d F Y') }}
-                    </span>
-                </div>
+            <div>
                 <h1 class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tracking-tight">
                     {{ $displayTrainerName }}
                 </h1>
