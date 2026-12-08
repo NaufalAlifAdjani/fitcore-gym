@@ -312,7 +312,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         <template x-for="slot in slots.morning" :key="slot.time">
                             <div class="relative">
                                 <div x-show="selectedSlot === slot.time"
-                                     class="absolute -top-2 right-2 bg-[#FF5722] text-white text-[8px] font-extrabold uppercase px-1.5 py-0.2 rounded-full shadow-xs z-10">
+                                     class="absolute -top-2 right-2 bg-[#FF5722] text-white text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded-full shadow-xs z-10">
                                     DIPILIH
                                 </div>
                                 <button type="button"
@@ -347,7 +347,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         <template x-for="slot in slots.afternoon" :key="slot.time">
                             <div class="relative">
                                 <div x-show="selectedSlot === slot.time"
-                                     class="absolute -top-2 right-2 bg-[#FF5722] text-white text-[8px] font-extrabold uppercase px-1.5 py-0.2 rounded-full shadow-xs z-10">
+                                     class="absolute -top-2 right-2 bg-[#FF5722] text-white text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded-full shadow-xs z-10">
                                     DIPILIH
                                 </div>
                                 <button type="button"
@@ -382,7 +382,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         <template x-for="slot in slots.evening" :key="slot.time">
                             <div class="relative">
                                 <div x-show="selectedSlot === slot.time"
-                                     class="absolute -top-2 right-2 bg-[#FF5722] text-white text-[8px] font-extrabold uppercase px-1.5 py-0.2 rounded-full shadow-xs z-10">
+                                     class="absolute -top-2 right-2 bg-[#FF5722] text-white text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded-full shadow-xs z-10">
                                     DIPILIH
                                 </div>
                                 <button type="button"

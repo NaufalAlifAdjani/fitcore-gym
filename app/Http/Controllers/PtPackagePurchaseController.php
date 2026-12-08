@@ -422,7 +422,7 @@ class PtPackagePurchaseController extends Controller
                 'proof_image_path' => $proofPath,
                 'proof_image_url' => $proofUrl,
                 'bank_sender' => $bankSender,
-                'transfer_date' => now(),
+                'transfer_date' => now('Asia/Jakarta'),
             ]);
 
             $admins = User::where('role', 'admin')->get();
@@ -545,7 +545,7 @@ class PtPackagePurchaseController extends Controller
                 'amount' => $ptPackage->price,
                 'proof_image_path' => $proofPath,
                 'proof_image_url' => $proofUrl,
-                'transfer_date' => now(),
+                'transfer_date' => now('Asia/Jakarta'),
                 'status' => 'pending',
             ]);
 

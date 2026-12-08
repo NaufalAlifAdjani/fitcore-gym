@@ -234,7 +234,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <template x-if="photoPreview">
                         <div class="space-y-2">
                             <img :src="photoPreview" alt="Preview Bukti Transfer" class="max-h-40 mx-auto rounded-lg shadow-sm border border-[#E5E7EB] object-contain">
-                            <span class="text-[10px] text-emerald-600 font-bold block" x-text="statusMessage || '✓ Gambar berhasil dipilih. Ketuk untuk mengganti.'">✓ Gambar berhasil dipilih. Ketuk untuk mengganti.</span>
+                            <span class="text-[10px] text-emerald-600 font-bold block" x-text="statusMessage || 'Gambar berhasil dipilih. Ketuk untuk mengganti.'">Gambar berhasil dipilih. Ketuk untuk mengganti.</span>
                         </div>
                     </template>
 

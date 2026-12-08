@@ -97,7 +97,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 @if ($user->avatar_url)
                     <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-2xl object-cover border-2 border-orange-200 shadow-sm shrink-0">
                 @else
-                    <div class="w-16 h-16 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-black text-2xl shadow-inner shrink-0">
+                    <div class="w-16 h-16 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-extrabold text-2xl shadow-inner shrink-0">
                         {{ strtoupper(substr($user->name, 0, 2)) }}
                     </div>
                 @endif
@@ -144,7 +144,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         </div>
                         <div class="text-right">
                             <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Berlaku Hingga</span>
-                            <span class="font-bold text-[#FF5722]">{{ \Carbon\Carbon::parse($maxEndDate ?? $activeMembership->end_date)->translatedFormat('d M Y') }}</span>
+                            <span class="font-bold text-[#FF5722]">{{ \Carbon\Carbon::parse($maxEndDate ?? $activeMembership->end_date)->locale('id')->translatedFormat('d M Y') }}</span>
                         </div>
                     </div>
                 @else
@@ -280,9 +280,11 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                name="email"
                                type="email"
                                required
+                               readonly
                                value="{{ old('email', $user->email) }}"
-                               class="w-full pl-9 pr-3.5 py-2.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#16151A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20 focus:border-[#FF5722] transition">
+                               class="w-full pl-9 pr-3.5 py-2.5 text-xs font-medium rounded-xl border border-gray-200 bg-gray-100/90 text-[#565A66] cursor-not-allowed select-none focus:outline-none">
                     </div>
+                    <p class="text-[10px] text-[#565A66] mt-0.5">Alamat email akun bersifat permanen dan tidak dapat diubah.</p>
                     @error('email')
                         <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
                     @enderror

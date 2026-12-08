@@ -422,7 +422,7 @@ class MembershipPackageController extends Controller
                 'bank_destination' => $bankDestination,
                 'proof_image_path' => $path,
                 'proof_image_url' => $url,
-                'transfer_date' => now(),
+                'transfer_date' => now('Asia/Jakarta'),
                 'status' => 'pending',
             ]);
         } else {
@@ -442,7 +442,7 @@ class MembershipPackageController extends Controller
                 'bank_destination' => $bankDestination,
                 'proof_image_path' => $path,
                 'proof_image_url' => $url,
-                'transfer_date' => now(),
+                'transfer_date' => now('Asia/Jakarta'),
                 'status' => 'pending',
             ]);
         }
