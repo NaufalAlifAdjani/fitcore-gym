@@ -18,24 +18,13 @@
     <div class="space-y-4">
 
         <!-- 1. Editorial Header -->
-        <header class="space-y-2 border-b border-[#E5E7EB] pb-3.5">
-            <div>
-                <h1 class="font-poppins font-extrabold text-2xl text-[#16151A] tracking-tight leading-tight">
-                    Pendapatan &amp; Komisi
-                </h1>
-                <p class="font-inter text-xs text-[#565A66] mt-0.5">
-                    Rincian komisi per sesi private training yang telah selesai.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white text-[#16151A] border border-[#E5E7EB] text-[11px] font-semibold">
-                    Shift: {{ $trainer->shift_label }} ({{ $trainer->shift_hours_text }})
-                </span>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-orange-50 text-[#FF5722] border border-orange-200 text-[11px] font-bold tabular-nums">
-                    Tarif: Rp {{ number_format($currentRate, 0, ',', '.') }} / Sesi
-                </span>
-            </div>
+        <header class="border-b border-[#E5E7EB] pb-3.5">
+            <h1 class="font-poppins font-extrabold text-2xl text-[#16151A] tracking-tight leading-tight">
+                Pendapatan &amp; Komisi
+            </h1>
+            <p class="font-inter text-xs text-[#565A66] mt-0.5">
+                Rincian komisi per sesi private training yang telah selesai.
+            </p>
         </header>
 
         <!-- 2. Unified Tabular Metric Grid (2x2 with Hairlines) -->

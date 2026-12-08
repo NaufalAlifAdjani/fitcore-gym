@@ -309,7 +309,8 @@ class MobileTrainerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Pendapatan &amp; Komisi', false);
-        $response->assertSee('Shift: Pagi');
+        $response->assertDontSee('Shift: Pagi');
+        $response->assertDontSee('Tarif: Rp 75.000 / Sesi');
         $response->assertSee('75.000');
         $response->assertSee('Komisi Bulan Ini');
         $response->assertSee('Total Seluruh Waktu');

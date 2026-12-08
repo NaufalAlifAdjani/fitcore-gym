@@ -5,24 +5,13 @@
 
     <div class="space-y-6">
         <!-- 1. Editorial Header -->
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-[#E5E7EB] pb-4">
-            <div>
-                <h1 class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tracking-tight">
-                    Pendapatan &amp; Komisi Sesi Latihan
-                </h1>
-                <p class="mt-1 font-inter text-xs sm:text-sm text-[#565A66]">
-                    Rincian komisi per sesi private training yang telah diselesaikan.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <span class="inline-flex items-center px-3 py-1 rounded-full bg-white text-[#16151A] border border-[#E5E7EB] text-xs font-semibold">
-                    Shift: {{ $trainer->shift_label }} ({{ $trainer->shift_hours_text }})
-                </span>
-                <span class="inline-flex items-center px-3 py-1 rounded-full bg-orange-50 text-[#FF5722] border border-orange-200 text-xs font-bold tabular-nums">
-                    Tarif: Rp {{ number_format($currentRate, 0, ',', '.') }} / Sesi
-                </span>
-            </div>
+        <div class="border-b border-[#E5E7EB] pb-4">
+            <h1 class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tracking-tight">
+                Pendapatan &amp; Komisi Sesi Latihan
+            </h1>
+            <p class="mt-1 font-inter text-xs sm:text-sm text-[#565A66]">
+                Rincian komisi per sesi private training yang telah diselesaikan.
+            </p>
         </div>
 
         <!-- 2. Unified Hairline Tabular Metrics Strip (No Rainbow Cards) -->
