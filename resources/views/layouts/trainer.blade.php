@@ -101,6 +101,19 @@
                     </a>
                 </nav>
             </div>
+
+            <!-- Bottom Sidebar: Keluar dari Akun -->
+            <div class="p-4 border-t border-gray-100">
+                <button type="button" @click="showLogoutModal = true; sidebarOpen = false"
+                    class="w-full flex items-center gap-3 rounded-xl px-4 py-2.5 font-inter text-xs font-bold text-[#FF5722] bg-orange-50/70 hover:bg-orange-100/80 border border-orange-200/70 transition cursor-pointer">
+                    <svg class="h-4 w-4 shrink-0 text-[#FF5722]" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Keluar dari Akun</span>
+                </button>
+            </div>
         </aside>
 
         <!-- Main Content Area with Header -->
