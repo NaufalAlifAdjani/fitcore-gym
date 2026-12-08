@@ -28,7 +28,7 @@ class PtIncomeCommissionTest extends TestCase
         parent::setUp();
 
         $this->admin = User::factory()->create([
-            'role' => 'admin',
+            'role' => 'owner',
             'status' => 'active',
         ]);
 

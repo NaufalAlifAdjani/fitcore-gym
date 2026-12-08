@@ -9,11 +9,11 @@ class CheckInRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-     * Backend authorization: only admin or trainer (petugas) roles.
+     * Backend authorization: only owner or admin roles.
      */
     public function authorize(): bool
     {
-        return $this->user() && in_array($this->user()->role, ['admin', 'trainer']);
+        return (bool) $this->user()?->isAdminOrOwner();
     }
 
     /**

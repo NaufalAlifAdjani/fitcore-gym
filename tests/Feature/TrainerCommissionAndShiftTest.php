@@ -17,7 +17,7 @@ class TrainerCommissionAndShiftTest extends TestCase
     protected function createAdmin(): User
     {
         return User::factory()->create([
-            'role' => 'admin',
+            'role' => 'owner',
             'email_verified_at' => now(),
         ]);
     }

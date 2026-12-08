@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use App\Services\AdminActivityLogger;
 use App\Support\RedirectUrlHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,15 +61,15 @@ class AuthenticatedSessionController extends Controller
 
         // 4. Pengecekan Hak Akses Berdasarkan Portal Login
         if ($requestedRole === 'admin') {
-            // Portal Login Khusus Admin (/admin/login)
-            if (! $user->isAdmin()) {
-                abort(403, 'Akses Ditolak. Akun Anda (Role: '.$user->role.') tidak memiliki hak akses Administrator untuk masuk ke Portal Admin.');
+            // Portal Login Khusus Owner & Admin (/admin/login)
+            if (! $user->isAdminOrOwner()) {
+                abort(403, 'Akses Ditolak. Akun Anda (Role: '.$user->role.') tidak memiliki hak akses Administrator/Owner untuk masuk ke Portal Admin.');
             }
         } else {
             // Portal Login Umum (/login) - HANYA untuk Member dan Trainer
-            // Jika akun adalah Admin, tolak dengan status 403 Forbidden
-            if ($user->isAdmin()) {
-                abort(403, 'Akses Ditolak. Administrator tidak dapat login melalui halaman ini. Halaman ini hanya diperuntukkan bagi Member dan Personal Trainer.');
+            // Jika akun adalah Owner atau Admin, tolak dengan status 403 Forbidden
+            if ($user->isAdminOrOwner()) {
+                abort(403, 'Akses Ditolak. Owner/Administrator tidak dapat login melalui halaman ini. Halaman ini hanya diperuntukkan bagi Member dan Personal Trainer.');
             }
 
             // Pastikan akun memiliki role yang diizinkan (Member atau Trainer)
@@ -77,10 +78,16 @@ class AuthenticatedSessionController extends Controller
             }
         }
 
-        // 5. Khusus role trainer: tolak login jika status akun sedang dinonaktifkan
+        // 5. Khusus role trainer / admin: tolak login jika status akun sedang dinonaktifkan
         if ($user->isTrainerInactive()) {
             return back()->withErrors([
                 'email' => 'Akun trainer Anda sedang dinonaktifkan oleh admin. Silakan hubungi administrator.',
+            ])->onlyInput('email');
+        }
+
+        if ($user->isAdminInactive()) {
+            return back()->withErrors([
+                'email' => 'Akun admin Anda sedang dinonaktifkan oleh owner. Silakan hubungi pemilik gym.',
             ])->onlyInput('email');
         }
 
@@ -88,13 +95,27 @@ class AuthenticatedSessionController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
+        if ($user->isAdminOrOwner()) {
+            AdminActivityLogger::log(
+                $user,
+                'login',
+                'auth',
+                "{$user->name} login ke Portal ".($user->isOwner() ? 'Owner' : 'Admin').' (mulai jaga).',
+                $user,
+                null,
+                $request,
+            );
+        }
+
         // 7. Redirect otomatis berdasarkan Role User
-        if ($user->isTrainer()) {
+        if ($user->isOwner()) {
+            return redirect()->intended(route('admin.dashboard', absolute: false));
+        } elseif ($user->isAdmin()) {
+            return redirect()->intended(route('admin.checkin.index', absolute: false));
+        } elseif ($user->isTrainer()) {
             return redirect()->intended(route('trainer.dashboard', absolute: false));
         } elseif ($user->isMember()) {
             return redirect()->intended(route('member.dashboard', absolute: false));
-        } elseif ($user->isAdmin()) {
-            return redirect()->intended(route('admin.dashboard', absolute: false));
         }
 
         return redirect()->intended(route('member.dashboard', absolute: false));
@@ -105,6 +126,19 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        if ($user && $user->isAdminOrOwner()) {
+            AdminActivityLogger::log(
+                $user,
+                'logout',
+                'auth',
+                "{$user->name} logout dari Portal ".($user->isOwner() ? 'Owner' : 'Admin').' (selesai jaga).',
+                $user,
+                null,
+                $request,
+            );
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

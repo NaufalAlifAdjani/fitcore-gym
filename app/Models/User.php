@@ -359,14 +359,34 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasVerifiedEmail();
     }
 
+    public function isOwner(): bool
+    {
+        return $this->role === 'owner';
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
     }
 
+    public function isAdminOrOwner(): bool
+    {
+        return in_array($this->role, ['owner', 'admin'], true);
+    }
+
+    public function isAdminInactive(): bool
+    {
+        return $this->isAdmin() && $this->status !== 'active';
+    }
+
     public function isTrainer(): bool
     {
         return $this->role === 'trainer';
+    }
+
+    public function trainerCode(): string
+    {
+        return 'TRN-'.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
     }
 
     public function isTrainerInactive(): bool

@@ -13,8 +13,12 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('admin/login', function () {
-    if (auth()->check() && auth()->user()->isAdmin()) {
+    if (auth()->check() && auth()->user()->isOwner()) {
         return redirect()->route('admin.dashboard');
+    }
+
+    if (auth()->check() && auth()->user()->isAdmin()) {
+        return redirect()->route('admin.checkin.index');
     }
 
     return view('auth.admin-login');

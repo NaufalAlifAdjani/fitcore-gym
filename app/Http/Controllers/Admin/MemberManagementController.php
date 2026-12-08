@@ -9,6 +9,7 @@ use App\Models\MemberProfile;
 use App\Models\Membership;
 use App\Models\MembershipPackage;
 use App\Models\User;
+use App\Services\AdminActivityLogger;
 use App\Support\CsvExportHelper;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -237,7 +238,9 @@ class MemberManagementController extends Controller
             'start_date' => ['nullable', 'date'],
         ]);
 
-        DB::transaction(function () use ($validated) {
+        $createdMember = null;
+
+        DB::transaction(function () use ($validated, &$createdMember) {
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -247,6 +250,8 @@ class MemberManagementController extends Controller
                 'status' => 'active',
                 'email_verified_at' => now(),
             ]);
+
+            $createdMember = $user;
 
             $memberCode = '#FC-'.strtoupper(Str::random(4));
             MemberProfile::create([
@@ -271,6 +276,18 @@ class MemberManagementController extends Controller
                 ]);
             }
         });
+
+        if ($createdMember) {
+            AdminActivityLogger::log(
+                $request->user(),
+                'member_created',
+                'member',
+                "Mendaftarkan member baru {$createdMember->name} ({$createdMember->email}).",
+                $createdMember,
+                ['email' => $createdMember->email],
+                $request,
+            );
+        }
 
         return redirect()
             ->route('admin.members.index')
@@ -360,6 +377,16 @@ class MemberManagementController extends Controller
             }
         });
 
+        AdminActivityLogger::log(
+            $request->user(),
+            'member_updated',
+            'member',
+            "Memperbarui data member {$member->name} ({$member->email}).",
+            $member,
+            ['status' => $validated['status']],
+            $request,
+        );
+
         return redirect()
             ->route('admin.members.index')
             ->with('success', 'Data anggota berhasil diperbarui!');
@@ -368,12 +395,22 @@ class MemberManagementController extends Controller
     /**
      * Soft Delete (Deactivate) member account.
      */
-    public function deactivate(User $member): RedirectResponse
+    public function deactivate(Request $request, User $member): RedirectResponse
     {
         DB::transaction(function () use ($member) {
             $member->update(['status' => 'inactive']);
             $member->memberships()->where('status', 'active')->update(['status' => 'inactive']);
         });
+
+        AdminActivityLogger::log(
+            $request->user(),
+            'member_deactivated',
+            'member',
+            "Menonaktifkan akun member {$member->name} ({$member->email}).",
+            $member,
+            null,
+            $request,
+        );
 
         return redirect()
             ->route('admin.members.index')
@@ -383,8 +420,21 @@ class MemberManagementController extends Controller
     /**
      * Hard Delete (Permanently remove) member from database.
      */
-    public function destroy(User $member): RedirectResponse
+    public function destroy(Request $request, User $member): RedirectResponse
     {
+        $memberName = $member->name;
+        $memberEmail = $member->email;
+
+        AdminActivityLogger::log(
+            $request->user(),
+            'member_deleted',
+            'member',
+            "Menghapus permanen member {$memberName} ({$memberEmail}).",
+            $member,
+            ['email' => $memberEmail],
+            $request,
+        );
+
         DB::transaction(function () use ($member) {
             $member->memberProfile()?->delete();
             $member->checkIns()?->delete();

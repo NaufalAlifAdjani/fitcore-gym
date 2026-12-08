@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Exceptions\PaymentAlreadyProcessedException;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use App\Services\AdminActivityLogger;
 use App\Services\PaymentVerificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -112,8 +113,9 @@ class PaymentVerificationController extends Controller
         int $id,
     ): JsonResponse|RedirectResponse {
         try {
+            $payment = Payment::query()->with('member:id,name')->findOrFail($id);
             $service->approvePayment(
-                Payment::query()->findOrFail($id),
+                $payment,
                 (int) $request->user()->getAuthIdentifier(),
             );
         } catch (PaymentAlreadyProcessedException $exception) {
@@ -126,6 +128,16 @@ class PaymentVerificationController extends Controller
 
             return back()->with('error', $exception->getMessage());
         }
+
+        AdminActivityLogger::log(
+            $request->user(),
+            'payment_approved',
+            'payment',
+            'Menyetujui pembayaran '.($payment->invoice_id ?? '#'.$payment->id).' milik '.($payment->member?->name ?? 'Member').' (Rp '.number_format((float) $payment->amount, 0, ',', '.').').',
+            $payment,
+            ['invoice_id' => $payment->invoice_id, 'amount' => (float) $payment->amount],
+            $request,
+        );
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -147,8 +159,9 @@ class PaymentVerificationController extends Controller
         ]);
 
         try {
+            $payment = Payment::query()->with('member:id,name')->findOrFail($id);
             $service->rejectPayment(
-                Payment::query()->findOrFail($id),
+                $payment,
                 $validated['reason'],
                 (int) $request->user()->getAuthIdentifier(),
             );
@@ -162,6 +175,16 @@ class PaymentVerificationController extends Controller
 
             return back()->with('error', $exception->getMessage());
         }
+
+        AdminActivityLogger::log(
+            $request->user(),
+            'payment_rejected',
+            'payment',
+            'Menolak pembayaran '.($payment->invoice_id ?? '#'.$payment->id).' milik '.($payment->member?->name ?? 'Member').'. Alasan: '.$validated['reason'],
+            $payment,
+            ['invoice_id' => $payment->invoice_id, 'reason' => $validated['reason']],
+            $request,
+        );
 
         if ($request->expectsJson()) {
             return response()->json([

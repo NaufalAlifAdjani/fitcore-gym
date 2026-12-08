@@ -53,20 +53,33 @@ class AppServiceProvider extends ServiceProvider
 
         // Pure Laravel Native Authorization (Gates) - No third-party / Spatie
         // Roles
+        Gate::define('owner', fn (User $user): bool => $user->isOwner());
         Gate::define('admin', fn (User $user): bool => $user->isAdmin());
+        Gate::define('admin-or-owner', fn (User $user): bool => $user->isAdminOrOwner());
         Gate::define('trainer', fn (User $user): bool => $user->isTrainer());
         Gate::define('member', fn (User $user): bool => $user->isMember());
 
         // Dashboards
-        Gate::define('access-admin-dashboard', fn (User $user): bool => $user->isAdmin());
+        Gate::define('access-admin-dashboard', fn (User $user): bool => $user->isOwner());
         Gate::define('access-trainer-dashboard', fn (User $user): bool => $user->isTrainer());
         Gate::define('access-member-dashboard', fn (User $user): bool => $user->isMember());
 
-        // Permissions & Features
-        Gate::define('manage-membership-packages', fn (User $user): bool => $user->isAdmin());
-        Gate::define('verify-payments', fn (User $user): bool => $user->isAdmin());
-        Gate::define('manage-members', fn (User $user): bool => $user->isAdmin());
-        Gate::define('manage-pt-sessions', fn (User $user): bool => $user->isAdmin() || $user->isTrainer());
+        // Operational Permissions (Owner & Admin)
+        Gate::define('access-checkin', fn (User $user): bool => $user->isAdminOrOwner());
+        Gate::define('manage-walk-in', fn (User $user): bool => $user->isAdminOrOwner());
+        Gate::define('verify-payments', fn (User $user): bool => $user->isAdminOrOwner());
+        Gate::define('manage-members', fn (User $user): bool => $user->isAdminOrOwner());
+
+        // Owner-Only Permissions
+        Gate::define('manage-membership-packages', fn (User $user): bool => $user->isOwner());
+        Gate::define('manage-pt-packages', fn (User $user): bool => $user->isOwner());
+        Gate::define('manage-trainers', fn (User $user): bool => $user->isOwner());
+        Gate::define('manage-admins', fn (User $user): bool => $user->isOwner());
+        Gate::define('manage-settings', fn (User $user): bool => $user->isOwner());
+        Gate::define('delete-walk-in', fn (User $user): bool => $user->isOwner());
+
+        // Trainer & Member Permissions
+        Gate::define('manage-pt-sessions', fn (User $user): bool => $user->isAdminOrOwner() || $user->isTrainer());
         Gate::define('book-pt-session', fn (User $user): bool => $user->isMember());
 
         // Kustomisasi Tampilan dan Konten Email Verifikasi (Bahasa Indonesia, Selaras Template Trainer)

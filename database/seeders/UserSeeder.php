@@ -11,6 +11,19 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // Owner
+        User::updateOrCreate(
+            ['email' => 'owner@gym.test'],
+            [
+                'name' => 'Owner FitCore',
+                'password' => Hash::make('password123'),
+                'role' => 'owner',
+                'phone' => '081200000000',
+                'status' => 'active',
+                'email_verified_at' => now(),
+            ]
+        );
+
         // Admin
         User::updateOrCreate(
             ['email' => 'admin@gym.test'],

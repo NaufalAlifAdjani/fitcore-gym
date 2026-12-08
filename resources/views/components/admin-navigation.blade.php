@@ -1,13 +1,23 @@
 @php
-    $adminNavigationItems = [
+    $ownerNavigationItems = [
         ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => request()->routeIs('admin.dashboard'), 'icon' => 'dashboard'],
         ['label' => 'Paket Membership', 'route' => 'admin.packages.index', 'active' => request()->routeIs('admin.packages.*'), 'icon' => 'packages'],
         ['label' => 'Paket Sesi', 'route' => 'admin.pt-sessions.index', 'active' => request()->routeIs('admin.pt-sessions.*') || request()->routeIs('admin.pt-packages.*'), 'icon' => 'calendar'],
         ['label' => 'Verifikasi Pembayaran', 'route' => 'admin.payments.index', 'active' => request()->routeIs('admin.payments.*'), 'icon' => 'payments'],
         ['label' => 'Scanner Check-in', 'route' => 'admin.checkin.index', 'active' => request()->routeIs('admin.checkin.*') || request()->routeIs('admin.check-in.*'), 'icon' => 'scan'],
+        ['label' => 'Tamu Harian (Walk-In)', 'route' => 'admin.walk-in.index', 'active' => request()->routeIs('admin.walk-in.*'), 'icon' => 'walkin'],
         ['label' => 'Manajemen Member', 'route' => 'admin.members.index', 'active' => request()->routeIs('admin.members.*'), 'icon' => 'members'],
         ['label' => 'Manajemen Trainer', 'route' => 'admin.trainers.index', 'active' => request()->routeIs('admin.trainers.*'), 'icon' => 'trainers'],
+        ['label' => 'Manajemen Admin', 'route' => 'admin.admins.index', 'active' => request()->routeIs('admin.admins.*'), 'icon' => 'admins'],
+        ['label' => 'Log Aktivitas Admin', 'route' => 'admin.activity-logs.index', 'active' => request()->routeIs('admin.activity-logs.*'), 'icon' => 'logs'],
         ['label' => 'Pengaturan', 'route' => 'admin.settings.index', 'active' => request()->routeIs('admin.settings.*'), 'icon' => 'settings'],
+    ];
+
+    $adminNavigationItems = [
+        ['label' => 'Scanner Check-in', 'route' => 'admin.checkin.index', 'active' => request()->routeIs('admin.checkin.*') || request()->routeIs('admin.check-in.*'), 'icon' => 'scan'],
+        ['label' => 'Tamu Harian (Walk-In)', 'route' => 'admin.walk-in.index', 'active' => request()->routeIs('admin.walk-in.*'), 'icon' => 'walkin'],
+        ['label' => 'Verifikasi Pembayaran', 'route' => 'admin.payments.index', 'active' => request()->routeIs('admin.payments.*'), 'icon' => 'payments'],
+        ['label' => 'Manajemen Member', 'route' => 'admin.members.index', 'active' => request()->routeIs('admin.members.*'), 'icon' => 'members'],
     ];
 
     $trainerNavigationItems = [
@@ -15,8 +25,10 @@
         ['label' => 'Jadwal Sesi PT', 'route' => 'trainer.sessions.index', 'active' => request()->routeIs('trainer.sessions.*'), 'icon' => 'calendar'],
         ['label' => 'Klien Saya', 'route' => 'trainer.clients.index', 'active' => request()->routeIs('trainer.clients.*'), 'icon' => 'members'],
         ['label' => 'Pendapatan / Komisi', 'route' => 'trainer.commissions.index', 'active' => request()->routeIs('trainer.commissions.*'), 'icon' => 'payments'],
-        ['label' => 'Scanner Check-in', 'route' => 'admin.checkin.index', 'active' => request()->routeIs('admin.checkin.*'), 'icon' => 'scan'],
+        ['label' => 'Kartu Trainer', 'route' => 'trainer.card', 'active' => request()->routeIs('trainer.card'), 'icon' => 'scan'],
     ];
+
+    $activeBackofficeItems = Auth::user()->isOwner() ? $ownerNavigationItems : $adminNavigationItems;
 @endphp
 
 <!-- Mobile Backdrop Overlay -->
@@ -43,8 +55,8 @@
     <div class="flex-1 overflow-y-auto px-4 py-6">
         <!-- Kategori Menu -->
         <nav class="space-y-1">
-            @if (Auth::user()->role === 'admin')
-                @foreach ($adminNavigationItems as $item)
+            @if (Auth::user()->isAdminOrOwner())
+                @foreach ($activeBackofficeItems as $item)
                     <a
                         href="{{ route($item['route']) }}"
                         @class([
@@ -99,6 +111,22 @@
                                 <circle cx="9" cy="7" r="4" />
                                 <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
                                 <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                            @break
+                        @case('walkin')
+                            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                            </svg>
+                            @break
+                        @case('admins')
+                            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.75 1.75L14.75 10.5" />
+                            </svg>
+                            @break
+                        @case('logs')
+                            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                             </svg>
                             @break
                         @case('settings')
@@ -265,7 +293,7 @@
 
         <!-- Judul Halaman di Topbar -->
         <p class="truncate font-poppins font-bold text-lg text-[#16151A]">
-            {{ Auth::user()->role === 'admin' ? 'Portal Admin' : (Auth::user()->role === 'trainer' ? 'Portal Trainer' : 'Portal FitCore') }}
+            {{ Auth::user()->isOwner() ? 'Portal Owner' : (Auth::user()->isAdmin() ? 'Portal Admin' : (Auth::user()->isTrainer() ? 'Portal Trainer' : 'Portal FitCore')) }}
         </p>
     </div>
 

@@ -47,6 +47,10 @@ class AdminDashboardController extends Controller
         $ptRevenue = $summary['ptRevenue'];
         $formattedPtRevenue = $reportService->formatCompactRupiah($ptRevenue);
 
+        $walkInRevenue = $summary['walkInRevenue'];
+        $formattedWalkInRevenue = $reportService->formatCompactRupiah($walkInRevenue);
+        $walkInCount = $summary['walkInCount'];
+
         $totalRevenue = $summary['totalRevenue'];
         $formattedRevenue = $reportService->formatCompactRupiah($totalRevenue);
 
@@ -75,6 +79,9 @@ class AdminDashboardController extends Controller
             'formattedMembershipRevenue' => $formattedMembershipRevenue,
             'ptRevenue' => $ptRevenue,
             'formattedPtRevenue' => $formattedPtRevenue,
+            'walkInRevenue' => $walkInRevenue,
+            'formattedWalkInRevenue' => $formattedWalkInRevenue,
+            'walkInCount' => $walkInCount,
             'totalRevenue' => $totalRevenue,
             'formattedRevenue' => $formattedRevenue,
             'totalCheckIns' => $totalCheckIns,

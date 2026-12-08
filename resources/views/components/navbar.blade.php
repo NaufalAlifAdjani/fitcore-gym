@@ -74,8 +74,13 @@
                             <div class="border-b border-[#E5E7EB] px-3 py-2 mb-1">
                                 <p class="truncate text-xs font-bold text-[#16151A]">{{ Auth::user()?->name }}</p>
                             </div>
-                            @if (Auth::user()?->role === 'admin')
+                            @if (Auth::user()?->isOwner())
                                 <a href="{{ route('admin.dashboard') }}"
+                                    class="block rounded-xl px-3 py-2.5 text-xs font-semibold text-amber-600 hover:bg-amber-50">
+                                    Portal Owner
+                                </a>
+                            @elseif (Auth::user()?->isAdmin())
+                                <a href="{{ route('admin.checkin.index') }}"
                                     class="block rounded-xl px-3 py-2.5 text-xs font-semibold text-amber-600 hover:bg-amber-50">
                                     Portal Admin
                                 </a>

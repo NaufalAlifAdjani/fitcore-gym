@@ -24,6 +24,7 @@ class SettingController extends Controller
             'session_duration_minutes' => (int) Setting::get('session_duration_minutes', config('pt_booking.session_duration_minutes', 60)),
             'auto_cancel_pending_hours_before' => (int) Setting::get('auto_cancel_pending_hours_before', config('pt_booking.auto_cancel_pending_hours_before', 12)),
             'qr_token_ttl' => (int) Setting::get('qr_token_ttl', 30),
+            'walk_in_default_price' => (int) Setting::get('walk_in_default_price', 50000),
         ];
 
         $gymProfile = [
@@ -49,6 +50,7 @@ class SettingController extends Controller
             'session_duration_minutes' => ['required', 'integer', 'min:15', 'max:240'],
             'auto_cancel_pending_hours_before' => ['required', 'integer', 'min:1', 'max:72'],
             'qr_token_ttl' => ['required', 'integer', 'min:10', 'max:300'],
+            'walk_in_default_price' => ['nullable', 'integer', 'min:0', 'max:10000000'],
         ], [
             'change_deadline_hours.required' => 'Batas waktu reschedule/pembatalan wajib diisi.',
             'change_deadline_hours.min' => 'Batas waktu reschedule minimal 1 jam.',
@@ -56,9 +58,15 @@ class SettingController extends Controller
             'session_duration_minutes.required' => 'Durasi sesi wajib diisi.',
             'auto_cancel_pending_hours_before.required' => 'Batas auto-cancel wajib diisi.',
             'qr_token_ttl.required' => 'Durasi refresh dynamic QR wajib diisi.',
+            'walk_in_default_price.integer' => 'Tarif default tamu harian harus berupa angka.',
+            'walk_in_default_price.min' => 'Tarif default tamu harian tidak boleh negatif.',
         ]);
 
         foreach ($validated as $key => $value) {
+            if ($value === null) {
+                continue;
+            }
+
             Setting::set($key, $value);
         }
 

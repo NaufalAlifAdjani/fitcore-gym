@@ -47,8 +47,10 @@
                 $berandaUrl = route('dashboard');
                 if (auth()->check()) {
                     $userRole = auth()->user()->role;
-                    if ($userRole === 'admin') {
+                    if ($userRole === 'owner') {
                         $berandaUrl = route('admin.dashboard');
+                    } elseif ($userRole === 'admin') {
+                        $berandaUrl = route('admin.checkin.index');
                     } elseif ($userRole === 'trainer') {
                         $berandaUrl = route('trainer.sessions.index');
                     } elseif ($userRole === 'member') {
