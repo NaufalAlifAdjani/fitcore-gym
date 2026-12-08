@@ -45,5 +45,7 @@
         <x-toast />
         <x-email-verified-modal />
         <x-avatar-error-modal />
+
+        @stack('scripts')
     </body>
 </html>

@@ -62,16 +62,25 @@
 
                 <!-- Member Info Section -->
                 <div class="space-y-3">
-                    <div>
-                        <p class="text-[9px] font-bold uppercase tracking-widest text-white/75 font-inter">Nama Member</p>
-                        <h2 class="font-poppins text-lg font-bold text-white tracking-tight mt-0.5 drop-shadow-sm">
-                            {{ $user->name }}
-                        </h2>
-                        @if($profile && $profile->member_code)
-                            <p class="font-mono text-xs font-bold text-orange-200 mt-0.5 tracking-wider drop-shadow-xs">
-                                ID: {{ $profile->member_code }}
-                            </p>
+                    <div class="flex items-center gap-3">
+                        @if($user->avatar_url)
+                            <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="h-12 w-12 rounded-2xl object-cover border-2 border-white/60 shadow-md shrink-0">
+                        @else
+                            <div class="h-12 w-12 rounded-2xl bg-white/20 backdrop-blur-md border border-white/40 flex items-center justify-center text-white font-poppins font-bold text-base shrink-0">
+                                {{ strtoupper(\Illuminate\Support\Str::of($user->name)->explode(' ')->filter()->map(fn($p) => \Illuminate\Support\Str::substr($p, 0, 1))->take(2)->implode('') ?: 'MB') }}
+                            </div>
                         @endif
+                        <div class="min-w-0">
+                            <p class="text-[9px] font-bold uppercase tracking-widest text-white/75 font-inter">Nama Member</p>
+                            <h2 class="font-poppins text-lg font-bold text-white tracking-tight mt-0.5 drop-shadow-sm truncate">
+                                {{ $user->name }}
+                            </h2>
+                            @if($profile && $profile->member_code)
+                                <p class="font-mono text-xs font-bold text-orange-200 mt-0.5 tracking-wider drop-shadow-xs">
+                                    ID: {{ $profile->member_code }}
+                                </p>
+                            @endif
+                        </div>
                     </div>
 
                     <div class="space-y-0.5">
@@ -81,7 +90,7 @@
                                 {{ $activeMembership->package->name ?? 'Membership FitCore' }}
                             </p>
                             <p class="font-inter text-[11px] text-white/85">
-                                Berlaku s/d <span class="text-orange-200 font-bold">{{ \Carbon\Carbon::parse($maxEndDate ?? $activeMembership->end_date)->translatedFormat('d M Y') }}</span>
+                                Berlaku s/d <span class="text-orange-200 font-bold">{{ \Carbon\Carbon::parse($maxEndDate ?? $activeMembership->end_date)->locale('id')->translatedFormat('d M Y') }}</span>
                             </p>
                         @else
                             <p class="font-inter text-xs font-semibold text-rose-200">
@@ -97,8 +106,8 @@
                 <!-- Center Large Dynamic QR Container -->
                 <div class="flex flex-col items-center justify-center pt-1"
                      id="dynamic-qr-wrapper-mobile"
-                     data-generate-url="{{ route('member.card.qr-token') }}"
-                     data-svg-url="{{ route('member.card.qr-svg') }}">
+                     data-generate-url="{{ $qrGenerateUrl }}"
+                     data-svg-url="{{ $qrSvgUrl }}">
                     <!-- QR Box with Pulse Ring -->
                     <div class="relative">
                         <!-- Subtle Pulsing Live Ring in Blaze Orange -->
@@ -118,11 +127,14 @@
                             <img id="qr-image-mobile" src="" alt="QR Code Check-in"
                                  class="hidden w-full h-full object-contain" />
                             <!-- Error state -->
-                            <div id="qr-error-mobile" class="hidden w-full h-full flex flex-col items-center justify-center text-gray-400 gap-1 text-center">
-                                <svg class="w-8 h-8 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div id="qr-error-mobile" class="hidden w-full h-full flex flex-col items-center justify-center text-gray-400 gap-1.5 text-center">
+                                <svg class="w-7 h-7 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                                 </svg>
                                 <span class="text-[10px] font-semibold text-slate-500 font-inter">Gagal memuat QR</span>
+                                <button type="button" id="qr-retry-btn-mobile" class="rounded-full bg-[#FF5722] px-3 py-1 text-[10px] font-bold text-white hover:bg-[#E64A19] transition cursor-pointer">
+                                    Muat Ulang
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -137,14 +149,14 @@
 
                     <!-- Countdown -->
                     <div id="qr-countdown-mobile" class="hidden text-center mt-1 text-[10px] font-inter text-orange-200/90 font-semibold drop-shadow-xs">
-                        Perbarui dalam <span id="qr-countdown-sec-mobile">30</span>s
+                        Perbarui dalam <span id="qr-countdown-sec-mobile">{{ $qrTtl ?? 30 }}</span>s
                     </div>
                 </div>
 
                 <!-- Card Bottom Footer -->
                 <div class="border-t border-white/20 pt-3 flex items-center justify-between text-[10px] text-white/85 font-inter">
                     <span class="flex items-center gap-1.5 font-medium">
-                        FitCore Performance Center
+                        FitCore Athletic
                     </span>
                     <span class="font-mono text-[9px] tracking-widest text-white/70 uppercase">
                         CONFIDENTIAL PASS
@@ -170,17 +182,36 @@
             <ol class="space-y-2.5 text-xs text-[#565A66] font-inter">
                 <li class="flex items-start gap-2.5">
                     <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-50 border border-orange-100 text-[10px] font-bold text-[#FF5722]">1</span>
-                    <span>Buka halaman ini melalui smartphone Anda saat tiba di pintu masuk gym FitCore.</span>
+                    <span>Buka halaman ini melalui smartphone Anda saat tiba di lokasi gym FitCore.</span>
                 </li>
                 <li class="flex items-start gap-2.5">
                     <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-50 border border-orange-100 text-[10px] font-bold text-[#FF5722]">2</span>
-                    <span>Arahkan layar QR Code ke scanner resepsionis dengan tingkat kecerahan layar maksimal.</span>
+                    <span>Tunjukkan layar QR Code ini kepada staf resepsionis dengan tingkat kecerahan layar maksimal.</span>
                 </li>
                 <li class="flex items-start gap-2.5">
                     <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-50 border border-orange-100 text-[10px] font-bold text-[#FF5722]">3</span>
-                    <span>Sistem turnstile akan terbuka otomatis jika status paket keanggotaan Anda aktif.</span>
+                    <span>QR Code akan otomatis diperbarui setiap {{ $qrTtl ?? 30 }} detik untuk menjaga keamanan akses.</span>
                 </li>
             </ol>
+
+            @if(!$user->hasProfilePhoto())
+                <div class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 flex items-center justify-between gap-3 font-inter">
+                    <div class="flex items-start gap-2 min-w-0">
+                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-200 text-amber-800 mt-0.5">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <p class="text-[11px] font-bold text-amber-900">Foto Profil Belum Dilengkapi</p>
+                            <p class="text-[11px] text-amber-800 leading-snug mt-0.5">Anda wajib mengunggah foto profil untuk verifikasi identitas saat check-in.</p>
+                        </div>
+                    </div>
+                    <a href="{{ route('mobile.member.profile.index') }}" class="shrink-0 rounded-full bg-[#FF5722] hover:bg-[#E64A19] px-3.5 py-1.5 text-[11px] font-bold text-white transition shadow-xs whitespace-nowrap">
+                        Unggah Foto
+                    </a>
+                </div>
+            @endif
 
             @if(!$activeMembership)
                 <div class="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 flex items-center justify-between gap-2.5 font-inter">
@@ -210,7 +241,7 @@
 
         const GENERATE_URL = wrapper.dataset.generateUrl;
         const SVG_URL      = wrapper.dataset.svgUrl;
-        const TTL          = 30;
+        const TTL          = {{ (int) ($qrTtl ?? 30) }};
 
         let countdownTimer = null;
         let refreshTimer   = null;
@@ -284,6 +315,8 @@
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') refreshQr();
         });
+
+        document.getElementById('qr-retry-btn-mobile')?.addEventListener('click', refreshQr);
 
         refreshQr();
     })();
