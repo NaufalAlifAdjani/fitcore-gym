@@ -33,7 +33,7 @@ class TransactionHistoryController extends Controller
             ->values();
 
         if ($availableYears->isEmpty()) {
-            $availableYears = collect([(string) now()->year]);
+            $availableYears = collect([(string) now('Asia/Jakarta')->year]);
         }
 
         // Siapkan query dengan eager loading lengkap untuk menghindari N+1 query
@@ -91,19 +91,21 @@ class TransactionHistoryController extends Controller
             });
         }
 
-        // Eksekusi query dengan urutan transaksi terbaru
+        // Eksekusi query dengan urutan transaksi terbaru (konsisten dengan fallback transfer_date ?? created_at)
         $payments = $query
-            ->latest('transfer_date')
-            ->latest('created_at')
+            ->orderByRaw('COALESCE(transfer_date, created_at) DESC')
+            ->latest('id')
             ->get();
 
         $totalCount = $payments->count();
 
         // Kelompokkan data transaksi berdasarkan Bulan dan Tahun menggunakan Collection groupBy()
         $groupedPayments = $payments->groupBy(function (Payment $payment): string {
-            $date = $payment->transfer_date ?? $payment->created_at ?? now();
+            $date = ($payment->transfer_date ?? $payment->created_at ?? now('Asia/Jakarta'))
+                ->copy()
+                ->timezone('Asia/Jakarta');
 
-            return strtoupper($date->copy()->locale('id')->translatedFormat('F Y'));
+            return strtoupper($date->locale('id')->translatedFormat('F Y'));
         });
 
         return view('member.riwayat-transaksi.index', [
@@ -124,6 +126,10 @@ class TransactionHistoryController extends Controller
         // Pastikan hanya pemilik transaksi atau admin yang berhak mengunduh invoice
         if ($payment->member_id !== $request->user()->id && $request->user()->role !== 'admin') {
             abort(403, 'Anda tidak memiliki hak akses untuk mengunduh invoice transaksi ini.');
+        }
+
+        if ($payment->status !== 'verified') {
+            abort(403, 'Invoice resmi hanya tersedia untuk transaksi yang telah terverifikasi.');
         }
 
         // Load relasi yang diperlukan untuk konten faktur

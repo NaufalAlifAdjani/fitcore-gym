@@ -77,6 +77,19 @@
             >
                 Berhasil
             </button>
+
+            <!-- Tab: Ditolak -->
+            <button
+                type="button"
+                onclick="setStatusFilter('rejected')"
+                @class([
+                    'rounded-full px-4 py-2 text-xs font-inter font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap',
+                    'bg-[#FF5722] text-white shadow-sm' => $currentStatus === 'rejected',
+                    'text-[#565A66] hover:text-[#16151A] bg-transparent' => $currentStatus !== 'rejected',
+                ])
+            >
+                Ditolak
+            </button>
         </div>
 
         <!-- 3. Dropdown Tahun di Kanan -->
