@@ -3,12 +3,26 @@
 | FitCore Athletic - Mobile UI
 |--------------------------------------------------------------------------
 | ROLE         : PERSONAL TRAINER (PT)
-| MODUL        : Dashboard Harian & Permintaan Sesi (100% Visual Sync)
+| MODUL        : Dashboard Harian & Permintaan Sesi
 | VIEW         : mobile.trainer.dashboard
 | LAYOUT       : layouts.mobile-trainer
 | TEMA         : Light Theme (Canvas #F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #565A66)
 |--------------------------------------------------------------------------
 --}}
+
+@php
+    $pendingCount = $pendingSessionsCount ?? $pendingSessions->count();
+    $displayTrainerName = str_starts_with($trainer->name, 'Coach') ? $trainer->name : 'Coach ' . $trainer->name;
+    $nowWib = \Carbon\Carbon::now('Asia/Jakarta');
+    $currentTimeShort = $nowWib->format('H:i');
+
+    $nextSession = $todaySessions->first(function ($s) use ($currentTimeShort) {
+        $statusVal = $s->status?->value ?? (string) $s->status;
+
+        return in_array($statusVal, ['pending', 'confirmed', 'scheduled', 'in_progress'], true)
+            && substr((string) $s->end_time, 0, 5) > $currentTimeShort;
+    });
+@endphp
 
 <x-layouts.mobile-trainer title="Dashboard Pelatih - FitCore Coach" active="dashboard">
     <div class="space-y-5" x-data="{
@@ -24,120 +38,107 @@
         }
     }">
 
-        <!-- 1. Header Sambutan -->
+        <!-- 1. Editorial Header (No Emoji Slop) -->
         <header class="space-y-1">
-            <div>
-                <div class="flex items-center gap-2">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Selamat Bertugas,</p>
-                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">PT Aktif</span>
+            <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Selamat Bertugas,</p>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-bold text-[#16151A] bg-white px-2 py-0.5 rounded-full border border-[#E5E7EB]">
+                        Shift {{ $trainer->shift_label }}
+                    </span>
+                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                        PT Aktif
+                    </span>
                 </div>
-                <h1 class="font-poppins font-extrabold text-2xl sm:text-3xl text-[#16151A] tracking-tight leading-tight">
-                    {{ str_starts_with($trainer->name, 'Coach') ? $trainer->name : 'Coach ' . $trainer->name }} 👋
-                </h1>
             </div>
-            <p class="font-inter text-xs text-[#565A66] leading-relaxed">
-                Kelola jadwal latihan hari ini, tangani konfirmasi booking member, dan pantau estimasi komisi Anda.
+            <h1 class="font-poppins font-extrabold text-2xl text-[#16151A] tracking-tight leading-tight">
+                {{ $displayTrainerName }}
+            </h1>
+            <p class="font-inter text-xs text-[#565A66]">
+                {{ $nowWib->locale('id')->translatedFormat('l, d F Y') }} &middot; {{ $trainer->shift_hours_text }}
             </p>
         </header>
 
-        <!-- 2. 4 Stat Cards Ringkasan (2x2 Grid - Identik Visual Web Desktop) -->
-        <div class="grid grid-cols-2 gap-3">
-            <!-- Card 1: Sesi Hari Ini -->
-            <div class="rounded-2xl bg-white p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] border border-[#E5E7EB] flex flex-col justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-[#FF5722] border border-rose-100">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                            <line x1="16" y1="2" x2="16" y2="6" />
-                            <line x1="8" y1="2" x2="8" y2="6" />
-                            <line x1="3" y1="10" x2="21" y2="10" />
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="block font-inter text-[9px] font-bold uppercase tracking-wider text-[#565A66]">AGENDA</span>
-                        <h3 class="font-poppins text-xs font-bold text-[#16151A] leading-tight">Sesi Hari Ini</h3>
+        <!-- 2. Operational Focus Anchor (Dark Contrast Card) -->
+        <div class="rounded-2xl bg-[#16151A] text-white p-4 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                        Sesi Hari Ini
+                    </span>
+                    <div class="mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                        <span class="font-poppins text-3xl font-extrabold text-white">
+                            {{ $todaySessionsCount }}
+                        </span>
+                        <span class="text-xs font-medium text-zinc-400">terjadwal</span>
                     </div>
                 </div>
 
-                <div class="mt-3">
-                    <div class="font-poppins text-2xl font-extrabold text-[#16151A]">
-                        {{ $todaySessionsCount }}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Card 2: Sesi Selesai Bulan Ini -->
-            <div class="rounded-2xl bg-white p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] border border-[#E5E7EB] flex flex-col justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                            <polyline points="22 4 12 14.01 9 11.01" />
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="block font-inter text-[9px] font-bold uppercase tracking-wider text-[#565A66]">VOLUME</span>
-                        <h3 class="font-poppins text-xs font-bold text-[#16151A] leading-tight">Total Sesi Selesai</h3>
-                    </div>
-                </div>
-
-                <div class="mt-3">
-                    <div class="font-poppins text-2xl font-extrabold text-[#16151A]">
-                        {{ $completedSessions ?? 0 }}
-                    </div>
-                </div>
-            </div>
-
-            @php
-                $pendingCount = $pendingSessionsCount ?? $pendingSessions->count();
-            @endphp
-            <!-- Card 3: Permintaan Pending (Butuh Respon) -->
-            <div class="rounded-2xl bg-white p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] border {{ $pendingCount > 0 ? 'border-amber-300 ring-2 ring-amber-100' : 'border-[#E5E7EB]' }} flex flex-col justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="block font-inter text-[9px] font-bold uppercase tracking-wider text-amber-600">Butuh Respon</span>
-                        <h3 class="font-poppins text-xs font-bold text-[#16151A] leading-tight">Permintaan Sesi</h3>
-                    </div>
-                </div>
-
-                <div class="mt-3">
-                    <div class="font-poppins text-2xl font-extrabold text-amber-600">
+                <div class="text-right">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                        Butuh Respon
+                    </span>
+                    <div class="mt-0.5 font-poppins text-2xl font-extrabold tabular-nums {{ $pendingCount > 0 ? 'text-[#FF5722]' : 'text-white' }}">
                         {{ $pendingCount }}
                     </div>
                 </div>
             </div>
 
-            <!-- Card 4: Estimasi Komisi -->
-            <div class="rounded-2xl bg-white p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] border border-[#E5E7EB] flex flex-col justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+            <div class="pt-3 border-t border-white/10">
+                @if ($nextSession)
+                    <a href="{{ route('mobile.trainer.sessions.show', $nextSession) }}" class="flex items-center justify-between gap-2 group">
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-[#FF5722]">
+                                Sesi Berikutnya
+                            </span>
+                            <p class="font-poppins text-xs font-bold text-white truncate">
+                                {{ $nextSession->member?->name ?? 'Member FitCore' }}
+                            </p>
+                            <p class="text-[11px] text-zinc-400 tabular-nums">
+                                {{ substr($nextSession->start_time, 0, 5) }} - {{ substr($nextSession->end_time, 0, 5) }} WIB
+                            </p>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-white/10 group-hover:bg-[#FF5722] flex items-center justify-center text-white transition shrink-0">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </span>
+                    </a>
+                @else
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+                        <span>{{ $todaySessionsCount > 0 ? 'Sesi hari ini selesai.' : 'Tidak ada jadwal tersisa hari ini.' }}</span>
+                        <a href="{{ route('mobile.trainer.sessions.index') }}" class="font-bold text-[#FF5722] hover:underline shrink-0">
+                            Kalender &rarr;
+                        </a>
                     </div>
-                    <div>
-                        <span class="block font-inter text-[9px] font-bold uppercase tracking-wider text-blue-600">KOMISI</span>
-                        <h3 class="font-poppins text-xs font-bold text-[#16151A] leading-tight">Estimasi Komisi</h3>
-                    </div>
-                </div>
-
-                <div class="mt-3">
-                    <div class="font-poppins text-lg font-extrabold text-[#FF5722] truncate">
-                        Rp {{ number_format($estimatedCommission, 0, ',', '.') }}
-                    </div>
-                </div>
+                @endif
             </div>
         </div>
 
-        <!-- 3. Permintaan Booking Masuk (Actionable Cards Sesuai Web Desktop) -->
+        <!-- 3. Unified Tabular Metric Strip (Non-Slop) -->
+        <div class="rounded-2xl bg-white border border-[#E5E7EB] shadow-sm grid grid-cols-2 divide-x divide-[#E5E7EB] overflow-hidden">
+            <a href="{{ route('mobile.trainer.commissions.index') }}" class="p-4 flex flex-col justify-between hover:bg-[#FAFAFA] transition">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66]">Estimasi Komisi</span>
+                <div class="mt-1.5 font-poppins text-base font-extrabold text-[#16151A] truncate tabular-nums">
+                    Rp {{ number_format($estimatedCommission, 0, ',', '.') }}
+                </div>
+                <span class="text-[10px] font-semibold text-[#FF5722] mt-1">Lihat rincian &rarr;</span>
+            </a>
+
+            <a href="{{ route('mobile.trainer.clients.index') }}" class="p-4 flex flex-col justify-between hover:bg-[#FAFAFA] transition">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66]">Sesi Selesai</span>
+                <div class="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
+                    <span class="font-poppins text-xl font-extrabold text-[#16151A]">{{ $completedSessions ?? 0 }}</span>
+                    <span class="text-[10px] font-semibold text-[#565A66]">bulan ini</span>
+                </div>
+                <span class="text-[10px] font-semibold text-[#565A66] mt-1">{{ $activeMembersCount }} klien &rarr;</span>
+            </a>
+        </div>
+
+        <!-- 4. Permintaan Booking Masuk -->
         <div class="space-y-3">
             <div class="flex items-center justify-between">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5 font-poppins">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#16151A] font-poppins">
                     Permintaan Masuk ({{ $pendingCount }})
                 </h3>
                 @if ($pendingCount > $pendingSessions->count())
@@ -148,21 +149,21 @@
             </div>
 
             @forelse ($pendingSessions as $pending)
-                <div class="p-4 rounded-2xl bg-white border border-amber-200/80 space-y-3 shadow-[0_4px_12px_rgba(0,0,0,0.04)] relative">
-                    <div class="flex items-center justify-between">
+                <div class="p-4 rounded-2xl bg-white border border-[#E5E7EB] border-l-4 border-l-[#FF5722] space-y-3 shadow-sm">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-bold text-[#16151A]">
                             {{ \Carbon\Carbon::parse($pending->session_date)->locale('id')->translatedFormat('l, d M Y') }}
                         </span>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#FF5722] border border-orange-200">
+                        <span class="text-[11px] font-bold text-[#FF5722] tabular-nums">
                             {{ substr($pending->start_time, 0, 5) }} - {{ substr($pending->end_time, 0, 5) }} WIB
                         </span>
                     </div>
 
                     <div class="flex items-center gap-3">
                         @if ($pending->member?->avatar_url)
-                            <img src="{{ $pending->member->avatar_url }}" alt="{{ $pending->member->name }}" class="w-11 h-11 rounded-2xl object-cover shrink-0 border border-amber-200">
+                            <img src="{{ $pending->member->avatar_url }}" alt="{{ $pending->member->name }}" class="w-10 h-10 rounded-full object-cover shrink-0 border border-[#E5E7EB]">
                         @else
-                            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0 border border-amber-200">
+                            <div class="w-10 h-10 rounded-full bg-[#16151A] text-white flex items-center justify-center font-bold text-xs shrink-0">
                                 {{ strtoupper(substr($pending->member->name ?? 'M', 0, 2)) }}
                             </div>
                         @endif
@@ -171,7 +172,7 @@
                                 {{ $pending->member->name ?? 'Member FitCore' }}
                             </h4>
                             <p class="text-[11px] text-[#565A66] truncate">
-                                Paket: {{ ($pending->quota ?? $pending->memberPtQuota)?->ptPackage?->name ?? 'Paket Sesi PT' }}
+                                {{ ($pending->quota ?? $pending->memberPtQuota)?->ptPackage?->name ?? 'Paket Sesi PT' }}
                             </p>
                         </div>
                         <a href="{{ route('mobile.trainer.sessions.show', $pending) }}" class="text-[#565A66] hover:text-[#FF5722] p-1" title="Lihat Detail">
@@ -181,123 +182,110 @@
                         </a>
                     </div>
 
-                    <!-- Tombol Aksi Konfirmasi / Tolak (Pill Full Radius Sesuai Desktop) -->
                     <div class="pt-2 border-t border-[#E5E7EB] flex items-center gap-2">
                         <button type="button"
                                 @click="openRejectModal('{{ route('mobile.trainer.sessions.reject', $pending) }}', '{{ addslashes($pending->member->name ?? 'Member') }}', '{{ substr($pending->start_time, 0, 5) }} WIB')"
-                                class="flex-1 py-2 rounded-full border border-gray-300 text-[#565A66] hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 text-xs font-bold transition cursor-pointer text-center">
+                                class="flex-1 py-2 rounded-full border border-[#E5E7EB] text-[#565A66] hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 text-xs font-bold transition cursor-pointer text-center">
                             Tolak
                         </button>
 
                         <form method="POST" action="{{ route('mobile.trainer.sessions.confirm', $pending) }}" class="flex-1">
                             @csrf
                             <button type="submit"
-                                    class="w-full py-2 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shadow-md shadow-orange-500/20 active:scale-[0.98] transition cursor-pointer">
+                                    class="w-full py-2 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shadow-sm active:scale-[0.98] transition cursor-pointer">
                                 Konfirmasi
                             </button>
                         </form>
                     </div>
                 </div>
             @empty
-                <div class="p-5 bg-white rounded-2xl border border-[#E5E7EB] text-center text-xs text-[#565A66] shadow-[0_4px_12px_rgba(0,0,0,0.02)] space-y-1">
-                    <svg class="w-8 h-8 text-gray-300 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <p class="font-bold text-[#16151A]">Tidak Ada Permintaan Baru</p>
-                    <p class="text-[11px]">Semua permintaan booking dari klien telah Anda respon.</p>
+                <div class="p-4 bg-white rounded-2xl border border-[#E5E7EB] text-center text-xs text-[#565A66] shadow-sm">
+                    <p class="font-semibold text-[#16151A]">Tidak Ada Permintaan Baru</p>
+                    <p class="text-[11px] mt-0.5">Semua permintaan booking telah direspon.</p>
                 </div>
             @endforelse
         </div>
 
-        <!-- 4. Agenda Sesi Hari Ini (Vertical List) -->
+        <!-- 5. Agenda Sesi Hari Ini -->
         <div class="space-y-3">
             <div class="flex items-center justify-between">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-[#16151A] font-poppins">
-                    Jadwal Hari Ini ({{ \Carbon\Carbon::today('Asia/Jakarta')->locale('id')->translatedFormat('d M Y') }})
+                    Jadwal Hari Ini ({{ $nowWib->copy()->locale('id')->translatedFormat('d M Y') }})
                 </h3>
-                <a href="{{ route('mobile.trainer.sessions.index', ['d' => \Carbon\Carbon::today('Asia/Jakarta')->toDateString(), 'v' => 'day', 'm' => 'tasks']) }}" class="text-xs text-[#FF5722] font-bold hover:underline">
+                <a href="{{ route('mobile.trainer.sessions.index', ['d' => $nowWib->toDateString(), 'v' => 'day', 'm' => 'tasks']) }}" class="text-xs text-[#FF5722] font-bold hover:underline">
                     Lihat Semua
                 </a>
             </div>
 
-            @forelse ($todaySessions as $session)
-                <a href="{{ route('mobile.trainer.sessions.show', $session) }}"
-                   class="block p-4 rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#FF5722]/40 space-y-2.5 shadow-[0_4px_12px_rgba(0,0,0,0.04)] transition active:scale-[0.99] group">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-[#FF5722]">
-                            {{ substr($session->start_time, 0, 5) }} - {{ substr($session->end_time, 0, 5) }} WIB
-                        </span>
-                        @if ($session->status === \App\Enums\PtSessionStatus::Confirmed || $session->status === \App\Enums\PtSessionStatus::Scheduled)
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                Terkonfirmasi
-                            </span>
-                        @elseif ($session->status === \App\Enums\PtSessionStatus::Pending)
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                Menunggu
-                            </span>
-                        @elseif (in_array($session->status, [\App\Enums\PtSessionStatus::Completed, \App\Enums\PtSessionStatus::Done], true))
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                Selesai
-                            </span>
-                        @else
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600 border border-gray-200">
-                                {{ $session->status?->label() ?? 'Sesi' }}
-                            </span>
-                        @endif
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        @if ($session->member?->avatar_url)
-                            <img src="{{ $session->member->avatar_url }}" alt="{{ $session->member->name }}" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-[#E5E7EB] group-hover:border-[#FF5722]/40 transition">
-                        @else
-                            <div class="w-10 h-10 rounded-xl bg-gray-100 text-[#16151A] flex items-center justify-center font-bold text-xs shrink-0 border border-[#E5E7EB] group-hover:border-[#FF5722]/40 transition">
-                                {{ strtoupper(substr($session->member->name ?? 'M', 0, 2)) }}
+            <div class="rounded-2xl bg-white border border-[#E5E7EB] divide-y divide-[#F1F2F4] overflow-hidden shadow-sm">
+                @forelse ($todaySessions as $session)
+                    @php
+                        $statusVal = $session->status?->value ?? (string) $session->status;
+                        $badgeClasses = match ($statusVal) {
+                            'confirmed', 'scheduled' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
+                            'completed', 'done' => 'bg-blue-50 text-blue-700 border-blue-200',
+                            default => 'bg-gray-100 text-gray-600 border-gray-200',
+                        };
+                    @endphp
+                    <a href="{{ route('mobile.trainer.sessions.show', $session) }}"
+                       class="flex items-center justify-between gap-3 p-4 hover:bg-[#FAFAFA] transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 shrink-0 border-r border-[#E5E7EB] pr-2.5 tabular-nums">
+                                <span class="block text-xs font-bold text-[#16151A]">{{ substr($session->start_time, 0, 5) }}</span>
+                                <span class="block text-[10px] text-[#565A66]">{{ substr($session->end_time, 0, 5) }}</span>
                             </div>
-                        @endif
-                        <div class="min-w-0 flex-1">
-                            <h4 class="text-xs sm:text-sm font-bold text-[#16151A] truncate font-poppins">
-                                {{ $session->member->name ?? 'Member FitCore' }}
-                            </h4>
-                            <p class="text-[11px] text-[#565A66] truncate font-sans">
-                                {{ ($session->quota ?? $session->memberPtQuota)?->ptPackage?->name ?? 'Sesi Pelatihan PT' }}
-                            </p>
+
+                            @if ($session->member?->avatar_url)
+                                <img src="{{ $session->member->avatar_url }}" alt="{{ $session->member->name }}" class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#E5E7EB]">
+                            @else
+                                <div class="w-9 h-9 rounded-full bg-gray-100 text-[#16151A] flex items-center justify-center font-bold text-xs shrink-0 border border-[#E5E7EB]">
+                                    {{ strtoupper(substr($session->member->name ?? 'M', 0, 2)) }}
+                                </div>
+                            @endif
+
+                            <div class="min-w-0">
+                                <h4 class="text-xs font-bold text-[#16151A] truncate font-poppins">
+                                    {{ $session->member->name ?? 'Member FitCore' }}
+                                </h4>
+                                <p class="text-[11px] text-[#565A66] truncate">
+                                    {{ ($session->quota ?? $session->memberPtQuota)?->ptPackage?->name ?? 'Sesi Pelatihan PT' }}
+                                </p>
+                            </div>
                         </div>
-                        <svg class="w-4 h-4 text-gray-400 group-hover:text-[#FF5722] group-hover:translate-x-0.5 transition shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
+
+                        <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $badgeClasses }}">
+                            {{ $session->status?->label() ?? 'Sesi' }}
+                        </span>
+                    </a>
+                @empty
+                    <div class="p-5 text-center text-xs text-[#565A66]">
+                        <p class="font-semibold text-[#16151A]">Tidak Ada Jadwal Hari Ini</p>
+                        <p class="text-[11px] mt-0.5">Belum ada jadwal sesi aktif hari ini.</p>
                     </div>
-                </a>
-            @empty
-                <div class="p-5 bg-white rounded-2xl border border-[#E5E7EB] text-center text-xs text-[#565A66] shadow-[0_4px_12px_rgba(0,0,0,0.02)] space-y-1">
-                    <p class="font-bold text-[#16151A]">Tidak Ada Jadwal Hari Ini</p>
-                    <p class="text-[11px]">Anda tidak memiliki jadwal sesi latihan aktif untuk hari ini.</p>
-                </div>
-            @endforelse
+                @endforelse
+            </div>
         </div>
 
-        <!-- 5. Peringatan Sisa Kuota Klien Menipis (Identik Web Desktop) -->
+        <!-- 6. Kuota Klien Menipis -->
         @if (isset($lowQuotaClients) && $lowQuotaClients->count() > 0)
             <div class="space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1.5 font-poppins">
-                        Kuota Klien Menipis (&le; 2 Sesi)
-                    </h3>
-                </div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-rose-700 font-poppins">
+                    Kuota Klien Menipis (&le; 2 Sesi)
+                </h3>
 
-                <div class="space-y-2.5">
+                <div class="rounded-2xl bg-white border border-rose-200 divide-y divide-rose-100 overflow-hidden shadow-sm">
                     @foreach ($lowQuotaClients as $lq)
-                        <div class="p-3.5 rounded-2xl bg-white border border-rose-200 flex items-center justify-between gap-3 shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
-                            <div class="min-w-0">
+                        <div class="p-3.5 flex items-center justify-between gap-3">
+                            <a href="{{ route('mobile.trainer.clients.show', $lq->member_id) }}" class="min-w-0 flex-1">
                                 <h4 class="text-xs font-bold text-[#16151A] font-poppins truncate">
                                     {{ $lq->member->name ?? 'Member FitCore' }}
                                 </h4>
                                 <p class="text-[10px] text-[#565A66] truncate mt-0.5">
-                                    Paket: {{ $lq->ptPackage->name ?? 'Paket PT' }}
+                                    {{ $lq->ptPackage->name ?? 'Paket PT' }} &middot;
+                                    <span class="font-bold text-rose-600">Sisa {{ $lq->remaining_sessions }} sesi</span>
                                 </p>
-                                <span class="inline-block text-[10px] font-bold text-rose-600 mt-0.5">
-                                    Tersisa: {{ $lq->remaining_sessions }} sesi
-                                </span>
-                            </div>
+                            </a>
 
                             @if ($lq->member)
                                 <x-whatsapp-contact-button
@@ -313,7 +301,7 @@
             </div>
         @endif
 
-        <!-- 6. Modal Konfirmasi Penolakan Sesi -->
+        <!-- 7. Modal Konfirmasi Penolakan Sesi -->
         <div x-show="showRejectModal"
              x-cloak
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
