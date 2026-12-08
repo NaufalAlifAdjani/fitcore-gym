@@ -142,7 +142,7 @@
                     $tFirstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $userTrainer->name)))[0]);
                     $tPhoto = file_exists(public_path("images/trainers/coach-{$tFirstName}.jpg"))
                         ? asset("images/trainers/coach-{$tFirstName}.jpg")
-                        : ($userTrainer->trainerProfile?->photo_path ? asset('storage/' . $userTrainer->trainerProfile->photo_path) : ($userTrainer->avatar_url ?? null));
+                        : ($userTrainer->avatar_url ?? null);
                 @endphp
                 <div class="bg-white rounded-2xl p-4 sm:px-6 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] flex items-center justify-between gap-4">
                     <div class="flex items-center gap-3.5 min-w-0">
@@ -163,7 +163,7 @@
                         label="Hubungi PT"
                         size="md"
                         class="shrink-0"
-                        :message="'Halo ' . $userTrainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym. Saya ingin berkoordinasi mengenai jadwal latihan PT.'"
+                        :message="'Halo ' . $userTrainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Athletic. Saya ingin berkoordinasi mengenai jadwal latihan PT.'"
                     />
                 </div>
             @endif

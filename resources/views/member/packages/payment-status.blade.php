@@ -38,7 +38,7 @@
 
                 <p class="mt-2 text-xs leading-relaxed text-[#565A66]">
                     @if ($payment->status === 'pending')
-                        Terima kasih! Bukti pembayaran Anda sedang diproses oleh staf FitCore Gym. Verifikasi dilakukan maksimal <span class="font-bold text-amber-600">1x24 jam</span>.
+                        Terima kasih! Bukti pembayaran Anda sedang diproses oleh staf FitCore Athletic. Verifikasi dilakukan maksimal <span class="font-bold text-amber-600">1x24 jam</span>.
                     @elseif ($payment->status === 'verified')
                         Selamat! Pembayaran Anda telah terkonfirmasi. Keanggotaan Anda sekarang sudah aktif dan siap digunakan.
                     @else

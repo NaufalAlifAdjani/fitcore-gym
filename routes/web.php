@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\PtSessionStatus;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\DashboardExportController;
 use App\Http\Controllers\Admin\MemberManagementController;
@@ -28,7 +27,6 @@ use App\Http\Controllers\Trainer\ClientController as TrainerClientController;
 use App\Http\Controllers\Trainer\CommissionController as TrainerCommissionController;
 use App\Http\Controllers\Trainer\DashboardController as TrainerDashboardController;
 use App\Livewire\Trainer\Sessions\Index as TrainerSessionsIndex;
-use App\Models\MemberPtQuota;
 use App\Models\MembershipPackage;
 use App\Models\Payment;
 use App\Models\PtSession;
@@ -233,39 +231,7 @@ Route::middleware(['auth', 'role:admin,trainer'])->prefix('admin')->name('admin.
 
 Route::prefix('m')->middleware(['auth', 'role:member'])->group(function () {
     Route::get('/dashboard', function (Request $request) {
-        $today = now('Asia/Jakarta')->toDateString();
-        $user = $request->user()->load([
-            'memberProfile',
-            'memberships' => fn ($q) => $q->where('status', 'active')
-                ->where('start_date', '<=', $today)
-                ->where('end_date', '>=', $today)
-                ->with('package')
-                ->latest('end_date'),
-        ]);
-
-        $activeMembership = $user->memberships->first();
-        $maxEndDate = $user->memberships()
-            ->where('status', 'active')
-            ->where('end_date', '>=', $today)
-            ->max('end_date');
-
-        $quota = MemberPtQuota::with('trainer.trainerProfile')
-            ->where('member_id', $user->id)
-            ->where('status', 'active')
-            ->where('end_date', '>=', now()->toDateString())
-            ->first();
-
-        $currentTrainer = $quota?->trainer ?? $user->getCurrentPtTrainer();
-
-        $upcomingSession = PtSession::with('trainer.trainerProfile')
-            ->where('member_id', $user->id)
-            ->whereIn('status', [PtSessionStatus::Confirmed->value, PtSessionStatus::Pending->value])
-            ->where('session_date', '>=', now()->toDateString())
-            ->orderBy('session_date', 'asc')
-            ->orderBy('start_time', 'asc')
-            ->first();
-
-        return view('mobile.member.dashboard', compact('user', 'activeMembership', 'maxEndDate', 'quota', 'upcomingSession', 'currentTrainer'));
+        return view('mobile.member.dashboard', MemberDashboardController::buildDashboardData($request->user()));
     })->name('mobile.member.dashboard');
 
     Route::get('/card', function (Request $request, MemberCardController $controller) {

@@ -185,7 +185,7 @@
                                 transfer_date: '{{ $formattedDate }}',
                                 image_url: '{{ $proofUrl }}'
                             })"
-                            class="rounded-full border border-[#16151A] text-[#16151A] hover:bg-[#16151A] hover:text-white px-4 py-2 font-inter text-xs font-semibold transition cursor-pointer"
+                            class="rounded-full border border-[#303395] text-[#303395] hover:bg-[#303395] hover:text-white px-4 py-2 font-inter text-xs font-semibold transition cursor-pointer"
                         >
                             Bukti Transfer
                         </button>
@@ -241,7 +241,7 @@
                             rejection_reason: '{{ addslashes($payment->rejection_reason ?? '') }}',
                             proof_url: '{{ $proofUrl }}'
                         })"
-                        class="rounded-full border border-[#16151A] text-[#16151A] hover:bg-[#16151A] hover:text-white px-4 py-2 font-inter text-xs font-semibold transition cursor-pointer"
+                        class="rounded-full border border-[#303395] text-[#303395] hover:bg-[#303395] hover:text-white px-4 py-2 font-inter text-xs font-semibold transition cursor-pointer"
                     >
                         Rincian
                     </button>

@@ -3,9 +3,10 @@
     <x-membership.pricing-carousel
         :packages="$packages"
         :current-active="$currentActive"
-        title-primary="All You Can Fit with"
-        title-highlight="One Membership"
-        footnote="*Harga sudah termasuk pajak & akses penuh seluruh fasilitas FitCore"
+        heading-tag="h1"
+        title-primary="Pilihan Paket"
+        title-highlight="Membership FitCore"
+        footnote="*Masa aktif dimulai sejak pembayaran terverifikasi oleh admin. Tidak ada biaya tersembunyi di luar harga paket."
     >
         @if (session('success'))
             <x-alert type="success" class="max-w-3xl mx-auto">

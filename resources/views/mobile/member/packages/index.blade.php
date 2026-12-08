@@ -5,7 +5,7 @@ VIEW: mobile.member.packages.index
 TEMA: FitCore Light + Dark Hero Accent (#16151A, #F6F6F7, #FF5722)
 --}}
 
-<x-layouts.mobile-app title="Katalog Paket Membership - FitCore Athletic" active-tab="packages">
+<x-layouts.mobile-app title="Pilih Paket Keanggotaan - FitCore Athletic" active-tab="packages">
     <div class="space-y-4">
 
         <!-- Tab Switcher (Paket Gym vs Sesi PT) -->
@@ -42,9 +42,10 @@ TEMA: FitCore Light + Dark Hero Accent (#16151A, #F6F6F7, #FF5722)
             :packages="$packages"
             :current-active="$currentActive ?? null"
             :is-mobile="true"
-            title-primary="All You Can Fit with"
-            title-highlight="One Membership"
-            footnote="*Harga sudah termasuk pajak & akses penuh fasilitas FitCore"
+            heading-tag="h1"
+            title-primary="Pilihan Paket"
+            title-highlight="Membership FitCore"
+            footnote="*Masa aktif dimulai sejak pembayaran terverifikasi oleh admin."
         />
 
         <!-- 2. SECTION BAWAH: OUR GYM BENEFITS (STATIS: FASILITAS, ALAT GYM, SERTIFIKASI PT) -->

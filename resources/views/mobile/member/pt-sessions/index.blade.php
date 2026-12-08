@@ -117,7 +117,7 @@
                 <div class="text-xs font-semibold text-[#565A66] mt-1">Terkonfirmasi</div>
             </div>
             <div class="bg-white border border-[#E5E7EB] rounded-2xl p-3.5 text-center shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
-                <div class="text-2xl font-black font-poppins text-[#16151A]">{{ $counts['cancelled'] ?? 0 }}</div>
+                <div class="text-2xl font-extrabold font-poppins text-[#16151A]">{{ $counts['cancelled'] ?? 0 }}</div>
                 <div class="text-xs font-semibold text-[#565A66] mt-1">Dibatalkan</div>
             </div>
         </div>
@@ -127,7 +127,7 @@
                 $tFirstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $userTrainer->name)))[0]);
                 $tPhoto = file_exists(public_path("images/trainers/coach-{$tFirstName}.jpg"))
                     ? asset("images/trainers/coach-{$tFirstName}.jpg")
-                    : ($userTrainer->trainerProfile?->photo_path ? asset('storage/' . $userTrainer->trainerProfile->photo_path) : ($userTrainer->avatar_url ?? null));
+                    : ($userTrainer->avatar_url ?? null);
             @endphp
             <!-- Kartu PT di Atas Kalender (Hanya Foto, Nama & Tombol Chat) -->
             <div class="bg-white rounded-2xl p-3.5 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] flex items-center justify-between gap-3">
@@ -147,7 +147,7 @@
                     label="Hubungi PT"
                     size="sm"
                     class="shrink-0"
-                    :message="'Halo ' . $userTrainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym. Saya ingin berkoordinasi mengenai jadwal latihan PT.'"
+                    :message="'Halo ' . $userTrainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Athletic. Saya ingin berkoordinasi mengenai jadwal latihan PT.'"
                 />
             </div>
         @endif

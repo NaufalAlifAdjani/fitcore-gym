@@ -121,10 +121,10 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     </div>
                     <div>
                         <h3 class="text-sm font-bold text-[#16151A] font-poppins">
-                            Coach {{ $trainer->name ?? 'Pelatih FitCore' }}
+                            {{ $trainer->name ?? 'Pelatih FitCore' }}
                         </h3>
                         <p class="text-xs text-[#565A66]">
-                            {{ $profile->specialization ?? 'CSCS Certified Trainer' }}
+                            {{ $profile->specialization ?? 'Personal Trainer FitCore' }}
                         </p>
                         <span class="inline-flex items-center gap-1 text-[11px] text-[#565A66] font-medium mt-0.5">
                             {{ $profile->experience ?? 1 }} Tahun Pengalaman
@@ -138,7 +138,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         label="Hubungi PT"
                         size="sm"
                         class="shrink-0"
-                        :message="'Halo ' . $trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($ptSession->session_date)->translatedFormat('d M Y') . ' pukul ' . substr($ptSession->start_time, 0, 5) . ' WIB.'"
+                        :message="'Halo ' . $trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Athletic untuk sesi tanggal ' . \Carbon\Carbon::parse($ptSession->session_date)->translatedFormat('d M Y') . ' pukul ' . substr($ptSession->start_time, 0, 5) . ' WIB.'"
                     />
                 @endif
             </div>
@@ -167,12 +167,12 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
                 <div class="flex items-center justify-between py-1 border-b border-[#E5E7EB]">
                     <span class="text-[#565A66]">Durasi Latihan</span>
-                    <span class="text-[#16151A] font-medium">60 Menit</span>
+                    <span class="text-[#16151A] font-medium">{{ \App\Models\Setting::get('pt_session_duration', 60) }} Menit</span>
                 </div>
 
                 <div class="flex items-center justify-between py-1 border-b border-[#E5E7EB]">
                     <span class="text-[#565A66]">Lokasi Latihan</span>
-                    <span class="text-[#16151A] font-medium text-right">FitCore Gym • Lantai 2 (Area PT)</span>
+                    <span class="text-[#16151A] font-medium text-right">FitCore Athletic • Lantai 2 (Area PT)</span>
                 </div>
 
                 <div class="flex items-start justify-between py-1 border-b border-[#E5E7EB]">

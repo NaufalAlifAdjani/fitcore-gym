@@ -300,7 +300,7 @@
                                                                 :user="$taskSession->trainer"
                                                                 label="Hubungi PT"
                                                                 size="sm"
-                                                                :message="'Halo ' . $taskSession->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($taskSession->session_date)->translatedFormat('d M Y') . ' (' . $taskSession->time_range . ').'"
+                                                                :message="'Halo ' . $taskSession->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Athletic untuk sesi tanggal ' . \Carbon\Carbon::parse($taskSession->session_date)->translatedFormat('d M Y') . ' (' . $taskSession->time_range . ').'"
                                                             />
                                                         @endif
                                                     </div>
@@ -324,7 +324,7 @@
                                                                 :user="$taskSession->trainer"
                                                                 label="Hubungi PT"
                                                                 size="sm"
-                                                                :message="'Halo ' . $taskSession->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($taskSession->session_date)->translatedFormat('d M Y') . ' (' . $taskSession->time_range . ').'"
+                                                                :message="'Halo ' . $taskSession->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Athletic untuk sesi tanggal ' . \Carbon\Carbon::parse($taskSession->session_date)->translatedFormat('d M Y') . ' (' . $taskSession->time_range . ').'"
                                                             />
                                                         @endif
                                                     </div>
@@ -480,7 +480,7 @@
                                             :user="$session->trainer"
                                             label="Hubungi PT"
                                             size="xs"
-                                            :message="'Halo ' . $session->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($session->session_date)->translatedFormat('d M Y') . ' (' . $session->time_range . ').'"
+                                            :message="'Halo ' . $session->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Athletic untuk sesi tanggal ' . \Carbon\Carbon::parse($session->session_date)->translatedFormat('d M Y') . ' (' . $session->time_range . ').'"
                                         />
                                     @endif
                                     @if($session->can_be_changed)

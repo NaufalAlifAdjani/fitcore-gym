@@ -107,7 +107,7 @@
                             </p>
                         </div>
                     </div>
-                    <a href="{{ route('pt-sessions.index') }}" class="px-5 py-2.5 bg-[#16151A] hover:bg-[#FF5722] text-white font-bold text-xs rounded-xl transition shadow-xs shrink-0">
+                    <a href="{{ route('pt-sessions.index') }}" class="px-5 py-2.5 bg-white hover:bg-[#FF5722] text-[#16151A] hover:text-white border border-[#E5E7EB] hover:border-[#FF5722] font-bold text-xs rounded-xl transition shadow-xs shrink-0">
                         Lihat Jadwal Latihan
                     </a>
                 </div>
@@ -119,7 +119,7 @@
                     $coachFirstName = explode(' ', trim(str_replace('Coach ', '', $currentTrainer->name)))[0];
                     $cPhotoCurrent = file_exists(public_path("images/trainers/coach-" . strtolower($coachFirstName) . ".jpg"))
                         ? asset("images/trainers/coach-" . strtolower($coachFirstName) . ".jpg")
-                        : ($currentTrainer->trainerProfile?->photo_path ? asset('storage/'.$currentTrainer->trainerProfile->photo_path) : ($currentTrainer->avatar_url ?? null));
+                        : $currentTrainer->avatar_url;
                 @endphp
                 <div class="bg-gradient-to-r from-orange-50 via-white to-amber-50 border border-orange-200/80 rounded-3xl p-5 sm:p-6 mb-8 shadow-xs">
                     <div class="flex items-center gap-4">
@@ -159,8 +159,8 @@
                 </div>
 
                 <div class="inline-flex items-center gap-2 bg-orange-50 border border-orange-200 text-[#16151A] px-4 py-2 rounded-full shadow-xs self-start sm:self-center">
-                    <span class="w-4 h-4 rounded-full bg-[#FF5722] text-white flex items-center justify-center text-[10px] font-black">✓</span>
-                    <span class="text-xs font-extrabold tracking-wide text-[#16151A]">1 sesi = 60 menit</span>
+                    <span class="w-4 h-4 rounded-full bg-[#FF5722] text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+                    <span class="text-xs font-extrabold tracking-wide text-[#16151A]">1 sesi = {{ (int) \App\Models\Setting::get('pt_session_duration', 60) }} menit</span>
                 </div>
             </div>
 
@@ -172,7 +172,6 @@
                             $sessions = (int) ($pkg->pt_session_count ?? 1);
                             $validityDays = max(1, (int) $pkg->validity_days);
                             $price = (float) $pkg->price;
-                            $originalPrice = round($price * 1.25);
                             $perSession = round($price / max(1, $sessions));
                             $isPopular = ($sessions === 16);
                             $status = $packageStatuses[$pkg->id] ?? ['eligible' => false, 'reason_type' => null, 'reason' => null];
@@ -191,8 +190,7 @@
                                     <span>Terkunci</span>
                                 </div>
                             @elseif($isPopular)
-                                <div class="absolute -top-3.5 right-6 bg-gradient-to-r from-[#FF5722] to-[#FFB703] text-white text-[11px] font-black tracking-wider uppercase px-3.5 py-1 rounded-full shadow-md shadow-[#FF5722]/30 inline-flex items-center gap-1.5">
-                                    <span>🔥</span>
+                                <div class="absolute -top-3.5 right-6 bg-[#FF5722] text-white text-[11px] font-bold tracking-wider uppercase px-3.5 py-1 rounded-full shadow-md shadow-[#FF5722]/30 inline-flex items-center gap-1.5">
                                     <span>Paling Populer</span>
                                 </div>
                             @endif
@@ -200,10 +198,10 @@
                             <div>
                                 {{-- Header Paket: Angka Sesi --}}
                                 <div class="flex items-baseline">
-                                    <span class="text-4xl sm:text-5xl font-black tracking-tight {{ $isEligible ? 'text-[#FF5722]' : 'text-gray-400' }}">
+                                    <span class="font-poppins text-4xl sm:text-5xl font-extrabold tracking-tight {{ $isEligible ? 'text-[#FF5722]' : 'text-gray-400' }}">
                                         {{ $sessions }}
                                     </span>
-                                    <span class="text-lg sm:text-xl font-bold ml-1.5 {{ $isEligible ? 'text-[#FF5722]' : 'text-gray-400' }}">
+                                    <span class="font-poppins text-lg sm:text-xl font-bold ml-1.5 {{ $isEligible ? 'text-[#FF5722]' : 'text-gray-400' }}">
                                         Sesi
                                     </span>
                                 </div>
@@ -226,13 +224,11 @@
                                     </div>
                                 @endif
 
-                                {{-- Total Harga Aktif & Coret --}}
+                                {{-- Total Harga Resmi --}}
                                 <div class="mt-4">
-                                    <div class="text-base font-black text-[#16151A]">
+                                    <span class="text-[11px] font-semibold text-[#565A66] block">Total Paket</span>
+                                    <div class="font-poppins text-lg font-extrabold text-[#16151A] mt-0.5">
                                         Rp {{ number_format($price, 0, ',', '.') }}
-                                    </div>
-                                    <div class="text-xs text-[#565A66]/60 line-through mt-0.5">
-                                        Rp {{ number_format($originalPrice, 0, ',', '.') }}
                                     </div>
                                 </div>
 
@@ -240,7 +236,7 @@
 
                                 {{-- Harga Per Sesi --}}
                                 <div>
-                                    <div class="text-2xl font-black text-[#16151A] tracking-tight">
+                                    <div class="font-poppins text-2xl font-extrabold text-[#16151A] tracking-tight">
                                         Rp {{ number_format($perSession, 0, ',', '.') }}
                                     </div>
                                     <div class="text-xs text-[#565A66] font-semibold mt-0.5">
@@ -262,7 +258,7 @@
                                     </a>
                                 @else
                                     <a href="{{ route('member.pt-packages.select-trainer', ['package_id' => $pkg->id, 'sessions' => $sessions]) }}"
-                                       class="mt-6 w-full py-3.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm leading-snug text-center block transition-all duration-200 active:scale-[0.99] {{ $isPopular ? 'bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-md shadow-[#FF5722]/25' : 'bg-[#16151A] hover:bg-[#FF5722] text-white shadow-xs' }}">
+                                       class="mt-6 w-full py-3.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm leading-snug text-center block transition-all duration-200 active:scale-[0.99] {{ $isPopular ? 'bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-md shadow-[#FF5722]/25' : 'bg-[#F6F6F7] hover:bg-[#FF5722] text-[#16151A] hover:text-white border border-[#E5E7EB] hover:border-[#FF5722] shadow-xs' }}">
                                         {{ $userQuota ? 'Beli Sesi Tambahan' : ($isPopular ? 'Paket Terpilih' : 'Pilih Paket') }}
                                     </a>
                                 @endif

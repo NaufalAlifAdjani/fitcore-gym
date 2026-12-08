@@ -64,7 +64,7 @@
                     <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66]">Sisa Kuota PT</span>
                 </div>
                 <div class="mt-2.5">
-                    <div class="font-poppins font-black text-2xl text-[#16151A]">
+                    <div class="font-poppins font-extrabold text-2xl text-[#16151A]">
                         {{ $quota->remaining_sessions ?? 0 }} <span class="text-xs font-semibold text-[#565A66]">Sesi</span>
                     </div>
                     <p class="mt-1 text-[10px] text-[#565A66] leading-snug font-sans">
@@ -152,7 +152,7 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <h4 class="font-poppins font-bold text-sm text-[#16151A] leading-snug">Sesi Personal Trainer</h4>
-                            <p class="text-[11px] text-[#565A66] leading-snug mt-0.5">Jadwal sesi bersama pelatih bersertifikasi</p>
+                            <p class="text-[11px] text-[#565A66] leading-snug mt-0.5">Jadwal sesi latihan privat 1-on-1</p>
                         </div>
                     </div>
                     <a href="{{ route('mobile.member.pt-sessions.index') }}" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold border-2 border-[#FF5722] text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition shadow-xs shrink-0 whitespace-nowrap">
@@ -207,7 +207,7 @@
                             $coachFirstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $upcomingSession->trainer->name ?? '')))[0] ?? '');
                             $coachPhoto = ($coachFirstName && file_exists(public_path("images/trainers/coach-{$coachFirstName}.jpg")))
                                 ? asset("images/trainers/coach-{$coachFirstName}.jpg")
-                                : ($upcomingSession->trainer->trainerProfile?->photo_path ? asset('storage/' . $upcomingSession->trainer->trainerProfile->photo_path) : null);
+                                : $upcomingSession->trainer?->avatar_url;
                         @endphp
                         @if ($coachPhoto)
                             <img src="{{ $coachPhoto }}" alt="{{ $upcomingSession->trainer->name ?? 'Trainer' }}" class="w-10 h-10 rounded-full object-cover shrink-0 border border-orange-200">
@@ -218,7 +218,7 @@
                         @endif
                         <div class="min-w-0 flex-1">
                             <h4 class="text-sm font-bold text-[#16151A] truncate font-poppins">
-                                Coach {{ $upcomingSession->trainer->name ?? 'Personal Trainer' }}
+                                {{ $upcomingSession->trainer->name ?? 'Personal Trainer' }}
                             </h4>
                             <p class="text-xs text-[#565A66]">
                                 Pukul {{ substr($upcomingSession->start_time, 0, 5) }} - {{ substr($upcomingSession->end_time, 0, 5) }} WIB
@@ -231,7 +231,7 @@
                                 label="Hubungi PT"
                                 size="sm"
                                 class="shrink-0"
-                                :message="'Halo ' . $upcomingSession->trainer->name . ', saya ' . $user->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($upcomingSession->session_date)->translatedFormat('d M Y') . ' pukul ' . substr($upcomingSession->start_time, 0, 5) . ' WIB.'"
+                                :message="'Halo ' . $upcomingSession->trainer->name . ', saya ' . $user->name . ' dari FitCore Athletic untuk sesi tanggal ' . \Carbon\Carbon::parse($upcomingSession->session_date)->translatedFormat('d M Y') . ' pukul ' . substr($upcomingSession->start_time, 0, 5) . ' WIB.'"
                             />
                         @endif
                     </div>
@@ -264,7 +264,7 @@
                                 :user="$currentTrainer"
                                 label="Hubungi PT"
                                 size="sm"
-                                :message="'Halo ' . $currentTrainer->name . ', saya ' . $user->name . ' dari FitCore Gym. Saya ingin berkoordinasi mengenai jadwal latihan PT.'"
+                                :message="'Halo ' . $currentTrainer->name . ', saya ' . $user->name . ' dari FitCore Athletic. Saya ingin berkoordinasi mengenai jadwal latihan PT.'"
                             />
                         @endif
                     </div>
@@ -276,8 +276,8 @@
         <div class="bg-white rounded-2xl p-5 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-4">
             <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
                 <div>
-                    <h3 class="font-poppins font-bold text-sm text-[#16151A]">Fasilitas FitCore</h3>
-                    <p class="text-[10px] text-[#565A66]">Standar kejuaraan dunia &amp; atletik</p>
+                    <h3 class="font-poppins font-bold text-sm text-[#16151A]">Fasilitas &amp; Layanan FitCore</h3>
+                    <p class="text-[10px] text-[#565A66]">Informasi operasional &amp; layanan member</p>
                 </div>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                     24 Jam Nonstop
@@ -291,34 +291,34 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
                     </div>
-                    <h4 class="font-poppins font-bold text-xs text-[#16151A] leading-tight">Hammer &amp; Eleiko</h4>
-                    <p class="text-[9px] text-[#565A66] leading-tight">Beban kalibrasi standar dunia.</p>
+                    <h4 class="font-poppins font-bold text-xs text-[#16151A] leading-tight">Area Beban &amp; Kardio</h4>
+                    <p class="text-[9px] text-[#565A66] leading-tight">Free weights &amp; mesin terawat.</p>
                 </div>
 
                 <div class="p-2.5 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB] space-y-1">
                     <div class="w-6 h-6 rounded-lg bg-orange-50 text-[#FF5722] border border-orange-100 flex items-center justify-center">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                     </div>
-                    <h4 class="font-poppins font-bold text-xs text-[#16151A] leading-tight">Trainer CSCS</h4>
-                    <p class="text-[9px] text-[#565A66] leading-tight">Pelatih berlisensi internasional.</p>
+                    <h4 class="font-poppins font-bold text-xs text-[#16151A] leading-tight">Personal Trainer</h4>
+                    <p class="text-[9px] text-[#565A66] leading-tight">Pendampingan 1-on-1 terukur.</p>
                 </div>
 
                 <div class="p-2.5 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB] space-y-1">
                     <div class="w-6 h-6 rounded-lg bg-orange-50 text-[#FF5722] border border-orange-100 flex items-center justify-center">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>
                     </div>
-                    <h4 class="font-poppins font-bold text-xs text-[#16151A] leading-tight">Sauna &amp; Ice Bath</h4>
-                    <p class="text-[9px] text-[#565A66] leading-tight">Fasilitas pemulihan atletik.</p>
+                    <h4 class="font-poppins font-bold text-xs text-[#16151A] leading-tight">Loker &amp; Ruang Bilas</h4>
+                    <p class="text-[9px] text-[#565A66] leading-tight">Loker harian &amp; shower panas.</p>
                 </div>
 
                 <div class="p-2.5 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB] space-y-1">
                     <div class="w-6 h-6 rounded-lg bg-orange-50 text-[#FF5722] border border-orange-100 flex items-center justify-center">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                         </svg>
                     </div>
                     <h4 class="font-poppins font-bold text-xs text-[#16151A] leading-tight">QR Check-In</h4>

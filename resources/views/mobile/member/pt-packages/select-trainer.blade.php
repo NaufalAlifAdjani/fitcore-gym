@@ -42,7 +42,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
         <!-- 2. Judul Halaman -->
         <div class="space-y-1">
-            <h1 class="text-xl font-black font-poppins text-[#16151A] tracking-tight">
+            <h1 class="text-xl font-extrabold font-poppins text-[#16151A] tracking-tight">
                 Pilih Personal Trainer
             </h1>
             <p class="text-xs text-[#565A66] leading-relaxed">
@@ -56,7 +56,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 $coachFirstName = explode(' ', trim(str_replace('Coach ', '', $currentTrainer->name)))[0];
                 $cPhotoCurrent = file_exists(public_path("images/trainers/coach-" . strtolower($coachFirstName) . ".jpg"))
                     ? asset("images/trainers/coach-" . strtolower($coachFirstName) . ".jpg")
-                    : ($currentTrainer->trainerProfile?->photo_path ? asset('storage/'.$currentTrainer->trainerProfile->photo_path) : ($currentTrainer->avatar_url ?? null));
+                    : ($currentTrainer->avatar_url ?? null);
             @endphp
             <div class="p-3.5 bg-gradient-to-r from-orange-50 via-white to-amber-50 border-2 border-[#FF5722]/50 rounded-2xl shadow-xs space-y-3">
                 <div class="flex items-center gap-3">

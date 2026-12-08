@@ -20,7 +20,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
     $firstName = strtolower(explode(' ', trim(str_replace('Coach ', '', $boundTrainer?->name ?? '')))[0]);
     $trainerPhoto = file_exists(public_path("images/trainers/coach-{$firstName}.jpg"))
         ? asset("images/trainers/coach-{$firstName}.jpg")
-        : ($boundTrainer?->trainerProfile?->photo_path ? asset('storage/' . $boundTrainer->trainerProfile->photo_path) : $boundTrainer?->avatar_url);
+        : $boundTrainer?->avatar_url;
 @endphp
 
 <x-layouts.mobile-app title="Booking Sesi PT - FitCore Athletic" active-tab="pt-sessions">

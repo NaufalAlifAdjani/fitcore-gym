@@ -19,7 +19,7 @@
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
         
         <style>
             [x-cloak] {
@@ -39,16 +39,7 @@
             </main>
 
             <!-- Member Footer -->
-            <footer class="mt-auto border-t border-[#E5E7EB] bg-white py-5 px-4 sm:px-6 lg:px-8">
-                <div class="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#565A66]">
-                    <p>© {{ date('Y') }} FitCore Athletic Gym Indonesia. Seluruh Hak Cipta Dilindungi.</p>
-                    <div class="flex items-center gap-6">
-                        <a href="#" class="hover:text-[#FF5722] transition">Syarat &amp; Ketentuan</a>
-                        <a href="#" class="hover:text-[#FF5722] transition">Kebijakan Privasi</a>
-                        <a href="#" class="hover:text-[#FF5722] transition">Bantuan</a>
-                    </div>
-                </div>
-            </footer>
+            <x-member-footer />
         </div>
 
         <x-toast />

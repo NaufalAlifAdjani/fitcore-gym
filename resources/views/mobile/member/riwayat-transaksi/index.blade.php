@@ -163,7 +163,7 @@
                                                     packageName: '{{ addslashes($packageName) }}',
                                                     bank: '{{ addslashes($payment->bank->name ?? 'Transfer Bank') }}',
                                                     accountNumber: '{{ $payment->bank->account_number ?? '-' }}',
-                                                    accountName: '{{ addslashes($payment->bank->account_name ?? 'FitCore Gym') }}',
+                                                    accountName: '{{ addslashes($payment->bank->account_name ?? 'FitCore Athletic') }}',
                                                     amount: 'Rp {{ number_format($payment->amount, 0, ',', '.') }}',
                                                     date: '{{ $dateFormatted }}',
                                                     status: 'Menunggu Pembayaran',
@@ -193,7 +193,7 @@
                                                     transfer_date: '{{ $dateFormatted }}',
                                                     image_url: '{{ $proofUrl }}'
                                                 })"
-                                                class="w-full py-2 rounded-full text-[11px] font-bold border border-[#16151A] text-[#16151A] hover:bg-[#16151A] hover:text-white transition text-center cursor-pointer shadow-xs"
+                                                class="w-full py-2 rounded-full text-[11px] font-bold border border-[#303395] text-[#303395] hover:bg-[#303395] hover:text-white transition text-center cursor-pointer shadow-xs"
                                             >
                                                 Bukti Transfer
                                             </button>
@@ -206,7 +206,7 @@
                                                 packageName: '{{ addslashes($packageName) }}',
                                                 bank: '{{ addslashes($payment->bank->name ?? 'Transfer Bank') }}',
                                                 accountNumber: '{{ $payment->bank->account_number ?? '-' }}',
-                                                accountName: '{{ addslashes($payment->bank->account_name ?? 'FitCore Gym') }}',
+                                                accountName: '{{ addslashes($payment->bank->account_name ?? 'FitCore Athletic') }}',
                                                 amount: 'Rp {{ number_format($payment->amount, 0, ',', '.') }}',
                                                 date: '{{ $dateFormatted }}',
                                                 status: '{{ $payment->status }}',
@@ -233,7 +233,7 @@
                                                 packageName: '{{ addslashes($packageName) }}',
                                                 bank: '{{ addslashes($payment->bank->name ?? 'Transfer Bank') }}',
                                                 accountNumber: '{{ $payment->bank->account_number ?? '-' }}',
-                                                accountName: '{{ addslashes($payment->bank->account_name ?? 'FitCore Gym') }}',
+                                                accountName: '{{ addslashes($payment->bank->account_name ?? 'FitCore Athletic') }}',
                                                 amount: 'Rp {{ number_format($payment->amount, 0, ',', '.') }}',
                                                 date: '{{ $dateFormatted }}',
                                                 status: '{{ $payment->status }}',

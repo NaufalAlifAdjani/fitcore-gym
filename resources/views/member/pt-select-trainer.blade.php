@@ -32,7 +32,7 @@
             </div>
 
             {{-- HEADER JUDUL --}}
-            <h1 class="text-3xl sm:text-4xl font-black text-[#16151A] tracking-tight uppercase">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#16151A] tracking-tight uppercase">
                 PILIH PERSONAL TRAINER ANDA
             </h1>
             <p class="text-xs sm:text-sm text-[#565A66] mt-1.5">
@@ -45,7 +45,7 @@
                     $coachFirst = explode(' ', trim(str_replace('Coach ', '', $currentTrainer->name)))[0];
                     $cPhotoCurr = file_exists(public_path("images/trainers/coach-" . strtolower($coachFirst) . ".jpg"))
                         ? asset("images/trainers/coach-" . strtolower($coachFirst) . ".jpg")
-                        : ($currentTrainer->trainerProfile?->photo_path ? asset('storage/'.$currentTrainer->trainerProfile->photo_path) : ($currentTrainer->avatar_url ?? null));
+                        : ($currentTrainer->avatar_url ?? null);
                     $currSummary = $currentTrainer->getWorkingScheduleSummary();
                 @endphp
                 <div class="mt-6 bg-gradient-to-r from-orange-50 via-white to-amber-50 border-2 border-[#FF5722]/40 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
