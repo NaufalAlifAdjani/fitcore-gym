@@ -163,4 +163,37 @@ class PtSessionRescheduleTest extends TestCase
 
         $response->assertSessionHasErrors('reschedule_error');
     }
+
+    public function test_mobile_reschedule_page_renders_and_redirects_to_mobile_index(): void
+    {
+        $member = User::factory()->member()->create();
+        $trainer = User::factory()->trainer()->create(['name' => 'Coach Rama']);
+        TrainerProfile::factory()->create(['user_id' => $trainer->id]);
+        $quota = MemberPtQuota::factory()->create(['member_id' => $member->id]);
+
+        $session = PtSession::factory()->create([
+            'member_id' => $member->id,
+            'trainer_id' => $trainer->id,
+            'member_pt_quota_id' => $quota->id,
+            'session_date' => now()->addDays(2)->toDateString(),
+            'start_time' => '10:00:00',
+            'status' => PtSessionStatus::Confirmed,
+        ]);
+
+        $pageResponse = $this->actingAs($member)->get(route('mobile.member.pt-sessions.edit', $session));
+        $pageResponse->assertStatus(200);
+        $pageResponse->assertSee('Ubah Jadwal Sesi');
+        $pageResponse->assertSee('name="redirect_to" value="mobile"', false);
+
+        $newDate = now()->addDays(4)->toDateString();
+        $updateResponse = $this->actingAs($member)->put(route('pt-sessions.update', $session), [
+            'session_date' => $newDate,
+            'start_time' => '14:00',
+            'redirect_to' => 'mobile',
+            'from_mobile' => '1',
+        ]);
+
+        $updateResponse->assertRedirect(route('mobile.member.pt-sessions.index'));
+        $updateResponse->assertSessionHas('success');
+    }
 }

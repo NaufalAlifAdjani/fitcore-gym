@@ -182,17 +182,14 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <span class="text-[#16151A] font-medium">{{ $sessionDuration }} Menit</span>
                 </div>
 
-                <div class="flex items-center justify-between py-1 border-b border-[#E5E7EB]">
-                    <span class="text-[#565A66]">Lokasi Latihan</span>
-                    <span class="text-[#16151A] font-medium text-right">FitCore Athletic • Lantai 2 (Area PT)</span>
-                </div>
-
-                <div class="flex items-start justify-between py-1 border-b border-[#E5E7EB]">
-                    <span class="text-[#565A66]">Target &amp; Fokus</span>
-                    <span class="text-[#16151A] font-bold text-right max-w-[200px]">
-                        {{ $ptSession->workout_focus ?? 'Full Body Conditioning' }}
-                    </span>
-                </div>
+                @if ($ptSession->workout_focus)
+                    <div class="flex items-start justify-between py-1 border-b border-[#E5E7EB]">
+                        <span class="text-[#565A66]">Target &amp; Fokus</span>
+                        <span class="text-[#16151A] font-bold text-right max-w-[200px]">
+                            {{ $ptSession->workout_focus }}
+                        </span>
+                    </div>
+                @endif
 
                 <div class="py-1">
                     <span class="text-[#565A66] block mb-1">Catatan untuk Pelatih:</span>
@@ -210,14 +207,21 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     Kelola Jadwal Sesi
                 </span>
                 <p class="text-[11px] text-[#565A66] leading-relaxed">
-                    Sesi dapat dibatalkan maksimal <strong class="text-[#16151A]">24 jam sebelum jadwal dimulai</strong>. Kuota sesi Anda akan otomatis dikembalikan 100%.
+                    Sesi dapat diubah jadwal atau dibatalkan maksimal <strong class="text-[#16151A]">24 jam sebelum jadwal dimulai</strong>. Kuota sesi Anda akan otomatis dikembalikan 100% jika dibatalkan.
                 </p>
 
-                <button type="button"
-                        @click="showCancelModal = true"
-                        class="w-full py-3 rounded-full border-2 border-rose-300 text-rose-600 hover:bg-rose-50 font-bold text-xs uppercase tracking-wider transition active:scale-[0.98] cursor-pointer">
-                    Batalkan Sesi Latihan
-                </button>
+                <div class="space-y-2">
+                    <a href="{{ route('mobile.member.pt-sessions.edit', $ptSession->id) }}"
+                       class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center transition shadow-md shadow-orange-500/20 active:scale-[0.98]">
+                        Ubah Jadwal Sesi
+                    </a>
+
+                    <button type="button"
+                            @click="showCancelModal = true"
+                            class="w-full py-3 rounded-full border-2 border-rose-300 text-rose-600 hover:bg-rose-50 font-bold text-xs uppercase tracking-wider transition active:scale-[0.98] cursor-pointer">
+                        Batalkan Sesi Latihan
+                    </button>
+                </div>
             </div>
         @elseif (!$isCancelled)
             <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-2xl text-[11px] text-amber-800 flex items-start gap-2">

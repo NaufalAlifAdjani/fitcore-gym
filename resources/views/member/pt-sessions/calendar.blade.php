@@ -305,7 +305,13 @@
                                                         @endif
                                                     </div>
                                                     <div class="flex items-center gap-2">
-                                                        <a href="{{ route('pt-sessions.edit', $taskSession->id) }}" 
+                                                        @if($isMobile)
+                                                            <a href="{{ route('mobile.member.pt-sessions.show', $taskSession->id) }}"
+                                                               class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                                Detail
+                                                            </a>
+                                                        @endif
+                                                        <a href="{{ $isMobile ? route('mobile.member.pt-sessions.edit', $taskSession->id) : route('pt-sessions.edit', $taskSession->id) }}" 
                                                            class="px-3.5 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#16151A] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
                                                             Ubah Jadwal
                                                         </a>
@@ -328,7 +334,22 @@
                                                             />
                                                         @endif
                                                     </div>
-                                                    <span class="text-[11px] text-zinc-400 italic">Batas waktu lewat (&lt; 24 jam)</span>
+                                                    <div class="flex items-center gap-2">
+                                                        @if($isMobile)
+                                                            <a href="{{ route('mobile.member.pt-sessions.show', $taskSession->id) }}"
+                                                               class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                                Detail
+                                                            </a>
+                                                        @endif
+                                                        <span class="text-[11px] text-zinc-400 italic">Batas waktu lewat (&lt; 24 jam)</span>
+                                                    </div>
+                                                </div>
+                                            @elseif($isMobile)
+                                                <div class="pt-2 border-t border-[#E5E7EB] flex items-center justify-end">
+                                                    <a href="{{ route('mobile.member.pt-sessions.show', $taskSession->id) }}"
+                                                       class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                        Detail
+                                                    </a>
                                                 </div>
                                             @endif
                                         </div>
@@ -484,7 +505,19 @@
                                             :message="'Halo ' . $session->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Athletic untuk sesi tanggal ' . \Carbon\Carbon::parse($session->session_date)->locale('id')->translatedFormat('d M Y') . ' (' . $session->time_range . ').'"
                                         />
                                     @endif
+                                    @if($isMobile)
+                                        <a href="{{ route('mobile.member.pt-sessions.show', $session->id) }}"
+                                           class="text-[#16151A] hover:underline text-[10px] font-bold">
+                                            Detail
+                                        </a>
+                                    @endif
                                     @if($session->can_be_changed)
+                                        @if($isMobile)
+                                            <a href="{{ route('mobile.member.pt-sessions.edit', $session->id) }}"
+                                               class="text-[#565A66] hover:text-[#16151A] hover:underline text-[10px] font-bold">
+                                                Ubah
+                                            </a>
+                                        @endif
                                         <button type="button" 
                                                 wire:click="openCancelModal({{ $session->id }})"
                                                 class="text-[#FF5722] hover:underline text-[10px] font-bold cursor-pointer">
@@ -565,7 +598,15 @@
                                         <span class="font-bold text-sm text-[#16151A]">{{ $session->trainer->name }}</span>
                                         <span class="px-2 py-0.5 text-[10px] font-bold rounded-full {{ $session->status->badgeClasses() }}">{{ $session->status->label() }}</span>
                                     </div>
-                                    <div class="text-xs text-[#565A66]">{{ $session->time_range }}</div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs text-[#565A66]">{{ $session->time_range }}</span>
+                                        @if($isMobile)
+                                            <a href="{{ route('mobile.member.pt-sessions.show', $session->id) }}"
+                                               class="text-xs font-bold text-[#FF5722] hover:underline">
+                                                Detail
+                                            </a>
+                                        @endif
+                                    </div>
                                 </div>
                             @empty
                                 <p class="text-xs text-[#565A66] text-center py-4">Tidak ada sesi pada hari ini</p>
@@ -694,7 +735,13 @@
 
                                         @if($session->can_be_changed)
                                             <div class="flex items-center gap-2 sm:self-auto shrink-0 w-full sm:w-auto pt-2 border-t border-[#E5E7EB] sm:border-0 sm:pt-0 justify-end">
-                                                <a href="{{ route('pt-sessions.edit', $session->id) }}" 
+                                                @if($isMobile)
+                                                    <a href="{{ route('mobile.member.pt-sessions.show', $session->id) }}"
+                                                       class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                        Detail
+                                                    </a>
+                                                @endif
+                                                <a href="{{ $isMobile ? route('mobile.member.pt-sessions.edit', $session->id) : route('pt-sessions.edit', $session->id) }}" 
                                                    class="px-3.5 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#16151A] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
                                                     Ubah Jadwal
                                                 </a>
@@ -706,7 +753,20 @@
                                             </div>
                                         @elseif($statusEnum !== \App\Enums\PtSessionStatus::Cancelled)
                                             <div class="flex items-center gap-2 sm:self-auto shrink-0 w-full sm:w-auto pt-2 border-t border-[#E5E7EB] sm:border-0 sm:pt-0 justify-end">
+                                                @if($isMobile)
+                                                    <a href="{{ route('mobile.member.pt-sessions.show', $session->id) }}"
+                                                       class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                        Detail
+                                                    </a>
+                                                @endif
                                                 <span class="text-[11px] text-zinc-400 italic">&lt; 24 jam</span>
+                                            </div>
+                                        @elseif($isMobile)
+                                            <div class="flex items-center gap-2 sm:self-auto shrink-0 w-full sm:w-auto pt-2 border-t border-[#E5E7EB] sm:border-0 sm:pt-0 justify-end">
+                                                <a href="{{ route('mobile.member.pt-sessions.show', $session->id) }}"
+                                                   class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                    Detail
+                                                </a>
                                             </div>
                                         @endif
                                     </div>

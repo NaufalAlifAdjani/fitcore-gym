@@ -156,6 +156,8 @@
                                             <template x-if="!day.isPast && availabilityMap[day.date] === true">
                                                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold"
                                                       :class="selectedDate === day.date ? 'bg-[#FF5722] text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'">
+                                                    <span class="w-1.5 h-1.5 rounded-full"
+                                                          :class="selectedDate === day.date ? 'bg-white' : 'bg-emerald-500'"></span>
                                                     <span class="hidden sm:inline">Ada slot</span>
                                                 </span>
                                             </template>
@@ -209,8 +211,17 @@
                                                         'bg-white hover:bg-zinc-50 border border-[#E5E7EB] text-[#16151A] hover:border-teal-400': selectedSlot !== slot.time && slot.status === 'available',
                                                         'bg-[#F9FAFB] border border-[#E5E7EB] text-zinc-400 cursor-not-allowed opacity-60': slot.status !== 'available'
                                                     }"
-                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150">
+                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
@@ -236,8 +247,17 @@
                                                         'bg-white hover:bg-zinc-50 border border-[#E5E7EB] text-[#16151A] hover:border-teal-400': selectedSlot !== slot.time && slot.status === 'available',
                                                         'bg-[#F9FAFB] border border-[#E5E7EB] text-zinc-400 cursor-not-allowed opacity-60': slot.status !== 'available'
                                                     }"
-                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150">
+                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
@@ -263,8 +283,17 @@
                                                         'bg-white hover:bg-zinc-50 border border-[#E5E7EB] text-[#16151A] hover:border-teal-400': selectedSlot !== slot.time && slot.status === 'available',
                                                         'bg-[#F9FAFB] border border-[#E5E7EB] text-zinc-400 cursor-not-allowed opacity-60': slot.status !== 'available'
                                                     }"
-                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150">
+                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
@@ -510,6 +539,13 @@
                             const data = await res.json();
                             this.formattedSelectedDate = data.formatted_date || date;
                             this.slots = data.groups || { morning: [], afternoon: [], evening: [] };
+
+                            const allSlots = [...(this.slots.morning || []), ...(this.slots.afternoon || []), ...(this.slots.evening || [])];
+                            const activeStillValid = allSlots.some(s => s.time === this.selectedSlot && s.status === 'available');
+                            if (!activeStillValid) {
+                                this.selectedSlot = '';
+                                this.endSlotTime = '';
+                            }
                         }
                     } catch (e) {
                         console.error('Failed fetching slots', e);

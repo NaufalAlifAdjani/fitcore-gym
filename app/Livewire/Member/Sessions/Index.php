@@ -39,8 +39,14 @@ class Index extends Component
 
     public string $cancelReason = '';
 
+    public bool $isMobile = false;
+
     public function mount(): void
     {
+        if (! $this->isMobile && request()->routeIs('mobile.*')) {
+            $this->isMobile = true;
+        }
+
         if (empty($this->date)) {
             $memberId = Auth::id() ?? 1;
             $todayWib = now('Asia/Jakarta');

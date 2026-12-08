@@ -255,8 +255,10 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                             <!-- Indikator Status Slot Kalender: Ada Slot / Penuh (Sesuai Website Desktop) -->
                             <div class="mt-0.5 flex items-center justify-center">
                                 <template x-if="!day.isPast && availabilityMap[day.date] === true">
-                                    <span class="inline-flex items-center gap-1 px-1 py-0.2 rounded-full text-[8px] font-bold"
+                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] font-bold"
                                           :class="selectedDate === day.date ? 'bg-[#FF5722] text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'">
+                                        <span class="w-1.5 h-1.5 rounded-full"
+                                              :class="selectedDate === day.date ? 'bg-white' : 'bg-emerald-500'"></span>
                                         <span class="hidden sm:inline">Ada slot</span>
                                     </span>
                                 </template>

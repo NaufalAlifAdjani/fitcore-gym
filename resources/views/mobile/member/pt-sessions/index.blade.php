@@ -87,22 +87,33 @@
         <!-- 3. Tombol Utama Booking / Beli Sesi PT (Posisi Tepat di Bawah Kartu Kuota - Ergonomis Mobile) -->
         <div>
             @if ($hasActiveQuota)
-                <a href="{{ route('mobile.member.pt-sessions.create') }}"
-                   class="w-full py-3.5 px-4 rounded-2xl bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-bold font-poppins text-sm tracking-wide shadow-md shadow-orange-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                    <span class="text-base leading-none font-bold">+</span>
-                    <span>Booking Sesi Baru</span>
-                </a>
+                <div class="space-y-2">
+                    <a href="{{ route('mobile.member.pt-sessions.create') }}"
+                       class="w-full py-3.5 px-4 rounded-2xl bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-bold font-poppins text-sm tracking-wide shadow-md shadow-orange-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span class="text-base leading-none font-bold">+</span>
+                        <span>Booking Sesi Baru</span>
+                    </a>
+                    @if ($remainingSessions <= 3)
+                        <a href="{{ route('mobile.member.pt-packages.index') }}"
+                           class="w-full py-2.5 px-4 rounded-2xl bg-orange-50 hover:bg-orange-100 text-[#FF5722] border border-orange-200 font-bold text-xs tracking-wide transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            <span>Tambah Kuota Sesi</span>
+                        </a>
+                    @endif
+                </div>
             @else
                 <div class="space-y-1.5">
                     <a href="{{ route('mobile.member.pt-packages.index') }}"
                        class="w-full py-3.5 px-4 rounded-2xl bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-bold font-poppins text-sm tracking-wide shadow-md shadow-orange-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                         </svg>
-                        <span>Beli Paket Sesi PT</span>
+                        <span>{{ $userTrainer ? 'Perpanjang Sesi Bersama ' . $userTrainer->name : 'Beli Paket Sesi PT' }}</span>
                     </a>
                     <p class="text-[11px] text-center text-[#565A66]">
-                        Selesaikan pembelian paket untuk membuka akses booking jadwal latihan.
+                        {{ $userTrainer ? 'Tambah kuota sesi untuk melanjutkan program latihan bersama ' . $userTrainer->name . '.' : 'Selesaikan pembelian paket untuk membuka akses booking jadwal latihan.' }}
                     </p>
                 </div>
             @endif
@@ -156,7 +167,7 @@
 
         <!-- 5. Kalender & Jadwal Sesi Latihan -->
         <div>
-            <livewire:member.sessions.index />
+            <livewire:member.sessions.index :is-mobile="true" />
         </div>
 
     </div>

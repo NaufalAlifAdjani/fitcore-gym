@@ -12,6 +12,13 @@
     })" class="py-8 sm:py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
+            <div class="flex items-center justify-end">
+                <a href="{{ route('pt-sessions.index') }}"
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#16151A] border border-[#E5E7EB] text-xs font-semibold shadow-xs transition-colors">
+                    Kembali ke Daftar Sesi
+                </a>
+            </div>
+
             <!-- Page Title Card -->
             <div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-sm">
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-[#16151A] font-poppins tracking-tight">
@@ -206,6 +213,15 @@
                                                     }"
                                                 class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
@@ -233,6 +249,15 @@
                                                     }"
                                                 class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
@@ -260,6 +285,15 @@
                                                     }"
                                                 class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
@@ -344,11 +378,20 @@
                         @endif
 
                         <!-- Form Submit -->
-                        <form method="POST" action="{{ route('pt-sessions.store') }}" class="pt-2">
+                        <form method="POST" action="{{ route('pt-sessions.store') }}" class="pt-2 space-y-4">
                             @csrf
                             <input type="hidden" name="trainer_id" :value="trainerId">
                             <input type="hidden" name="session_date" :value="selectedDate">
                             <input type="hidden" name="start_time" :value="selectedSlot">
+
+                            <div class="space-y-1.5">
+                                <label for="notes" class="block text-xs font-bold text-[#16151A]">
+                                    Catatan untuk Pelatih <span class="text-[#565A66] font-normal">(Opsional)</span>
+                                </label>
+                                <textarea id="notes" name="notes" rows="2"
+                                    placeholder="Contoh: Fokus latihan teknik dasar dan mobilitas bahu..."
+                                    class="w-full p-3 rounded-2xl bg-white border border-[#E5E7EB] text-xs text-[#16151A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5722] shadow-xs">{{ old('notes') }}</textarea>
+                            </div>
 
                             <button type="submit"
                                 :disabled="!selectedDate || !selectedSlot || {{ $canBookSession ? 'false' : 'true' }}"
@@ -513,6 +556,13 @@
                             const data = await res.json();
                             this.formattedSelectedDate = data.formatted_date || date;
                             this.slots = data.groups || { morning: [], afternoon: [], evening: [] };
+
+                            const allSlots = [...(this.slots.morning || []), ...(this.slots.afternoon || []), ...(this.slots.evening || [])];
+                            const activeStillValid = allSlots.some(s => s.time === this.selectedSlot && s.status === 'available');
+                            if (!activeStillValid) {
+                                this.selectedSlot = '';
+                                this.endSlotTime = '';
+                            }
                         }
                     } catch (e) {
                         console.error('Failed fetching slots', e);

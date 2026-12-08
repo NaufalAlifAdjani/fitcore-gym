@@ -360,6 +360,16 @@ Route::prefix('m')->middleware(['auth', 'role:member'])->group(function () {
         return view('mobile.member.pt-sessions.create', $view->getData());
     })->name('mobile.member.pt-sessions.create');
 
+    Route::get('/pt-sessions/{ptSession}/edit', function (PtSession $ptSession, Request $request, PtSessionController $controller) {
+        $response = $controller->edit($request, $ptSession);
+
+        if ($response instanceof RedirectResponse) {
+            return $response;
+        }
+
+        return view('mobile.member.pt-sessions.edit', $response->getData());
+    })->name('mobile.member.pt-sessions.edit');
+
     Route::get('/pt-sessions/{ptSession}', function (PtSession $ptSession, Request $request) {
         if ($ptSession->member_id !== $request->user()->id && $request->user()->role !== 'admin') {
             abort(403, 'Akses ditolak.');
