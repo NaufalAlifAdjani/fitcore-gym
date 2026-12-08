@@ -269,7 +269,33 @@
                                     </div>
                                 </div>
                                 <p class="text-[11px] text-[#565A66]">
-                                    Masa berlaku satu kode QR pada kartu member sebelum otomatis berganti untuk keamanan (default: 30 detik).
+                                    Masa berlaku satu kode QR pada kartu member/trainer sebelum otomatis berganti untuk keamanan (default: 30 detik).
+                                </p>
+                            </div>
+
+                            <!-- Tarif Default Tamu Harian (Walk-In) -->
+                            <div class="space-y-1.5">
+                                <label for="walk_in_default_price" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
+                                    Tarif Default Tamu Harian / Walk-In (Rp) <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative rounded-xl shadow-xs">
+                                    <input
+                                        type="number"
+                                        name="walk_in_default_price"
+                                        id="walk_in_default_price"
+                                        min="0"
+                                        max="10000000"
+                                        step="1000"
+                                        value="{{ old('walk_in_default_price', $operationalSettings['walk_in_default_price']) }}"
+                                        required
+                                        class="w-full px-4 py-3 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#16151A] focus:outline-none focus:border-[#FF5722] focus:ring-1 focus:ring-[#FF5722]"
+                                    >
+                                    <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-xs font-bold text-[#565A66]">
+                                        IDR / Kunjungan
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-[#565A66]">
+                                    Nominal otomatis pada form pendaftaran Tamu Harian / Day Pass (default: Rp 50.000).
                                 </p>
                             </div>
 

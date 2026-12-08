@@ -24,7 +24,7 @@ class TrainerManagementTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->create(['role' => 'owner']);
     }
 
     public function test_admin_can_view_trainer_management_page(): void

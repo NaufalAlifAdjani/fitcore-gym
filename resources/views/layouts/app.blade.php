@@ -32,7 +32,7 @@
         </style>
     </head>
     @php
-        $isAdmin = auth()->check() && (auth()->user()->role === 'admin' || request()->routeIs('admin.*'));
+        $isAdmin = auth()->check() && (auth()->user()->isAdminOrOwner() || request()->routeIs('admin.*'));
         $isTrainer = request()->routeIs('trainer.*') || (auth()->check() && auth()->user()->role === 'trainer' && !request()->routeIs('pt-sessions.*'));
     @endphp
     <body class="bg-[#F6F6F7] text-[#16151A] antialiased min-h-screen selection:bg-[#FF5722] selection:text-white flex flex-col font-sans">

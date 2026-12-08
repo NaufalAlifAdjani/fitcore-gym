@@ -45,7 +45,7 @@
         <!-- Action Buttons (Masuk / Daftar / Dashboard) -->
         <div class="hidden md:flex items-center gap-4">
             @auth
-                <a href="{{ route('dashboard') }}" class="px-5 py-2.5 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold transition shadow-xs">
+                <a href="{{ route('dashboard') }}" class="px-5 py-2.5 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold transition shadow-sm">
                     Ke Dashboard
                 </a>
             @else

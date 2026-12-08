@@ -3,16 +3,24 @@
         class="min-h-screen bg-[#F6F6F7] px-4 py-6 text-[#16151A] sm:px-6 lg:px-8 w-full max-w-full">
         <div class="mx-auto max-w-4xl space-y-6">
             <!-- Header -->
-            <header class="flex flex-col gap-4">
+            <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="min-w-0 flex-1">
                     <h1 class="text-2xl sm:text-3xl font-extrabold font-poppins text-[#16151A] tracking-tight">
-                        Scanner Check-in QR Code Member
+                        Scanner Check-in QR Code (Member &amp; Trainer)
                     </h1>
                     <p class="font-inter text-sm text-[#565A66] mt-1 max-w-2xl">
-                        Arahkan kamera ke QR Code pada kartu digital member untuk memvalidasi paket membership aktif dan
+                        Arahkan kamera ke QR Code pada kartu digital member atau personal trainer untuk memvalidasi dan
                         mencatat kehadiran check-in harian.
                     </p>
                 </div>
+                @can('manage-walk-in')
+                    <a
+                        href="{{ route('admin.walk-in.index') }}"
+                        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#FF5722] px-5 py-2.5 font-inter text-xs font-bold text-white shadow-sm shadow-[#FF5722]/25 transition hover:bg-[#E64A19]"
+                    >
+                        <span>+ Catat Tamu Harian (Walk-In)</span>
+                    </a>
+                @endcan
             </header>
 
             <!-- Scanner Card -->
@@ -50,7 +58,7 @@
                                 </svg>
                             </div>
                             <input id="hardware-scanner-input" type="text" autocomplete="off" autofocus
-                                placeholder="Tembak QR dengan alat scanner atau masukkan ID Member / Email / Token..."
+                                placeholder="Tembak QR dengan alat scanner atau masukkan ID Member / ID Trainer / Email / Token..."
                                 class="w-full rounded-xl border border-[#E5E7EB] bg-white py-2.5 pl-10 pr-4 text-sm font-inter text-[#16151A] shadow-xs focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] transition placeholder:text-slate-400" />
                         </div>
                         <button id="btn-submit-hardware" type="submit"
@@ -204,21 +212,38 @@
                                                 </div>
                                             @endif
                                             <div>
-                                                <div class="font-semibold text-[#16151A]">
-                                                    {{ $checkIn->member->name ?? 'Member FitCore' }}
+                                                <div class="flex items-center gap-2 font-semibold text-[#16151A]">
+                                                    <span>{{ $checkIn->member->name ?? 'Member FitCore' }}</span>
+                                                    @if ($checkIn->visitor_type === 'trainer' || $checkIn->member?->role === 'trainer')
+                                                        <span class="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 border border-indigo-200">
+                                                            Trainer
+                                                        </span>
+                                                    @endif
                                                 </div>
                                                 <div class="font-mono text-[11px] text-[#565A66]">
                                                     ID:
-                                                    {{ $checkIn->member?->memberProfile?->member_code ?? ('MBR-' . str_pad($checkIn->member_id, 5, '0', STR_PAD_LEFT)) }}
+                                                    @if ($checkIn->visitor_type === 'trainer' || $checkIn->member?->role === 'trainer')
+                                                        {{ $checkIn->member?->trainerCode() ?? ('TRN-' . str_pad($checkIn->member_id, 5, '0', STR_PAD_LEFT)) }}
+                                                    @else
+                                                        {{ $checkIn->member?->memberProfile?->member_code ?? ('MBR-' . str_pad($checkIn->member_id, 5, '0', STR_PAD_LEFT)) }}
+                                                    @endif
                                                 </div>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="py-3.5 px-4 font-medium text-slate-700">
-                                        {{ $checkIn->membership?->package?->name ?? 'Membership FitCore' }}
+                                        @if ($checkIn->visitor_type === 'trainer' || $checkIn->member?->role === 'trainer')
+                                            Personal Trainer
+                                        @else
+                                            {{ $checkIn->membership?->package?->name ?? 'Membership FitCore' }}
+                                        @endif
                                     </td>
                                     <td class="py-3.5 px-4 text-[#565A66] whitespace-nowrap">
-                                        {{ $checkIn->membership?->end_date ? $checkIn->membership->end_date->locale('id')->translatedFormat('d M Y') : '-' }}
+                                        @if ($checkIn->visitor_type === 'trainer' || $checkIn->member?->role === 'trainer')
+                                            Aktif
+                                        @else
+                                            {{ $checkIn->membership?->end_date ? $checkIn->membership->end_date->locale('id')->translatedFormat('d M Y') : '-' }}
+                                        @endif
                                     </td>
                                     <td class="py-3.5 px-4 text-[#565A66]">
                                         {{ $checkIn->checkedBy->name ?? 'Admin' }}

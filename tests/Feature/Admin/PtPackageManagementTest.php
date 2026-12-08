@@ -16,7 +16,7 @@ class PtPackageManagementTest extends TestCase
 
     public function test_admin_can_view_pt_packages_page(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
         $package = PtPackage::factory()->create([
             'name' => 'PT Test 12 Sesi',
             'pt_session_count' => 12,
@@ -66,7 +66,7 @@ class PtPackageManagementTest extends TestCase
 
     public function test_admin_can_create_a_pt_package(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
 
         $response = $this->actingAs($admin)
             ->post(route('admin.pt-packages.store'), [
@@ -91,7 +91,7 @@ class PtPackageManagementTest extends TestCase
 
     public function test_admin_can_update_a_pt_package(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
         $package = PtPackage::factory()->create([
             'name' => 'PT Old Name',
             'pt_session_count' => 8,
@@ -123,7 +123,7 @@ class PtPackageManagementTest extends TestCase
 
     public function test_admin_can_toggle_package_status(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
         $package = PtPackage::factory()->create([
             'status' => 'active',
         ]);
@@ -156,7 +156,7 @@ class PtPackageManagementTest extends TestCase
 
     public function test_validation_rejects_negative_or_invalid_values(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
 
         // Missing fields
         $this->actingAs($admin)
@@ -180,7 +180,7 @@ class PtPackageManagementTest extends TestCase
 
     public function test_admin_can_filter_pt_packages_by_search_and_status(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
 
         PtPackage::factory()->create(['name' => 'PT Alpha Active', 'status' => 'active']);
         PtPackage::factory()->create(['name' => 'PT Beta Active', 'status' => 'active']);

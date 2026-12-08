@@ -127,8 +127,8 @@
                 </div>
             @endif
 
-            <!-- 1. Stat Cards Section (4 Columns on Large Screen) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <!-- 1. Stat Cards Section (5 Columns on Extra Large Screen) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-6">
                 <!-- Card 1: TOTAL MEMBER AKTIF -->
                 <x-stat-card
                     title="TOTAL MEMBER AKTIF"
@@ -171,7 +171,21 @@
                     </x-slot>
                 </x-stat-card>
 
-                <!-- Card 4: TOTAL CHECKIN -->
+                <!-- Card 4: PENDAPATAN WALK-IN -->
+                <x-stat-card
+                    title="PENDAPATAN WALK-IN"
+                    :value="$formattedWalkInRevenue ?? 'Rp 0'"
+                >
+                    <x-slot name="icon">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
+                            <svg class="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                            </svg>
+                        </span>
+                    </x-slot>
+                </x-stat-card>
+
+                <!-- Card 5: TOTAL CHECKIN -->
                 <x-stat-card
                     title="TOTAL CHECKIN"
                     :value="$formattedTotalCheckIns ?? '0'"
@@ -194,7 +208,7 @@
                             {{ $chartTitle }}
                         </h2>
                         <p class="font-inter text-xs text-[#565A66]">
-                            Grafik nominal pendapatan dari paket membership dan personal trainer terverifikasi.
+                            Grafik nominal pendapatan dari paket membership, personal trainer terverifikasi, dan tamu harian (walk-in).
                         </p>
                     </div>
                     <div class="inline-flex items-center px-3 py-1.5 rounded-full bg-[#F6F6F7] border border-[#E5E7EB] text-xs font-medium text-[#565A66] w-fit">

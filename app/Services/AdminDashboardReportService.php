@@ -6,6 +6,7 @@ use App\Models\CheckIn;
 use App\Models\Membership;
 use App\Models\Payment;
 use App\Models\User;
+use App\Models\WalkInVisit;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -110,6 +111,8 @@ class AdminDashboardReportService
      *     totalActiveTrainers: int,
      *     membershipRevenue: float,
      *     ptRevenue: float,
+     *     walkInRevenue: float,
+     *     walkInCount: int,
      *     totalRevenue: float,
      *     totalTrainerCommission: float,
      *     totalPtGymRevenue: float,
@@ -123,7 +126,8 @@ class AdminDashboardReportService
         Carbon $endDate,
         string $period,
         bool $hasExplicitStartDate = false,
-        ?Collection $verifiedPayments = null
+        ?Collection $verifiedPayments = null,
+        ?Collection $walkInVisits = null
     ): array {
         $activeMembers = Membership::query()
             ->where('status', 'active')
@@ -165,10 +169,18 @@ class AdminDashboardReportService
             }
         }
 
-        $totalRevenue = $membershipRevenue + $ptRevenue;
-        $netGymRevenue = $membershipRevenue + $totalPtGymRevenue;
+        $walkIns = $walkInVisits ?? $this->getWalkInVisits($startDate, $endDate);
+        $walkInRevenue = (float) $walkIns->sum('amount');
+        $walkInCount = $walkIns->count();
 
-        $totalCheckIns = CheckIn::query()
+        $totalRevenue = $membershipRevenue + $ptRevenue + $walkInRevenue;
+        $netGymRevenue = $membershipRevenue + $totalPtGymRevenue + $walkInRevenue;
+
+        $memberCheckIns = CheckIn::query()
+            ->where(function (Builder $query): void {
+                $query->whereNull('visitor_type')
+                    ->orWhere('visitor_type', '!=', 'trainer');
+            })
             ->where(function (Builder $query) use ($startDate, $endDate): void {
                 $query->whereBetween('checked_in_at', [$startDate, $endDate])
                     ->orWhere(function (Builder $q) use ($startDate, $endDate): void {
@@ -177,6 +189,8 @@ class AdminDashboardReportService
                     });
             })
             ->count();
+
+        $totalCheckIns = $memberCheckIns + $walkInCount;
 
         $pendingVerificationsCount = Payment::query()
             ->where('status', 'pending')
@@ -187,6 +201,8 @@ class AdminDashboardReportService
             'totalActiveTrainers' => $totalActiveTrainers,
             'membershipRevenue' => $membershipRevenue,
             'ptRevenue' => $ptRevenue,
+            'walkInRevenue' => $walkInRevenue,
+            'walkInCount' => $walkInCount,
             'totalRevenue' => $totalRevenue,
             'totalTrainerCommission' => $totalTrainerCommission,
             'totalPtGymRevenue' => $totalPtGymRevenue,
@@ -194,6 +210,20 @@ class AdminDashboardReportService
             'totalCheckIns' => $totalCheckIns,
             'pendingVerificationsCount' => $pendingVerificationsCount,
         ];
+    }
+
+    /**
+     * Retrieve walk-in visits within the specified date range.
+     *
+     * @return Collection<int, WalkInVisit>
+     */
+    public function getWalkInVisits(Carbon $startDate, Carbon $endDate): Collection
+    {
+        return WalkInVisit::query()
+            ->with('recordedBy:id,name')
+            ->whereBetween('checked_in_at', [$startDate, $endDate])
+            ->latest('checked_in_at')
+            ->get();
     }
 
     /**
@@ -295,18 +325,26 @@ class AdminDashboardReportService
             ? $verifiedPayments
             : $this->getVerifiedPayments($chartStartDate, $chartEndDate);
 
+        $walkIns = $this->getWalkInVisits($chartStartDate, $chartEndDate);
+
         $chartLabels = [];
         $chartData = [];
 
         foreach ($intervals as $interval) {
             $chartLabels[] = $interval['label'];
-            $chartData[] = (float) $payments->filter(function (Payment $payment) use ($interval): bool {
+            $paymentSum = (float) $payments->filter(function (Payment $payment) use ($interval): bool {
                 $effectiveDate = $payment->verified_at
                     ? Carbon::parse($payment->verified_at)
                     : ($payment->created_at ? Carbon::parse($payment->created_at) : null);
 
                 return $effectiveDate && $effectiveDate->between($interval['start'], $interval['end']);
             })->sum('amount');
+
+            $walkInSum = (float) $walkIns->filter(function (WalkInVisit $visit) use ($interval): bool {
+                return $visit->checked_in_at && $visit->checked_in_at->between($interval['start'], $interval['end']);
+            })->sum('amount');
+
+            $chartData[] = $paymentSum + $walkInSum;
         }
 
         return [

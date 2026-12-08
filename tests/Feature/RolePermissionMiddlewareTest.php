@@ -40,14 +40,29 @@ class RolePermissionMiddlewareTest extends TestCase
 
     public function test_gates_defined_correctly_for_roles(): void
     {
+        $owner = User::factory()->create(['role' => 'owner']);
         $admin = User::factory()->create(['role' => 'admin']);
         $trainer = User::factory()->create(['role' => 'trainer']);
         $member = User::factory()->create(['role' => 'member']);
 
-        // Admin Gates
+        // Owner Gates (Full Access)
+        $this->assertTrue(Gate::forUser($owner)->allows('owner'));
+        $this->assertTrue(Gate::forUser($owner)->allows('access-admin-dashboard'));
+        $this->assertTrue(Gate::forUser($owner)->allows('manage-membership-packages'));
+        $this->assertTrue(Gate::forUser($owner)->allows('manage-admins'));
+        $this->assertTrue(Gate::forUser($owner)->allows('verify-payments'));
+        $this->assertTrue(Gate::forUser($owner)->allows('manage-members'));
+        $this->assertTrue(Gate::forUser($owner)->allows('manage-walk-in'));
+        $this->assertTrue(Gate::forUser($owner)->allows('delete-walk-in'));
+
+        // Admin Gates (Operational Only)
         $this->assertTrue(Gate::forUser($admin)->allows('admin'));
-        $this->assertTrue(Gate::forUser($admin)->allows('access-admin-dashboard'));
-        $this->assertTrue(Gate::forUser($admin)->allows('manage-membership-packages'));
+        $this->assertFalse(Gate::forUser($admin)->allows('access-admin-dashboard'));
+        $this->assertFalse(Gate::forUser($admin)->allows('manage-membership-packages'));
+        $this->assertFalse(Gate::forUser($admin)->allows('manage-admins'));
+        $this->assertTrue(Gate::forUser($admin)->allows('access-checkin'));
+        $this->assertTrue(Gate::forUser($admin)->allows('manage-walk-in'));
+        $this->assertFalse(Gate::forUser($admin)->allows('delete-walk-in'));
         $this->assertTrue(Gate::forUser($admin)->allows('verify-payments'));
         $this->assertTrue(Gate::forUser($admin)->allows('manage-members'));
         $this->assertTrue(Gate::forUser($admin)->allows('manage-pt-sessions'));
@@ -135,9 +150,14 @@ class RolePermissionMiddlewareTest extends TestCase
 
     public function test_authorized_users_can_access_their_respective_pages(): void
     {
+        $owner = User::factory()->create(['role' => 'owner']);
+        $this->actingAs($owner)
+            ->get(route('admin.dashboard'))
+            ->assertOk();
+
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin)
-            ->get(route('admin.dashboard'))
+            ->get(route('admin.checkin.index'))
             ->assertOk();
 
         $member = User::factory()->create(['role' => 'member']);

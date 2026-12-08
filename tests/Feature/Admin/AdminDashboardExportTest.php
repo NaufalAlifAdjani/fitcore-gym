@@ -19,7 +19,7 @@ class AdminDashboardExportTest extends TestCase
 
     public function test_admin_can_download_dashboard_report_csv_with_summary_and_verified_transactions(): void
     {
-        $admin = User::factory()->create(['name' => 'Admin FitCore', 'role' => 'admin']);
+        $admin = User::factory()->create(['name' => 'Admin FitCore', 'role' => 'owner']);
         $member = User::factory()->create(['name' => 'Budi Santoso', 'email' => 'budi@fitcore.test', 'role' => 'member']);
         $trainer = User::factory()->create(['name' => 'Coach Rama', 'role' => 'trainer', 'status' => 'active']);
 
@@ -140,7 +140,7 @@ class AdminDashboardExportTest extends TestCase
 
     public function test_dashboard_export_respects_date_filter_parameters(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
         $member = User::factory()->create(['name' => 'Sari Dewi', 'role' => 'member']);
         $bank = Bank::create([
             'name' => 'BNI',
@@ -195,7 +195,7 @@ class AdminDashboardExportTest extends TestCase
 
     public function test_dashboard_page_renders_export_button_with_active_filters(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'owner']);
         $start = now()->subDays(6)->toDateString();
         $end = now()->toDateString();
 
@@ -238,7 +238,7 @@ class AdminDashboardExportTest extends TestCase
     {
         $admin = User::factory()->create([
             'name' => "\t=CMD('calc')",
-            'role' => 'admin',
+            'role' => 'owner',
         ]);
         $member = User::factory()->create([
             'name' => ' =HYPERLINK("https://evil.test")',

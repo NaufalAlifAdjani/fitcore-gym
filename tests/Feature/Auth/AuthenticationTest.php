@@ -61,13 +61,23 @@ class AuthenticationTest extends TestCase
 
     public function test_admins_are_redirected_to_the_admin_dashboard_after_login_from_admin_portal(): void
     {
+        $owner = User::factory()->create(['role' => 'owner']);
+
+        $this->post('/login', [
+            'email' => $owner->email,
+            'password' => 'password',
+            'role' => 'admin',
+        ])->assertRedirect(route('admin.dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs($owner);
+
         $admin = User::factory()->create(['role' => 'admin']);
 
         $this->post('/login', [
             'email' => $admin->email,
             'password' => 'password',
             'role' => 'admin',
-        ])->assertRedirect(route('admin.dashboard', absolute: false));
+        ])->assertRedirect(route('admin.checkin.index', absolute: false));
 
         $this->assertAuthenticatedAs($admin);
     }
@@ -96,11 +106,17 @@ class AuthenticationTest extends TestCase
 
     public function test_admins_accessing_root_dashboard_are_redirected_to_admin_dashboard(): void
     {
+        $owner = User::factory()->create(['role' => 'owner']);
+
+        $this->actingAs($owner)
+            ->get('/dashboard')
+            ->assertRedirect(route('admin.dashboard'));
+
         $admin = User::factory()->create(['role' => 'admin']);
 
         $this->actingAs($admin)
             ->get('/dashboard')
-            ->assertRedirect(route('admin.dashboard'));
+            ->assertRedirect(route('admin.checkin.index'));
     }
 
     public function test_members_can_view_member_dashboard(): void
@@ -132,7 +148,7 @@ class AuthenticationTest extends TestCase
 
     public function test_authenticated_users_see_logout_confirmation_before_logout(): void
     {
-        $user = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['role' => 'owner']);
 
         $this->actingAs($user)
             ->get(route('admin.dashboard'))
