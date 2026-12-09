@@ -1,0 +1,28 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\CheckIn;
+use App\Models\MemberProfile;
+use App\Models\Membership;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+class CheckInFactory extends Factory
+{
+    protected $model = CheckIn::class;
+
+    public function definition(): array
+    {
+        $checkedIn = fake()->dateTimeBetween('-1 month', 'now');
+        $checkedInCarbon = Carbon::instance($checkedIn)->timezone('Asia/Jakarta');
+
+        return [
+            'member_id' => MemberProfile::factory(),
+            'membership_id' => Membership::factory(),
+            'check_in_date' => $checkedInCarbon->toDateString(),
+            'checked_in_at' => $checkedIn,
+            'method' => fake()->randomElement(['manual', 'qr_code']),
+        ];
+    }
+}

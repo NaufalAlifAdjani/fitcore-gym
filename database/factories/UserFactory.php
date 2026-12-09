@@ -2,26 +2,18 @@
 
 namespace Database\Factories;
 
+use App\Models\MemberProfile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-/**
- * @extends Factory<User>
- */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
+    protected $model = User::class;
+
     protected static ?string $password;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
@@ -29,8 +21,32 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'role' => 'member',
+            'phone' => fake()->phoneNumber(),
+            'status' => 'active',
             'remember_token' => Str::random(10),
         ];
+    }
+
+    public function member(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'member',
+        ]);
+    }
+
+    public function trainer(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'trainer',
+        ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'admin',
+        ]);
     }
 
     /**
@@ -41,5 +57,34 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    public function completeProfile(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'phone' => '081234567890',
+        ])->afterCreating(function (User $user) {
+            if ($user->role === 'member') {
+                MemberProfile::updateOrCreate(
+                    ['user_id' => $user->id],
+                    [
+                        'member_code' => 'MEM'.fake()->unique()->numerify('######'),
+                        'address' => 'Jl. Jenderal Sudirman No. 1, Jakarta',
+                        'gender' => 'male',
+                    ]
+                );
+            }
+        });
+    }
+
+    public function incompleteProfile(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'phone' => null,
+        ])->afterCreating(function (User $user) {
+            if ($user->memberProfile) {
+                $user->memberProfile->update(['address' => null]);
+            }
+        });
     }
 }

@@ -1,0 +1,104 @@
+@props([
+    'badge' => '',
+    'title' => '',
+    'trainerName' => null,
+    'changeUrl' => '#',
+    'basePrice' => 0,
+    'uniqueCode' => 0,
+    'totalAmount' => 0,
+    'submitLabel' => 'Beli Sekarang',
+    'termsText' => 'Saya menyetujui Syarat & Ketentuan Keanggotaan FitCore Athletic yang berlaku.',
+])
+
+<x-card :padding="false" {{ $attributes->merge(['class' => '!rounded-3xl border border-[#E5E7EB] p-6 sm:p-8 shadow-[0_4px_12px_rgba(0,0,0,0.04)] bg-white']) }}>
+    <h2 class="font-heading text-lg font-extrabold text-[#16151A] border-b border-[#E5E7EB] pb-4">
+        Ringkasan Pesanan
+    </h2>
+
+    <!-- Package Info -->
+    <div class="mt-5 flex items-start justify-between gap-3">
+        <div>
+            @if ($badge)
+                <span class="inline-block px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-orange-50 text-[#FF5722] border border-orange-200">
+                    {{ $badge }}
+                </span>
+            @endif
+            <h3 class="font-heading text-xl font-extrabold text-[#16151A] mt-2">
+                {{ $title }}
+            </h3>
+            @if ($trainerName)
+                <p class="text-xs text-[#565A66] font-semibold mt-0.5">
+                    Pelatih: <span class="text-[#16151A]">{{ $trainerName }}</span>
+                </p>
+            @endif
+            <a href="{{ $changeUrl }}" class="inline-block text-xs font-bold text-[#FF5722] hover:underline mt-1.5">
+                Ubah Paket
+            </a>
+        </div>
+        <div class="text-right">
+            <span class="font-heading text-lg font-extrabold text-[#16151A]">
+                Rp {{ number_format($basePrice, 0, ',', '.') }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Rincian Biaya -->
+    <div class="mt-6 border-t border-[#E5E7EB] pt-5 space-y-3 text-xs">
+        <div class="flex justify-between text-[#565A66]">
+            <span>Biaya Paket</span>
+            <span class="font-bold text-[#16151A]">Rp {{ number_format($basePrice, 0, ',', '.') }}</span>
+        </div>
+        <div class="flex justify-between items-center text-[#565A66]">
+            <span>Biaya Layanan Aplikasi</span>
+            <span class="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded text-[11px]">
+                GRATIS
+            </span>
+        </div>
+        <div class="flex justify-between text-[#565A66]">
+            <span class="flex items-center gap-1">
+                Kode Unik Verifikasi
+                <span class="text-[#565A66]/70" title="Untuk identifikasi verifikasi transfer bank">(?)</span>
+            </span>
+            <span class="font-bold text-[#16151A]">+Rp {{ $uniqueCode }}</span>
+        </div>
+    </div>
+
+    <!-- Box Total Pembayaran (Light Athletic Palette) -->
+    <div class="mt-6 rounded-2xl bg-gradient-to-r from-orange-50 via-white to-amber-50/50 border border-orange-200 p-5 text-[#16151A] shadow-xs">
+        <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#565A66]">
+            TOTAL PEMBAYARAN :
+        </span>
+        <div class="mt-1 flex items-baseline justify-between">
+            <span class="font-heading text-2xl sm:text-3xl font-black text-[#FF5722] tracking-tight" x-text="'Rp ' + total.toLocaleString('id-ID')">
+                Rp {{ number_format($totalAmount, 0, ',', '.') }}
+            </span>
+            <span class="text-[11px] text-[#FF5722] font-semibold">Tepat s/d 3 digit terakhir</span>
+        </div>
+    </div>
+
+    <!-- Checkbox Konfirmasi Syarat & Ketentuan -->
+    <div class="mt-6">
+        <label class="flex items-start gap-3 cursor-pointer text-xs text-[#565A66]">
+            <input
+                type="checkbox"
+                required
+                class="mt-0.5 h-4 w-4 rounded border-[#E5E7EB] text-[#FF5722] focus:ring-[#FF5722]"
+            />
+            <span class="leading-relaxed">
+                {{ $termsText }}
+            </span>
+        </label>
+    </div>
+
+    <!-- Tombol CTA Beli Sekarang -->
+    <div class="mt-6">
+        <x-button
+            type="submit"
+            variant="primary"
+            class="w-full !py-4 !text-sm font-bold tracking-wide shadow-lg shadow-[#FF5722]/20 hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+        >
+            <span>{{ $submitLabel }}</span>
+            <span class="text-lg">→</span>
+        </x-button>
+    </div>
+</x-card>
