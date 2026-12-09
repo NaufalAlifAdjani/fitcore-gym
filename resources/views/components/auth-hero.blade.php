@@ -5,9 +5,6 @@
     <div class="relative z-10 max-w-xl">
         @if(request()->routeIs('admin.login'))
             <!-- Headline Khusus Admin -->
-            <span class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-orange-200 text-[11px] font-bold uppercase tracking-wider text-[#FF5722] mb-4">
-                Portal Administrator
-            </span>
             <h1 class="font-poppins text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#16151A] leading-[1.15] tracking-tight">
                 Sistem Kontrol<br>
                 &amp; Manajemen<br>
