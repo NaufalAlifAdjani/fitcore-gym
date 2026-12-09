@@ -516,8 +516,9 @@ require __DIR__.'/auth.php';
 Route::get('/m/{any}', function (Request $request) {
     if ($request->user()) {
         return match ($request->user()->role) {
+            'owner' => redirect()->route('admin.dashboard'),
+            'admin' => redirect()->route('admin.checkin.index'),
             'trainer' => redirect()->route('mobile.trainer.dashboard'),
-            'admin' => redirect()->route('admin.dashboard'),
             default => redirect()->route('mobile.member.dashboard'),
         };
     }

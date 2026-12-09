@@ -22,7 +22,10 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/test-results
 /vendor
+__pycache__/
+*.pyc
 _ide_helper.php
 Homestead.json
 Homestead.yaml

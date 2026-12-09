@@ -403,4 +403,19 @@ class MobileRedirectTest extends TestCase
 
         $resReset->assertRedirect('/reset-password/token-desktop-123?email=member%40fitcore.test');
     }
+
+    public function test_mobile_unknown_m_route_redirects_owner_and_admin_to_their_home_routes(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner']);
+        $resOwner = $this->actingAs($owner)->withHeaders([
+            'User-Agent' => self::IPHONE_USER_AGENT,
+        ])->get('/m/random-nonexistent-route');
+        $resOwner->assertRedirect(route('admin.dashboard'));
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $resAdmin = $this->actingAs($admin)->withHeaders([
+            'User-Agent' => self::IPHONE_USER_AGENT,
+        ])->get('/m/random-nonexistent-route');
+        $resAdmin->assertRedirect(route('admin.checkin.index'));
+    }
 }
