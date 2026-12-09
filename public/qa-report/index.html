@@ -628,15 +628,15 @@
                     </p>
                 </div>
                 <div class="status-banner">
-                    <span>&#10003;</span>
-                    <span>0 Open Critical/Blocker Bug &middot; E2E 19/19 PASS</span>
+                    <span>!</span>
+                    <span>1 Open Critical (BUG-11) &middot; E2E 22/23 &middot; Owner 100% PASS</span>
                 </div>
             </div>
             <div class="meta-pills">
                 <div class="meta-pill">Branch: <strong>test/pmpl-e2e-fitcore</strong></div>
                 <div class="meta-pill">Runtime: <strong>Laravel 11 &middot; PHP 8.5.10 &middot; SQLite</strong></div>
                 <div class="meta-pill">Browser Engine: <strong>Playwright Chromium (Python 3.10.6)</strong></div>
-                <div class="meta-pill">Pemutakhiran: <strong>8 Desember 2026</strong></div>
+                <div class="meta-pill">Pemutakhiran: <strong>9 Desember 2026</strong></div>
             </div>
         </header>
 
@@ -645,22 +645,22 @@
             <div class="kpi-card">
                 <div>
                     <div class="kpi-label">Total Tes Dieksekusi</div>
-                    <div class="kpi-value">145 <span class="unit">tes</span></div>
+                    <div class="kpi-value">170 <span class="unit">tes</span></div>
                 </div>
                 <div class="kpi-foot">
-                    <span class="badge badge-pass">140 PASS (96,6%)</span>
-                    <span class="badge badge-fail">5 FAIL*</span>
+                    <span class="badge badge-pass">164 PASS (96,5%)</span>
+                    <span class="badge badge-fail">6 FAIL*</span>
                 </div>
             </div>
 
             <div class="kpi-card">
                 <div>
                     <div class="kpi-label">Playwright E2E Suite</div>
-                    <div class="kpi-value">19 <span class="unit">/ 19 PASS</span></div>
+                    <div class="kpi-value">22 <span class="unit">/ 23 PASS</span></div>
                 </div>
                 <div class="kpi-foot">
-                    <span>8 berkas &middot; 247,31 detik</span>
-                    <span class="badge badge-pass">100%</span>
+                    <span>9 berkas &middot; 219,24 detik</span>
+                    <span class="badge badge-warn">1 FAIL (BUG-11)</span>
                 </div>
             </div>
 
@@ -678,10 +678,10 @@
             <div class="kpi-card">
                 <div>
                     <div class="kpi-label">Laravel Feature Tests</div>
-                    <div class="kpi-value">112 <span class="unit">/ 117 PASS</span></div>
+                    <div class="kpi-value">133 <span class="unit">/ 138 PASS</span></div>
                 </div>
                 <div class="kpi-foot">
-                    <span>8/9 berkas lulus penuh</span>
+                    <span>12/13 berkas lulus penuh</span>
                     <span class="badge badge-warn">5 Sandbox*</span>
                 </div>
             </div>
@@ -689,11 +689,11 @@
             <div class="kpi-card">
                 <div>
                     <div class="kpi-label">Test Plan &amp; Cakupan</div>
-                    <div class="kpi-value">15 <span class="unit">TP &middot; 27 TS &middot; 28 TC</span></div>
+                    <div class="kpi-value">17 <span class="unit">TP &middot; 31 TS &middot; 32 TC</span></div>
                 </div>
                 <div class="kpi-foot">
-                    <span class="badge badge-pass">9 Bug Closed</span>
-                    <span class="badge badge-neutral">1 Env</span>
+                    <span class="badge badge-pass">9 Closed</span>
+                    <span class="badge badge-fail">1 Open</span>
                 </div>
             </div>
         </section>
@@ -704,17 +704,17 @@
                 <h2 class="card-title">Distribusi Kelulusan per Lapisan Pengujian</h2>
                 <p class="card-desc">Hasil eksekusi nyata pada suite E2E, White-Box PHPUnit, dan Laravel Feature Tests.</p>
                 <div class="donut-wrap">
-                    <div class="donut-box" aria-label="Rasio Kelulusan 96.6 Persen">
+                    <div class="donut-box" aria-label="Rasio Kelulusan 96.5 Persen">
                         <svg viewBox="0 0 120 120" width="148" height="148">
                             <circle cx="60" cy="60" r="48" fill="none" stroke="#FFF1F2" stroke-width="14"></circle>
-                            <!-- Circumference = 2 * pi * 48 = 301.59; 96.55% = 291.19 -->
+                            <!-- Circumference = 2 * pi * 48 = 301.59; 96.47% = 290.95 -->
                             <circle cx="60" cy="60" r="48" fill="none" stroke="#E11D48" stroke-width="14"
                                 stroke-dasharray="301.59 301.59" transform="rotate(-90 60 60)"></circle>
                             <circle cx="60" cy="60" r="48" fill="none" stroke="#059669" stroke-width="14"
-                                stroke-dasharray="291.19 301.59" stroke-linecap="round" transform="rotate(-90 60 60)"></circle>
+                                stroke-dasharray="290.95 301.59" stroke-linecap="round" transform="rotate(-90 60 60)"></circle>
                         </svg>
                         <div class="donut-center">
-                            <strong>96,6%</strong>
+                            <strong>96,5%</strong>
                             <span>Pass Rate</span>
                         </div>
                     </div>
@@ -722,11 +722,12 @@
                     <div class="suite-bars">
                         <div>
                             <div class="suite-row-head">
-                                <span>Playwright E2E (8 Berkas)</span>
-                                <span>19 / 19 PASS (100%)</span>
+                                <span>Playwright E2E (9 Berkas, inc. Owner)</span>
+                                <span>22 / 23 PASS (95,7%)</span>
                             </div>
                             <div class="progress-track">
-                                <div class="progress-pass" style="width: 100%;"></div>
+                                <div class="progress-pass" style="width: 95.7%;"></div>
+                                <div class="progress-fail" style="width: 4.3%;"></div>
                             </div>
                         </div>
                         <div>
@@ -740,26 +741,25 @@
                         </div>
                         <div>
                             <div class="suite-row-head">
-                                <span>Laravel Feature Tests (9 Berkas)</span>
-                                <span>112 / 117 PASS (95,7%)</span>
+                                <span>Laravel Feature Tests (13 Berkas, inc. Owner 21/21)</span>
+                                <span>133 / 138 PASS (96,4%)</span>
                             </div>
                             <div class="progress-track">
-                                <div class="progress-pass" style="width: 95.7%;"></div>
-                                <div class="progress-fail" style="width: 4.3%;"></div>
+                                <div class="progress-pass" style="width: 96.4%;"></div>
+                                <div class="progress-fail" style="width: 3.6%;"></div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="callout callout-warn" style="margin-top: 18px;">
-                    <strong>*Catatan 5 Fail pada Feature Test:</strong> Kelima kegagalan terjadi hanya pada
-                    <code>MembershipCheckoutTest</code> saat memanggil <code>UploadedFile::fake()</code> di terminal sandbox Windows
-                    (isolasi temp path <code>Intervention\Image</code>). Alur unggah bukti transfer nyata telah terverifikasi
-                    <strong>PASS</strong> melalui Playwright E2E <code>test_pembayaran.py</code>.
+                    <strong>*Catatan 6 Fail (1 E2E Regresi &amp; 5 Sandbox Feature):</strong>
+                    (1) Pada E2E terbaru, seluruh 4 tes Owner (<code>test_owner.py</code>) lulus <strong>4/4 PASS</strong>, namun 1 tes lama (<code>test_pembayaran.py</code> upload bukti bayar) gagal akibat temuan regresi <strong>BUG-11</strong> (<code>@js()</code> di dalam atribut <code>&lt;x-card x-data&gt;</code> pada <code>upload-proof-form.blade.php</code>).
+                    (2) 5 kegagalan <code>MembershipCheckoutTest</code> berasal dari isolasi temp path sandbox Windows pada <code>UploadedFile::fake()</code>.
                 </div>
             </div>
 
             <div class="card">
-                <h2 class="card-title">Sebaran 27 Skenario Pengujian per Modul</h2>
+                <h2 class="card-title">Sebaran 31 Skenario Pengujian per Modul</h2>
                 <p class="card-desc">Pemetaan cakupan fungsional FitCore dari Test Plan (<code>TP-*</code>) ke Test Scenario (<code>TS-*</code>) &amp; Test Case (<code>TC-*</code>).</p>
                 <div class="module-bars">
                     <div class="module-item">
@@ -783,6 +783,11 @@
                         <span class="module-count">4 TS</span>
                     </div>
                     <div class="module-item">
+                        <span class="module-name">OWN (Role Owner)</span>
+                        <div class="module-track"><div class="module-fill" style="width: 40%;"></div></div>
+                        <span class="module-count">4 TS</span>
+                    </div>
+                    <div class="module-item">
                         <span class="module-name">SEC (RBAC &amp; Guard)</span>
                         <div class="module-track"><div class="module-fill" style="width: 20%;"></div></div>
                         <span class="module-count">2 TS</span>
@@ -794,12 +799,12 @@
                     </div>
                 </div>
                 <div class="type-chips">
-                    <span class="type-chip">Happy Path: 7 (25,9%)</span>
-                    <span class="type-chip">Negative: 6 (22,2%)</span>
-                    <span class="type-chip">State-based: 5 (18,5%)</span>
-                    <span class="type-chip">Dependency &amp; Risk: 4 (14,8%)</span>
-                    <span class="type-chip">Edge Condition: 3 (11,1%)</span>
-                    <span class="type-chip">Role-based: 2 (7,4%)</span>
+                    <span class="type-chip">Happy Path: 8 (25,8%)</span>
+                    <span class="type-chip">Negative: 7 (22,6%)</span>
+                    <span class="type-chip">State-based: 5 (16,1%)</span>
+                    <span class="type-chip">Dependency &amp; Risk: 4 (12,9%)</span>
+                    <span class="type-chip">Role-based: 4 (12,9%)</span>
+                    <span class="type-chip">Edge Condition: 3 (9,7%)</span>
                 </div>
             </div>
         </section>
@@ -808,19 +813,19 @@
         <nav class="tabs-header" role="tablist" aria-label="Rincian Hasil Pengujian">
             <button type="button" class="tab-btn active" data-tab="testplan">
                 <span>Test Plan</span>
-                <span class="tab-count">15 TP</span>
+                <span class="tab-count">17 TP</span>
             </button>
             <button type="button" class="tab-btn" data-tab="scenarios">
                 <span>Rincian per Skenario</span>
-                <span class="tab-count">27 TS</span>
+                <span class="tab-count">31 TS</span>
             </button>
             <button type="button" class="tab-btn" data-tab="e2e">
                 <span>Playwright E2E</span>
-                <span class="tab-count">19/19</span>
+                <span class="tab-count">22/23</span>
             </button>
             <button type="button" class="tab-btn" data-tab="feature">
                 <span>Laravel Feature</span>
-                <span class="tab-count">112/117</span>
+                <span class="tab-count">133/138</span>
             </button>
             <button type="button" class="tab-btn" data-tab="whitebox">
                 <span>White-Box Unit</span>
@@ -828,23 +833,24 @@
             </button>
             <button type="button" class="tab-btn" data-tab="bugs">
                 <span>Bug Report (IEEE 829)</span>
-                <span class="tab-count">10</span>
+                <span class="tab-count">11</span>
             </button>
         </nav>
 
         <!-- Tab 0: Test Plan -->
         <section id="tab-testplan" class="card tab-panel active">
-            <h2 class="card-title">Test Plan (`TP-FITCORE-2026-V1.0`) — 15 Objek Uji, Scope, Kriteria &amp; Risiko</h2>
-            <p class="card-desc">Acuan perencanaan pengujian berbasis IEEE 829 &amp; ISO/IEC/IEEE 29119 untuk 15 fitur status peninjauan di 6 modul utama FitCore Athletic.</p>
+            <h2 class="card-title">Test Plan (`TP-FITCORE-2026-V1.0`) — 17 Objek Uji, Scope, Kriteria &amp; Risiko</h2>
+            <p class="card-desc">Acuan perencanaan pengujian berbasis IEEE 829 &amp; ISO/IEC/IEEE 29119 untuk 17 fitur status peninjauan di 7 modul utama FitCore Athletic (termasuk role Owner).</p>
 
             <div class="filter-bar">
-                <input type="search" id="plan-search" class="search-input" placeholder="Cari ID Test Plan (mis. TP-PT-04), kode WBS, atau deskripsi fitur...">
+                <input type="search" id="plan-search" class="search-input" placeholder="Cari ID Test Plan (mis. TP-OWN-01), kode WBS, atau deskripsi fitur...">
                 <select id="plan-module" class="select-input">
-                    <option value="ALL">Semua Modul (6)</option>
+                    <option value="ALL">Semua Modul (7)</option>
                     <option value="Membership">Membership</option>
                     <option value="Payment">Payment</option>
                     <option value="Personal Trainer">Personal Trainer</option>
                     <option value="Attendance">Attendance (Presensi)</option>
+                    <option value="Owner">Owner (Dashboard, Admin &amp; Audit Log)</option>
                     <option value="Security & RBAC">Security &amp; RBAC</option>
                     <option value="Notifikasi & Queue">Notifikasi &amp; Queue</option>
                 </select>
@@ -874,15 +880,15 @@
                         <li><strong>Pembayaran &amp; Membership:</strong> Pemilihan paket, upload bukti transfer (<code>jpeg/jpg/png/webp</code>, <code>max:2048 KB</code>), verifikasi Admin (approve/reject), &amp; manajemen paket.</li>
                         <li><strong>Layanan &amp; Booking PT:</strong> Pembelian kuota PT, master paket PT, ketersediaan shift pelatih, batas kuota 3 sesi aktif, &amp; pembatalan H-24 jam.</li>
                         <li><strong>Presensi QR Code:</strong> Scanner kamera <code>html5-qrcode</code> pada <code>/admin/checkin</code>, validasi status aktif/expired, &amp; anti-duplikasi cooldown <code>&lt; 10</code> menit.</li>
-                        <li><strong>Keamanan RBAC &amp; Notifikasi:</strong> Proteksi HTTP 403 rute Admin, auth guard tamu, &amp; email queue asinkron (<code>ShouldQueue</code>).</li>
+                        <li><strong>Keamanan RBAC, Owner &amp; Notifikasi:</strong> Pemisahan portal <code>/login</code> vs <code>/admin/login</code>, proteksi HTTP 403 rute Admin/Owner, Dashboard Performa &amp; CSV Owner, Manajemen Akun Admin, Log Aktivitas Admin, &amp; email queue (<code>ShouldQueue</code>).</li>
                     </ul>
                 </div>
                 <div class="plan-box">
                     <h3>Out-of-Scope &amp; Entry / Exit Criteria</h3>
                     <ul>
-                        <li><strong>Out-of-Scope:</strong> Rating &amp; feedback PT (WBS 5.3.1), dashboard eksekutif (WBS 3.8.1), master hari kerja PT (WBS 4.1.1/4.2.1), payment gateway otomatis, aplikasi mobile native, &amp; turnstile fisik.</li>
+                        <li><strong>Out-of-Scope:</strong> Rating &amp; feedback PT (WBS 5.3.1), master hari kerja PT (WBS 4.1.1/4.2.1), payment gateway otomatis, aplikasi mobile native, &amp; turnstile fisik.</li>
                         <li><strong>Entry Criteria:</strong> Kompilasi <code>npm run build</code> tersedia, migrasi &amp; seeder akun uji bersih tanpa konflik Git.</li>
-                        <li><strong>Exit Criteria:</strong> 100% kasus prioritas HIGH dijalankan, pass rate &ge; 95% (tercapai <strong>96,6%</strong> total / <strong>100% E2E &amp; Unit</strong>), dan <strong>0 open Critical/Blocker bug</strong>.</li>
+                        <li><strong>Exit Criteria:</strong> 100% kasus prioritas HIGH dijalankan, pass rate &ge; 95% (tercapai <strong>96,5%</strong> total / <strong>100% Owner &amp; Unit</strong>), dan temuan terbuka <strong>BUG-11</strong> didokumentasikan untuk perbaikan.</li>
                     </ul>
                 </div>
             </div>
@@ -907,16 +913,17 @@
 
         <!-- Tab 1: Scenarios -->
         <section id="tab-scenarios" class="card tab-panel">
-            <h2 class="card-title">Rincian Status per Skenario Pengujian (27 Skenario &rarr; 28 Test Case)</h2>
+            <h2 class="card-title">Rincian Status per Skenario Pengujian (31 Skenario &rarr; 32 Test Case)</h2>
             <p class="card-desc">Gunakan pencarian atau filter modul dan tipe skenario untuk menelusuri cakupan pengujian secara rinci.</p>
             <div class="filter-bar">
-                <input type="search" id="scenario-search" class="search-input" placeholder="Cari ID skenario (mis. TS-PT-009), deskripsi, atau Test Case...">
+                <input type="search" id="scenario-search" class="search-input" placeholder="Cari ID skenario (mis. TS-OWN-001), deskripsi, atau Test Case...">
                 <select id="scenario-module" class="select-input">
-                    <option value="ALL">Semua Modul (6)</option>
+                    <option value="ALL">Semua Modul (7)</option>
                     <option value="MEM">MEM — Membership</option>
                     <option value="PAY">PAY — Pembayaran</option>
                     <option value="PT">PT — Personal Trainer</option>
                     <option value="ATT">ATT — Presensi QR</option>
+                    <option value="OWN">OWN — Role Owner</option>
                     <option value="SEC">SEC — Security RBAC</option>
                     <option value="NOTIF">NOTIF — Email Queue</option>
                 </select>
@@ -951,14 +958,15 @@
 
         <!-- Tab 2: Playwright E2E -->
         <section id="tab-e2e" class="card tab-panel">
-            <h2 class="card-title">Playwright End-to-End Test Suite (19 / 19 PASS)</h2>
-            <p class="card-desc">Dieksekusi langsung melawan server Laravel + SQLite ter-seed di port terisolasi <code>http://127.0.0.1:8089</code> dalam 247,31 detik.</p>
+            <h2 class="card-title">Playwright End-to-End Test Suite (22 / 23 PASS &middot; 1 FAIL BUG-11)</h2>
+            <p class="card-desc">Dieksekusi langsung melawan server Laravel + SQLite ter-seed di port terisolasi <code>http://127.0.0.1:8095</code> dalam 219,24 detik.</p>
             <div class="filter-bar">
                 <input type="search" id="e2e-search" class="search-input" placeholder="Cari nama fungsi pengujian E2E atau berkas test...">
                 <select id="e2e-file" class="select-input">
-                    <option value="ALL">Semua Berkas (8 File)</option>
+                    <option value="ALL">Semua Berkas (9 File)</option>
                     <option value="test_keamanan_rbac.py">test_keamanan_rbac.py (3)</option>
                     <option value="test_login.py">test_login.py (4)</option>
+                    <option value="test_owner.py">test_owner.py (4)</option>
                     <option value="test_pembatalan_sesi.py">test_pembatalan_sesi.py (2)</option>
                     <option value="test_pembayaran.py">test_pembayaran.py (2)</option>
                     <option value="test_precondition.py">test_precondition.py (2)</option>
@@ -966,7 +974,7 @@
                     <option value="test_reservasi_pt.py">test_reservasi_pt.py (2)</option>
                     <option value="test_riwayat.py">test_riwayat.py (2)</option>
                 </select>
-                <span id="e2e-count" class="filter-count">Menampilkan 19 kasus E2E</span>
+                <span id="e2e-count" class="filter-count">Menampilkan 23 kasus E2E</span>
             </div>
             <div class="table-wrap">
                 <table>
@@ -986,7 +994,7 @@
 
         <!-- Tab 3: Laravel Feature Tests -->
         <section id="tab-feature" class="card tab-panel">
-            <h2 class="card-title">Laravel Feature Tests (9 Berkas Inti — 112 Passed / 5 Failed)</h2>
+            <h2 class="card-title">Laravel Feature Tests (13 Berkas Inti, inc. Owner — 133 Passed / 5 Failed)</h2>
             <p class="card-desc">Dijalankan dengan PHPUnit 12.5.37 pada basis data SQLite <code>:memory:</code>.</p>
             <div class="table-wrap">
                 <table>
@@ -1039,7 +1047,7 @@
 
         <!-- Tab 5: Bug Report -->
         <section id="tab-bugs" class="card tab-panel">
-            <h2 class="card-title">Bug Report Terverifikasi (`BR-FITCORE-2026-V1.0` — 10 Entri)</h2>
+            <h2 class="card-title">Bug Report Terverifikasi (`BR-FITCORE-2026-V1.0` — 11 Entri)</h2>
             <p class="card-desc">Rekapitulasi temuan cacat aplikasi, model, dan skrip otomasi beserta status perbaikan ulangnya.</p>
             <div class="table-wrap">
                 <table>
@@ -1077,6 +1085,8 @@
             { id: "TP-PT-05", wbs: "4.4.3", mod: "Personal Trainer", desc: "Notifikasi pengajuan sesi latihan baru ke PT terkait", ts: "TS-PT-008", status: "COVERED" },
             { id: "TP-ATT-01", wbs: "2.5.2", mod: "Attendance", desc: "Scanner kamera browser (html5-qrcode library integration)", ts: "TS-ATT-001", status: "COVERED" },
             { id: "TP-ATT-02", wbs: "2.5.3, 2.5.4", mod: "Attendance", desc: "Validasi status member, pencatatan hadir & pencegahan duplikasi check-in (< 10 menit)", ts: "TS-ATT-002, TS-ATT-003, TS-ATT-004", status: "COVERED" },
+            { id: "TP-OWN-01", wbs: "3.8.1", mod: "Owner", desc: "Dashboard Performa Gym, filter periode & ekspor laporan CSV khusus Owner", ts: "TS-OWN-001", status: "COVERED" },
+            { id: "TP-OWN-02", wbs: "2.2.2, 2.2.3", mod: "Owner", desc: "Pemisahan portal Owner vs Admin, Manajemen Akun Admin, Log Aktivitas & Pengaturan Sistem", ts: "TS-OWN-002, TS-OWN-003, TS-OWN-004", status: "COVERED" },
             { id: "TP-SEC-01", wbs: "2.2.2", mod: "Security & RBAC", desc: "Role & Permission + proteksi Middleware 403 Forbidden", ts: "TS-SEC-001, TS-SEC-002", status: "COVERED" },
             { id: "TP-NOTIF-01", wbs: "5.2.1, 5.2.2", mod: "Notifikasi & Queue", desc: "Notifikasi konfirmasi via email (template Mailable & antrean Queue worker)", ts: "TS-NOTIF-001", status: "COVERED" },
             { id: "TP-NOTIF-02", wbs: "1.3.3", mod: "Notifikasi & Queue", desc: "Setup email service (SMTP Mailtrap sandbox & konfigurasi koneksi queue)", ts: "TS-NOTIF-002", status: "COVERED" }
@@ -1134,7 +1144,7 @@
             { id: "TS-MEM-002", mod: "MEM", ref: "TP-MEM-02", desc: "Verifikasi admin dapat memperbarui harga dan durasi paket tanpa mengubah transaksi member sebelumnya.", type: "State-based", prio: "Medium", tc: "TC-MEM-002", proof: "MembershipPackageTest & Manual", status: "PASS" },
             { id: "TS-MEM-003", mod: "MEM", ref: "TP-MEM-02", desc: "Verifikasi paket membership berstatus nonaktif disembunyikan dari katalog pembelian member.", type: "State-based", prio: "Medium", tc: "TC-MEM-003", proof: "MembershipPackageTest & Manual", status: "PASS" },
             { id: "TS-MEM-004", mod: "MEM", ref: "TP-MEM-03", desc: "Verifikasi member yang login hanya dapat melihat kartu identitas, riwayat presensi, dan invoice miliknya sendiri.", type: "Role-based", prio: "Medium", tc: "TC-MEM-004", proof: "E2E test_riwayat.py & TransactionHistoryTest", status: "PASS" },
-            { id: "TS-PAY-001", mod: "PAY", ref: "TP-PAY-01", desc: "Verifikasi status transaksi menjadi PENDING (Menunggu Verifikasi) ketika member mengunggah bukti transfer yang valid.", type: "Happy Path", prio: "High", tc: "TC-PAY-001", proof: "E2E test_pembayaran.py", status: "PASS" },
+            { id: "TS-PAY-001", mod: "PAY", ref: "TP-PAY-01", desc: "Verifikasi status transaksi menjadi PENDING (Menunggu Verifikasi) ketika member mengunggah bukti transfer yang valid.", type: "Happy Path", prio: "High", tc: "TC-PAY-001", proof: "E2E test_pembayaran.py (Gagal regresi BUG-11)", status: "FAIL" },
             { id: "TS-PAY-002", mod: "PAY", ref: "TP-PAY-01", desc: "Verifikasi unggahan bukti pembayaran ditolak ketika format berkas tidak didukung atau ukuran melebihi batas 2 MB.", type: "Negative", prio: "High", tc: "TC-PAY-002, TC-PAY-003", proof: "Request Validation & MembershipCheckoutTest", status: "PASS" },
             { id: "TS-PAY-003", mod: "PAY", ref: "TP-PAY-02", desc: "Verifikasi keanggotaan diaktifkan dengan tanggal mulai dan berakhir yang tepat ketika admin menyetujui pembayaran valid.", type: "State-based", prio: "High", tc: "TC-PAY-004", proof: "E2E test_pembayaran.py & PaymentVerificationControllerTest", status: "PASS" },
             { id: "TS-PAY-004", mod: "PAY", ref: "TP-PAY-02", desc: "Verifikasi keanggotaan tetap nonaktif dan alasan penolakan tercatat ketika admin menolak pembayaran.", type: "Negative", prio: "High", tc: "TC-PAY-005", proof: "PaymentVerificationControllerTest", status: "PASS" },
@@ -1153,6 +1163,10 @@
             { id: "TS-ATT-002", mod: "ATT", ref: "TP-ATT-02", desc: "Verifikasi check-in diterima dan kehadiran tercatat di database ketika member aktif memindai kartu QR.", type: "State-based", prio: "High", tc: "TC-ATT-002", proof: "CheckInTest (16/16)", status: "PASS" },
             { id: "TS-ATT-003", mod: "ATT", ref: "TP-ATT-02", desc: "Verifikasi check-in ditolak ketika kartu QR yang dipindai milik member dengan status expired atau tidak aktif.", type: "Negative", prio: "High", tc: "TC-ATT-003", proof: "CheckInTest (16/16)", status: "PASS" },
             { id: "TS-ATT-004", mod: "ATT", ref: "TP-ATT-02 (RSK-03)", desc: "Verifikasi pemindaian ulang dalam jendela cooldown (< 10 menit) ditolak tanpa mencatat duplikasi kehadiran.", type: "Edge", prio: "High", tc: "TC-ATT-004", proof: "CheckInTest (COOLDOWN_MINUTES = 10)", status: "PASS" },
+            { id: "TS-OWN-001", mod: "OWN", ref: "TP-OWN-01", desc: "Verifikasi Owner login via /admin/login diarahkan ke Dashboard Performa Gym (/admin/dashboard) dan dapat mengunduh laporan CSV.", type: "Happy Path", prio: "High", tc: "TC-OWN-001", proof: "E2E test_owner.py & AdminDashboardTest & AdminDashboardExportTest", status: "PASS" },
+            { id: "TS-OWN-002", mod: "OWN", ref: "TP-OWN-02", desc: "Verifikasi akun Owner ditolak dengan HTTP 403 Forbidden apabila mencoba login melalui portal publik /login.", type: "Negative", prio: "High", tc: "TC-OWN-002", proof: "E2E test_owner.py & OwnerAndAdminAccessTest", status: "PASS" },
+            { id: "TS-OWN-003", mod: "OWN", ref: "TP-OWN-02", desc: "Verifikasi akun Admin biasa diblokir HTTP 403 Forbidden saat mengakses rute eksklusif Owner (/admin/dashboard, Manajemen Admin, Log Aktivitas).", type: "Role-based", prio: "High", tc: "TC-OWN-003", proof: "E2E test_owner.py & OwnerAndAdminAccessTest & AdminActivityLogTest", status: "PASS" },
+            { id: "TS-OWN-004", mod: "OWN", ref: "TP-OWN-02", desc: "Verifikasi Owner dapat membuka serta mengelola modul Manajemen Akun Admin, Log Aktivitas & Shift Jaga Admin, dan Pengaturan Sistem.", type: "Role-based", prio: "High", tc: "TC-OWN-004", proof: "E2E test_owner.py & OwnerAndAdminAccessTest & AdminActivityLogTest", status: "PASS" },
             { id: "TS-SEC-001", mod: "SEC", ref: "TP-SEC-01", desc: "Verifikasi akun member atau trainer diblokir dengan HTTP 403 Forbidden ketika mengakses URL panel admin.", type: "Role-based", prio: "High", tc: "TC-SEC-001", proof: "E2E test_keamanan_rbac.py & RolePermissionMiddlewareTest", status: "PASS" },
             { id: "TS-SEC-002", mod: "SEC", ref: "TP-SEC-01", desc: "Verifikasi pengunjung tanpa login yang mengakses halaman privat member atau admin diarahkan ke halaman login.", type: "Negative", prio: "High", tc: "TC-SEC-002", proof: "E2E test_keamanan_rbac.py & AuthenticationTest", status: "PASS" },
             { id: "TS-NOTIF-001", mod: "NOTIF", ref: "TP-NOTIF-01", desc: "Verifikasi email konfirmasi masuk ke antrean queue dan terkirim ke inbox Mailtrap ketika pembayaran disetujui.", type: "Dependency", prio: "Medium", tc: "TC-NOTIF-001", proof: "ShouldQueue database driver", status: "PASS" },
@@ -1167,9 +1181,13 @@
             { file: "test_login.py", fn: "test_login_trainer_berhasil", ref: "TC-LOG-002 / WBS 2.2.1", detail: "Login trainer@fitcore.test diarahkan otomatis ke /trainer/dashboard", status: "PASS" },
             { file: "test_login.py", fn: "test_login_kata_sandi_salah", ref: "TC-LOG-003 / WBS 2.2.1", detail: "Kredensial salah tertahan di /login dan menampilkan alert error validasi", status: "PASS" },
             { file: "test_login.py", fn: "test_login_admin_di_portal_umum_ditolak_403", ref: "TC-LOG-004 / TS-SEC-001", detail: "Admin yang login melalui /login publik ditolak dengan HTTP 403 Forbidden", status: "PASS" },
+            { file: "test_owner.py", fn: "test_owner_login_di_portal_admin_ke_dashboard", ref: "TC-OWN-001 / TS-OWN-001", detail: "Owner (owner@gym.test) login via /admin/login menuju /admin/dashboard dengan menu Owner lengkap", status: "PASS" },
+            { file: "test_owner.py", fn: "test_owner_login_di_portal_umum_ditolak_403", ref: "TC-OWN-002 / TS-OWN-002", detail: "Owner yang login melalui /login publik ditolak dengan HTTP 403 Forbidden", status: "PASS" },
+            { file: "test_owner.py", fn: "test_admin_biasa_diblokir_403_pada_rute_eksklusif_owner", ref: "TC-OWN-003 / TS-OWN-003", detail: "Admin biasa membuka /admin/dashboard, /admin/admin-management, & /admin/activity-logs diblokir HTTP 403", status: "PASS" },
+            { file: "test_owner.py", fn: "test_owner_akses_modul_eksklusif_admin_log_dan_pengaturan", ref: "TC-OWN-004 / TS-OWN-004", detail: "Owner mengakses Manajemen Akun Admin, Log Aktivitas Admin, & Pengaturan Sistem secara penuh", status: "PASS" },
             { file: "test_pembatalan_sesi.py", fn: "test_pembatalan_sesi_dalam_batas_waktu_terkunci", ref: "TC-PT-008 / TS-PT-009", detail: "Sesi < 24 jam mengunci aksi batal dengan label Batas waktu lewat (< 24 jam)", status: "PASS" },
             { file: "test_pembatalan_sesi.py", fn: "test_pembatalan_sesi_memenuhi_syarat_mengembalikan_kuota", ref: "TC-PT-009 / TS-PT-010", detail: "Pembatalan sesi eligible menutup modal Livewire & mengembalikan +1 kuota di DB", status: "PASS" },
-            { file: "test_pembayaran.py", fn: "test_upload_bukti_pembayaran_valid_membuat_transaksi_pending", ref: "TC-PAY-001 / TS-PAY-001", detail: "Pilih paket, unggah PNG valid, redirect status pending, tampil di riwayat transaksi", status: "PASS" },
+            { file: "test_pembayaran.py", fn: "test_upload_bukti_pembayaran_valid_membuat_transaksi_pending", ref: "TC-PAY-001 / TS-PAY-001", detail: "Timeout menunggu tombol KIRIM BUKTI PEMBAYARAN karena syntax error @js() di atribut <x-card x-data> (BUG-11)", status: "FAIL" },
             { file: "test_pembayaran.py", fn: "test_admin_verifikasi_pembayaran_mengaktifkan_membership", ref: "TC-PAY-004 / TS-PAY-003", detail: "Admin klik Setujui & Aktifkan pada modal detail; invoice tercatat di tab verified", status: "PASS" },
             { file: "test_precondition.py", fn: "test_precondition_cepat_dengan_fixture_terautentikasi", ref: "TS-PT-005 (Fixture)", detail: "Membuka /pt-sessions secara langsung lewat fixture sesi terautentikasi", status: "PASS" },
             { file: "test_precondition.py", fn: "test_precondition_lewat_antarmuka_login_manual", ref: "TS-PT-005 (UI Compare)", detail: "Alur login UI manual menuju halaman /pt-sessions terverifikasi konsisten", status: "PASS" },
@@ -1190,7 +1208,11 @@
             { file: "Admin/PaymentVerificationControllerTest.php", total: 15, pass: 15, fail: 0, assertions: 80, ms: 10745 },
             { file: "Member/TransactionHistoryTest.php", total: 12, pass: 12, fail: 0, assertions: 55, ms: 14190 },
             { file: "PtSessionBookingTest.php", total: 21, pass: 21, fail: 0, assertions: 101, ms: 15033 },
-            { file: "Member/MembershipCheckoutTest.php", total: 15, pass: 10, fail: 5, assertions: 45, ms: 13930 }
+            { file: "Member/MembershipCheckoutTest.php", total: 15, pass: 10, fail: 5, assertions: 45, ms: 13930 },
+            { file: "OwnerAndAdminAccessTest.php", total: 7, pass: 7, fail: 0, assertions: 43, ms: 11908 },
+            { file: "AdminActivityLogTest.php", total: 2, pass: 2, fail: 0, assertions: 35, ms: 10856 },
+            { file: "Admin/AdminDashboardTest.php", total: 6, pass: 6, fail: 0, assertions: 60, ms: 15760 },
+            { file: "Admin/AdminDashboardExportTest.php", total: 6, pass: 6, fail: 0, assertions: 37, ms: 12576 }
         ];
 
         const whiteboxTests = [
@@ -1215,7 +1237,8 @@
             { id: "BUG-07", title: "Race condition ERR_ABORTED pasca Setujui & Aktifkan & timeout 5s", mod: "tests/e2e/test_pembayaran.py", sev: "High", fix: "Menambahkan timeout=15000 & expect_navigation menunggu auto-reload JS 600ms", status: "CLOSED" },
             { id: "BUG-08", title: "Locator slot PT gagal cocok akibat whitespace <span> & loading Alpine", mod: "tests/e2e/test_reservasi_pt.py", sev: "High", fix: "Memakai locator button:enabled dengan word boundary \\b & timeout=25000", status: "CLOSED" },
             { id: "BUG-09", title: "Modal Livewire pembatalan sesi gagal menutup saat public/hot mati", mod: "tests/e2e/test_pembatalan_sesi.py", sev: "High", fix: "Menjalankan suite E2E melawan aset Vite terkompilasi (public/build/manifest.json)", status: "CLOSED" },
-            { id: "BUG-10", title: "Sinkronisasi aturan cooldown QR (< 10 menit) & ketertelusuran dokumen", mod: "Dokumen PMPL & Traceability", sev: "Medium", fix: "Menyelaraskan seluruh 6 dokumen PMPL terhadap kode aktual & menghapus mock HTML", status: "CLOSED" }
+            { id: "BUG-10", title: "Sinkronisasi aturan cooldown QR (< 10 menit) & ketertelusuran dokumen", mod: "Dokumen PMPL & Traceability", sev: "Medium", fix: "Menyelaraskan seluruh 6 dokumen PMPL terhadap kode aktual & menghapus mock HTML", status: "CLOSED" },
+            { id: "BUG-11", title: "Direktif @js() di dalam atribut <x-card x-data> menyebabkan Alpine SyntaxError saat upload bukti bayar", mod: "resources/views/components/payment/upload-proof-form.blade.php:18", sev: "Critical", fix: "Ditemukan pada verifikasi E2E ulang (ba33c6b): @js($limits['effective_max_label']) tidak dikompilasi Blade di atribut komponen sehingga label tombol submit hilang. Belum diperbaiki.", status: "OPEN" }
         ];
 
         function renderScenarios() {
@@ -1230,16 +1253,21 @@
             });
 
             document.getElementById("scenario-count").textContent = `Menampilkan ${filtered.length} dari ${scenarios.length} skenario`;
-            document.getElementById("scenario-tbody").innerHTML = filtered.map(s => `
-                <tr>
-                    <td><code>${s.id}</code></td>
-                    <td><span class="badge badge-accent">${s.mod}</span><br><small style="color:var(--text-secondary)">${s.ref}</small></td>
-                    <td>${s.desc}</td>
-                    <td><span class="badge badge-neutral">${s.type}</span><br><small style="color:var(--text-secondary)">Prio: ${s.prio}</small></td>
-                    <td><strong>${s.tc}</strong><br><small style="color:var(--text-secondary)">${s.proof}</small></td>
-                    <td><span class="badge badge-pass">&#10003; ${s.status}</span></td>
-                </tr>
-            `).join("");
+            document.getElementById("scenario-tbody").innerHTML = filtered.map(s => {
+                const stBadge = s.status === "PASS"
+                    ? `<span class="badge badge-pass">&#10003; PASS</span>`
+                    : `<span class="badge badge-fail">&#10007; FAIL</span>`;
+                return `
+                    <tr>
+                        <td><code>${s.id}</code></td>
+                        <td><span class="badge badge-accent">${s.mod}</span><br><small style="color:var(--text-secondary)">${s.ref}</small></td>
+                        <td>${s.desc}</td>
+                        <td><span class="badge badge-neutral">${s.type}</span><br><small style="color:var(--text-secondary)">Prio: ${s.prio}</small></td>
+                        <td><strong>${s.tc}</strong><br><small style="color:var(--text-secondary)">${s.proof}</small></td>
+                        <td>${stBadge}</td>
+                    </tr>
+                `;
+            }).join("");
         }
 
         function renderE2e() {
@@ -1252,15 +1280,20 @@
             });
 
             document.getElementById("e2e-count").textContent = `Menampilkan ${filtered.length} dari ${e2eTests.length} tes`;
-            document.getElementById("e2e-tbody").innerHTML = filtered.map(t => `
-                <tr>
-                    <td><code>${t.file}</code></td>
-                    <td><code>${t.fn}</code></td>
-                    <td>${t.ref}</td>
-                    <td>${t.detail}</td>
-                    <td><span class="badge badge-pass">&#10003; ${t.status}</span></td>
-                </tr>
-            `).join("");
+            document.getElementById("e2e-tbody").innerHTML = filtered.map(t => {
+                const stBadge = t.status === "PASS"
+                    ? `<span class="badge badge-pass">&#10003; PASS</span>`
+                    : `<span class="badge badge-fail">&#10007; FAIL</span>`;
+                return `
+                    <tr>
+                        <td><code>${t.file}</code></td>
+                        <td><code>${t.fn}</code></td>
+                        <td>${t.ref}</td>
+                        <td>${t.detail}</td>
+                        <td>${stBadge}</td>
+                    </tr>
+                `;
+            }).join("");
         }
 
         function renderFeature() {
@@ -1299,7 +1332,9 @@
                 const sevClass = b.sev === "Blocker" || b.sev === "Critical" ? "badge-fail" : (b.sev === "High" ? "badge-warn" : "badge-neutral");
                 const stBadge = b.status === "CLOSED"
                     ? `<span class="badge badge-pass">&#10003; CLOSED</span>`
-                    : `<span class="badge badge-info">MITIGATED (ENV)</span>`;
+                    : (b.status === "OPEN"
+                        ? `<span class="badge badge-fail">&#10007; OPEN</span>`
+                        : `<span class="badge badge-info">MITIGATED (ENV)</span>`);
                 return `
                     <tr>
                         <td><code>${b.id}</code></td>

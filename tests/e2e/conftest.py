@@ -78,6 +78,17 @@ def admin_page(browser):
     context = browser.new_context(viewport={"width": 1280, "height": 800})
     page = context.new_page()
     login_admin(page, "admin@fitcore.test", "password123")
+    expect(page).to_have_url(f"{BASE_URL}/admin/checkin")
+    yield page
+    context.close()
+
+
+@pytest.fixture
+def owner_page(browser):
+    """Fixture precondition cepat: menyiapkan browser context terautentikasi sebagai Owner."""
+    context = browser.new_context(viewport={"width": 1280, "height": 800})
+    page = context.new_page()
+    login_admin(page, "owner@gym.test", "password123")
     expect(page).to_have_url(f"{BASE_URL}/admin/dashboard")
     yield page
     context.close()
