@@ -36,7 +36,7 @@
 <body class="h-full bg-[#F6F6F7] text-[#16151A] font-sans antialiased selection:bg-[#FF5722] selection:text-white flex flex-col overscroll-y-none">
 
     <!-- Sticky Mobile Top Bar (Clean Light Background with subtle border) -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB] pt-safe px-4 py-2.5 sm:py-3 flex items-center justify-between shadow-xs">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB] pt-safe px-4 py-2.5 sm:py-3 flex items-center justify-between shadow-sm">
         <a href="{{ route('mobile.member.dashboard') }}" class="flex items-center gap-2">
             <img src="{{ asset('images/logo/logo.png') }}" class="h-5 sm:h-6 w-auto object-contain" alt="FITCORE ATHLETIC">
         </a>
@@ -54,9 +54,9 @@
                     @if ($navAvatarUrl)
                         <img src="{{ $navAvatarUrl }}"
                              alt="{{ $navUser->name }}"
-                             class="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shadow-xs">
+                             class="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shadow-sm">
                     @else
-                        <x-avatar-initial :initials="$navUser?->name ?? 'MB'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-xs" />
+                        <x-avatar-initial :initials="$navUser?->name ?? 'MB'" color_theme="red" class="w-8 h-8 text-xs border border-[#E5E7EB] shadow-sm" />
                     @endif
                 </button>
 
@@ -135,15 +135,15 @@
         };
     @endphp
 
-    <nav class="fixed bottom-0 inset-x-0 z-50 bg-white/90 backdrop-blur-md border-t border-gray-100 pb-safe shadow-sm"
+    <nav class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] pb-safe shadow-sm"
          x-data="{ currentNavTab: '{{ $resolvedTab }}' }">
-        <div class="max-w-md mx-auto px-3 flex items-center justify-between h-16">
+        <div class="max-w-md mx-auto px-2 flex items-center justify-between h-16">
             
             <!-- 1. Beranda -->
             <a href="{{ route('mobile.member.dashboard') }}"
                class="flex flex-col items-center justify-center flex-1 py-1 transition group {{ $resolvedTab === 'beranda' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]' }}"
                :class="currentNavTab === 'beranda' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]'">
-                <svg class="w-6 h-6 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <svg class="w-5 h-5 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                 </svg>
                 <span class="text-[10px] font-semibold mt-1 tracking-tight">Beranda</span>
@@ -153,29 +153,28 @@
             <a href="{{ route('mobile.member.pt-sessions.index') }}"
                class="flex flex-col items-center justify-center flex-1 py-1 transition group {{ $resolvedTab === 'pt-sessions' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]' }}"
                :class="currentNavTab === 'pt-sessions' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]'">
-                <svg class="w-6 h-6 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <svg class="w-5 h-5 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
                 <span class="text-[10px] font-semibold mt-1 tracking-tight">Sesi PT</span>
             </a>
 
-            <!-- 3. Floating Center Action Button: Kartu Member Digital QR (Enlarged Halo Ring Style - Matching Reference) -->
-            <div class="flex-1 flex justify-center -mt-8">
+            <!-- 3. Prioritas Utama Tengah: Kartu Member QR -->
+            <div class="flex-1 flex flex-col items-center justify-center -mt-6">
                 <a href="{{ route('mobile.member.card') }}"
-                   class="group relative flex items-center justify-center p-2 rounded-full bg-orange-500/15 hover:bg-orange-500/25 border border-orange-200/90 shadow-[0_10px_25px_rgba(255,87,34,0.35)] hover:scale-105 active:scale-95 transition-all duration-200"
-                   title="Buka QR Pass">
-                    <!-- Inner Circle Button: Enlarged 56px x 56px (w-14 h-14) -->
-                    <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-[#FF5722] to-[#FF8A65] text-white flex items-center justify-center border-2 border-white shadow-md shadow-orange-600/35 transition-transform group-hover:rotate-3">
-                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <!-- Viewfinder 4 Corners (Like QRIS / Mobile Banking) -->
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-                            <!-- Center QR Grid -->
+                   aria-label="Kartu Member QR"
+                   title="Buka QR Pass"
+                   class="group flex flex-col items-center justify-center">
+                    <div class="w-12 h-12 rounded-full flex items-center justify-center border-4 border-white shadow-md transition group-hover:scale-105 active:scale-95 {{ $resolvedTab === 'card' ? 'bg-[#E64A19] ring-2 ring-[#FF5722]/40' : 'bg-[#FF5722] hover:bg-[#E64A19]' }} text-white">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
                             <rect x="7" y="7" width="3.5" height="3.5" rx="0.75" stroke-width="1.8" />
                             <rect x="13.5" y="7" width="3.5" height="3.5" rx="0.75" stroke-width="1.8" />
                             <rect x="7" y="13.5" width="3.5" height="3.5" rx="0.75" stroke-width="1.8" />
                             <rect x="13.5" y="13.5" width="3.5" height="3.5" fill="currentColor" rx="0.75" />
                         </svg>
                     </div>
+                    <span class="text-[10px] font-bold mt-0.5 tracking-tight {{ $resolvedTab === 'card' ? 'text-[#FF5722]' : 'text-[#16151A]' }}">Kartu QR</span>
                 </a>
             </div>
 
@@ -183,7 +182,7 @@
             <a href="{{ route('mobile.member.packages') }}"
                class="flex flex-col items-center justify-center flex-1 py-1 transition group {{ $resolvedTab === 'packages' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]' }}"
                :class="currentNavTab === 'packages' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]'">
-                <svg class="w-6 h-6 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <svg class="w-5 h-5 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
                 <span class="text-[10px] font-semibold mt-1 tracking-tight">Paket</span>
@@ -193,7 +192,7 @@
             <a href="{{ route('mobile.member.riwayat-transaksi.index') }}"
                class="flex flex-col items-center justify-center flex-1 py-1 transition group {{ $resolvedTab === 'history' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]' }}"
                :class="currentNavTab === 'history' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]'">
-                <svg class="w-6 h-6 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <svg class="w-5 h-5 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                 </svg>
                 <span class="text-[10px] font-semibold mt-1 tracking-tight">Riwayat</span>

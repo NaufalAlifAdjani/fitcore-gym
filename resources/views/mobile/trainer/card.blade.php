@@ -11,19 +11,130 @@
 --}}
 
 <x-layouts.mobile-trainer title="Kartu Digital Trainer - FitCore Coach" active="card">
-    <div class="space-y-4">
+    <div class="space-y-5">
 
-        <!-- 1. Editorial Header -->
-        <header class="border-b border-[#E5E7EB] pb-3.5">
-            <h1 class="font-poppins font-extrabold text-2xl text-[#16151A] tracking-tight leading-tight">
+        <!-- 1. Editorial Page Title -->
+        <div class="text-center space-y-1.5">
+            <h1 class="font-poppins text-2xl font-extrabold text-[#16151A] tracking-tight">
                 Kartu Digital Trainer
             </h1>
-            <p class="font-inter text-xs text-[#565A66] mt-0.5 leading-relaxed">
-                Tunjukkan QR Code dinamis berikut kepada Admin atau Owner di resepsionis untuk mencatat kehadiran.
+            <p class="text-xs text-[#565A66] font-inter font-medium max-w-xs mx-auto leading-relaxed">
+                Tunjukkan QR Code Kartu Trainer berikut kepada staf resepsionis FitCore untuk verifikasi presensi harian.
             </p>
-        </header>
+        </div>
 
-        <!-- 2. Unified 3-Column Hairline Status & Attendance Strip -->
+        <!-- 2. SIGNATURE FITCORE ATHLETIC PASS CARD (Mengacu UI Kartu Member Mobile) -->
+        <div class="relative overflow-hidden rounded-[24px] border border-white/20 bg-cover bg-center p-5 text-white shadow-[0_20px_50px_rgba(235,80,0,0.24)]"
+             style="background-image: url('{{ asset('images/membership-card/background.jpg') }}');">
+            <div class="absolute inset-0 bg-gradient-to-br from-black/45 via-black/25 to-black/55 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_65%)] pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col justify-between space-y-5">
+                <!-- Card Top Header -->
+                <div class="flex items-center justify-between border-b border-white/20 pb-3.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="h-9 w-9 rounded-xl bg-white/95 p-1.5 shadow-md flex items-center justify-center backdrop-blur-md shrink-0">
+                            <img src="{{ asset('images/logo/logo-icon.png') }}" alt="FitCore" class="h-full w-full object-contain">
+                        </div>
+                        <div>
+                            <p class="font-poppins text-xs font-extrabold tracking-wider text-white drop-shadow-sm">
+                                FITCORE <span class="text-orange-200">ATHLETIC</span>
+                            </p>
+                            <p class="text-[8px] font-bold uppercase tracking-[0.2em] text-white/80">
+                                Trainer Identity Pass
+                            </p>
+                        </div>
+                    </div>
+
+                    @if ($isActive)
+                        <span class="inline-flex items-center rounded-full bg-emerald-500/90 text-white border border-emerald-400/50 px-2.5 py-0.5 font-inter text-[10px] font-bold shadow-md backdrop-blur-md">
+                            AKTIF
+                        </span>
+                    @else
+                        <span class="inline-flex items-center rounded-full bg-rose-500/90 text-white border border-rose-400/50 px-2.5 py-0.5 font-inter text-[10px] font-bold shadow-md backdrop-blur-md">
+                            NONAKTIF
+                        </span>
+                    @endif
+                </div>
+
+                <!-- Trainer Info Section -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        @if ($user->avatar_url)
+                            <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="h-12 w-12 rounded-2xl object-cover border-2 border-white/60 shadow-md shrink-0">
+                        @else
+                            <div class="h-12 w-12 rounded-2xl bg-white/20 backdrop-blur-md border border-white/40 flex items-center justify-center text-white font-poppins font-bold text-base shrink-0">
+                                {{ strtoupper(substr($user->name, 0, 2)) }}
+                            </div>
+                        @endif
+                        <div class="min-w-0">
+                            <p class="text-[9px] font-bold uppercase tracking-widest text-white/75 font-inter">Nama Trainer</p>
+                            <h2 class="font-poppins text-lg font-bold text-white tracking-tight mt-0.5 drop-shadow-sm truncate">
+                                {{ $user->name }}
+                            </h2>
+                            <p class="font-mono text-xs font-bold text-orange-200 mt-0.5 tracking-wider drop-shadow-sm tabular-nums">
+                                ID: {{ $trainerCode }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div class="space-y-0.5 min-w-0">
+                            <p class="text-[9px] font-bold uppercase tracking-widest text-white/75 font-inter">Spesialisasi</p>
+                            <p class="font-inter text-xs font-bold text-white drop-shadow-sm truncate">
+                                {{ $profile?->specialization ?? 'Certified Fitness Trainer' }}
+                            </p>
+                        </div>
+                        <div class="space-y-0.5 min-w-0">
+                            <p class="text-[9px] font-bold uppercase tracking-widest text-white/75 font-inter">Jadwal Shift</p>
+                            <p class="font-inter text-xs font-bold text-orange-200 drop-shadow-sm truncate">
+                                {{ $shiftInfo['periods_label'] ?? ucfirst((string) ($user->shift ?? 'pagi')) }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center Large Dynamic QR Container (Tanpa blur-xs glow ring) -->
+                <div class="flex flex-col items-center justify-center pt-1"
+                     id="trainer-mobile-dynamic-qr-wrapper"
+                     data-generate-url="{{ $qrGenerateUrl }}"
+                     data-svg-url="{{ $qrSvgUrl }}">
+                    <div class="relative rounded-2xl bg-white p-3 shadow-xl border border-white/60 w-44 h-44 flex items-center justify-center">
+                        <div id="trainer-mobile-qr-loading" class="w-full h-full flex flex-col items-center justify-center text-gray-400 gap-2">
+                            <svg class="w-9 h-9 text-[#FF5722] animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                            </svg>
+                            <span class="text-[10px] font-semibold text-slate-500 font-inter">Memuat QR Pass...</span>
+                        </div>
+                        <img id="trainer-mobile-qr-image" src="" alt="QR Code Check-in Trainer" class="hidden w-full h-full object-contain" />
+                        <div id="trainer-mobile-qr-error" class="hidden w-full h-full flex flex-col items-center justify-center text-center gap-1">
+                            <span class="text-[10px] font-semibold text-slate-500 font-inter">Gagal memuat QR</span>
+                            <span class="text-[10px] text-slate-400">Mencoba ulang…</span>
+                        </div>
+                    </div>
+
+                    <span class="mt-2.5 text-[10px] font-bold tracking-wider text-white uppercase flex items-center gap-1.5 font-inter drop-shadow-sm">
+                        <svg class="w-3.5 h-3.5 text-orange-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                        </svg>
+                        Scan untuk Check-in
+                    </span>
+
+                    <div id="trainer-mobile-qr-countdown" class="hidden text-center mt-1 text-[10px] font-inter text-orange-200/90 font-semibold tabular-nums">
+                        Perbarui dalam <span id="trainer-mobile-qr-countdown-sec">30</span>s
+                    </div>
+                </div>
+
+                <!-- Card Bottom Footer -->
+                <div class="border-t border-white/20 pt-3 flex items-center justify-between text-[10px] text-white/85 font-inter">
+                    <span class="font-medium">FitCore Athletic</span>
+                    <span class="font-mono text-[9px] tracking-widest text-white/70 uppercase">CONFIDENTIAL PASS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Unified 3-Column Hairline Status & Attendance Strip -->
         <div class="grid grid-cols-3 divide-x divide-[#E5E7EB] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white text-center shadow-sm">
             <div class="p-3.5">
                 <span class="block text-[9px] font-bold uppercase tracking-wider text-[#565A66]">Hari Ini</span>
@@ -44,76 +155,6 @@
                 <span class="mt-1 block font-poppins text-xs font-extrabold {{ $isActive ? 'text-[#16151A]' : 'text-rose-600' }}">
                     {{ $isActive ? 'Aktif' : 'Nonaktif' }}
                 </span>
-            </div>
-        </div>
-
-        <!-- 3. Trainer Pass & Dynamic QR Card -->
-        <div class="rounded-2xl border border-[#E5E7EB] border-t-4 border-t-[#FF5722] bg-white p-5 shadow-sm space-y-5">
-            <!-- Identity Header -->
-            <div class="flex items-center gap-3.5">
-                @if ($user->avatar_url)
-                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}"
-                         class="h-14 w-14 shrink-0 rounded-full border border-[#E5E7EB] object-cover">
-                @else
-                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-orange-200 bg-orange-50 font-poppins text-base font-extrabold text-[#FF5722]">
-                        {{ strtoupper(substr($user->name, 0, 2)) }}
-                    </div>
-                @endif
-
-                <div class="min-w-0 flex-1">
-                    <p class="font-inter text-[10px] font-bold uppercase tracking-wider text-[#565A66]">
-                        Personal Trainer Pass
-                    </p>
-                    <h2 class="mt-0.5 truncate font-poppins text-lg font-extrabold tracking-tight text-[#16151A]">
-                        {{ $user->name }}
-                    </h2>
-                    <p class="mt-0.5 font-mono text-xs font-bold tracking-wider text-[#FF5722] tabular-nums">
-                        {{ $trainerCode }}
-                    </p>
-                </div>
-            </div>
-
-            <!-- Metadata Row -->
-            <div class="grid grid-cols-2 divide-x divide-[#E5E7EB] border-y border-[#E5E7EB] py-3 text-xs">
-                <div class="pr-3">
-                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#565A66]">Spesialisasi</span>
-                    <span class="mt-0.5 block font-semibold text-[#16151A] truncate">
-                        {{ $profile?->specialization ?? 'Certified Fitness Trainer' }}
-                    </span>
-                </div>
-                <div class="pl-3">
-                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#565A66]">Jadwal Shift</span>
-                    <span class="mt-0.5 block font-semibold text-[#16151A] truncate">
-                        {{ $shiftInfo['periods_label'] ?? ucfirst((string) ($user->shift ?? 'pagi')) }}
-                    </span>
-                </div>
-            </div>
-
-            <!-- Centered Dynamic QR Frame -->
-            <div class="flex flex-col items-center rounded-2xl border border-[#E5E7EB] bg-[#F6F6F7] p-5"
-                 id="trainer-mobile-dynamic-qr-wrapper"
-                 data-generate-url="{{ $qrGenerateUrl }}"
-                 data-svg-url="{{ $qrSvgUrl }}">
-                <div class="relative flex h-48 w-48 items-center justify-center rounded-xl border border-[#E5E7EB] bg-white p-3 shadow-sm">
-                    <div id="trainer-mobile-qr-loading" class="flex h-full w-full flex-col items-center justify-center gap-2">
-                        <svg class="h-8 w-8 animate-spin text-[#FF5722]" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
-                        </svg>
-                        <span class="text-[10px] font-medium text-[#565A66]">Memuat QR…</span>
-                    </div>
-                    <img id="trainer-mobile-qr-image" src="" alt="QR Code Check-in Trainer" class="hidden h-full w-full object-contain" />
-                    <div id="trainer-mobile-qr-error" class="hidden flex h-full w-full flex-col items-center justify-center text-center">
-                        <span class="text-xs font-bold text-rose-600">Gagal memuat QR</span>
-                        <span class="mt-1 text-[10px] text-[#565A66]">Mencoba ulang…</span>
-                    </div>
-                </div>
-
-                <div id="trainer-mobile-qr-countdown" class="mt-3 hidden items-center gap-1 text-[11px] font-medium text-[#565A66] tabular-nums">
-                    <span>Perbarui otomatis dalam</span>
-                    <span id="trainer-mobile-qr-countdown-sec" class="font-mono font-bold text-[#FF5722]">30</span>
-                    <span>detik</span>
-                </div>
             </div>
         </div>
 
@@ -175,7 +216,6 @@
             qrImage.classList.add('hidden');
             qrError.classList.add('hidden');
             countdownEl.classList.add('hidden');
-            countdownEl.classList.remove('inline-flex');
         }
 
         function showQr(svgUrl) {
@@ -184,7 +224,6 @@
             qrLoading.classList.add('hidden');
             qrError.classList.add('hidden');
             countdownEl.classList.remove('hidden');
-            countdownEl.classList.add('inline-flex');
         }
 
         function showError() {
@@ -192,7 +231,6 @@
             qrLoading.classList.add('hidden');
             qrImage.classList.add('hidden');
             countdownEl.classList.add('hidden');
-            countdownEl.classList.remove('inline-flex');
         }
 
         function startCountdown(seconds) {
@@ -254,4 +292,3 @@
     </script>
     @endpush
 </x-layouts.mobile-trainer>
-
