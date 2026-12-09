@@ -1,181 +1,184 @@
-<x-app-layout>
-    <div class="min-h-screen bg-[#F6F6F7] px-4 py-8 text-[#16151A] sm:px-6 lg:px-10">
-        <div class="mx-auto max-w-4xl space-y-8">
-            <!-- Page Title -->
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 class="font-poppins text-2xl font-extrabold tracking-tight text-[#16151A] sm:text-3xl">
-                        Kartu Digital Personal Trainer
-                    </h1>
-                    <p class="mt-1 font-inter text-sm text-[#565A66]">
-                        Tunjukkan QR Code dinamis berikut kepada Admin / Owner di meja resepsionis untuk mencatat kehadiran check-in Anda.
+<x-trainer-layout title="Kartu Digital Trainer - FitCore PT Portal">
+    <div class="space-y-6">
+        <!-- 1. Editorial Header (Tanpa Floating Pill Slop) -->
+        <div class="border-b border-[#E5E7EB] pb-5">
+            <h1 class="font-poppins text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16151A]">
+                Kartu Digital Personal Trainer
+            </h1>
+            <p class="mt-1 font-inter text-xs sm:text-sm text-[#565A66]">
+                Tunjukkan QR Code dinamis berikut kepada Admin atau Owner di meja resepsionis untuk mencatat kehadiran check-in Anda.
+            </p>
+        </div>
+
+        <!-- 2. Unified 3-Column Hairline Status & Attendance Strip -->
+        <div class="grid grid-cols-1 divide-y divide-[#E5E7EB] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div class="p-5 flex flex-col justify-between">
+                <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                    Presensi Hari Ini
+                </span>
+                <div class="mt-1.5">
+                    @if ($todayCheckedIn)
+                        <p class="font-poppins text-lg font-extrabold text-emerald-600">Sudah Check-in</p>
+                        <p class="mt-0.5 text-xs text-[#565A66]">Kehadiran hari ini telah tercatat</p>
+                    @else
+                        <p class="font-poppins text-lg font-extrabold text-[#FF5722]">Belum Check-in</p>
+                        <p class="mt-0.5 text-xs text-[#565A66]">Scan QR di meja resepsionis</p>
+                    @endif
+                </div>
+            </div>
+
+            <div class="p-5 flex flex-col justify-between">
+                <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                    Kehadiran Bulan Ini
+                </span>
+                <div class="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
+                    <span class="font-poppins text-2xl font-extrabold text-[#16151A]">{{ $monthlyCheckInCount }}x</span>
+                    <span class="text-xs font-medium text-[#565A66]">kali check-in</span>
+                </div>
+            </div>
+
+            <div class="p-5 flex flex-col justify-between">
+                <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                    Status Akun Trainer
+                </span>
+                <div class="mt-1.5">
+                    <p class="font-poppins text-lg font-extrabold {{ $isActive ? 'text-[#16151A]' : 'text-rose-600' }}">
+                        {{ $isActive ? 'Aktif' : 'Nonaktif' }}
+                    </p>
+                    <p class="mt-0.5 text-xs text-[#565A66]">
+                        Shift {{ $shiftInfo['periods_label'] ?? ucfirst((string) ($user->shift ?? 'pagi')) }}
                     </p>
                 </div>
-
-                <div class="inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold {{ $todayCheckedIn ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700' }}">
-                    <span class="h-2 w-2 rounded-full {{ $todayCheckedIn ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                    <span>{{ $todayCheckedIn ? 'Sudah Check-in Hari Ini' : 'Belum Check-in Hari Ini' }}</span>
-                </div>
             </div>
+        </div>
 
-            <!-- Trainer Digital Card -->
-            <div class="relative overflow-hidden rounded-[28px] border border-white/15 bg-gradient-to-br from-[#16151A] via-[#26232D] to-[#FF5722]/90 p-6 text-white shadow-[0_20px_50px_rgba(22,21,26,0.28)] sm:p-8">
-                <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#FF5722]/30 blur-3xl"></div>
-                <div class="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-amber-400/20 blur-3xl"></div>
-
-                <div class="relative z-10 flex flex-col justify-between space-y-6">
-                    <!-- Top Header -->
-                    <div class="flex items-center justify-between border-b border-white/15 pb-4">
-                        <div class="flex items-center gap-3">
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-md">
-                                <img src="{{ asset('images/logo/logo-icon.png') }}" alt="FitCore" class="h-full w-full object-contain">
-                            </div>
-                            <div>
-                                <p class="font-poppins text-sm font-extrabold tracking-wider text-white">
-                                    FITCORE <span class="text-orange-300">ATHLETIC</span>
-                                </p>
-                                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75">
-                                    Official Personal Trainer Pass
-                                </p>
-                            </div>
-                        </div>
-
-                        @if ($isActive)
-                            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/50 bg-emerald-500/90 px-3 py-1 text-[11px] font-bold text-white shadow-md">
-                                <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
-                                AKTIF
-                            </span>
+        <!-- 3. Trainer Pass & Dynamic QR Card (Clean FitCore Light Editorial) -->
+        <div class="rounded-2xl border border-[#E5E7EB] border-t-4 border-t-[#FF5722] bg-white p-6 shadow-sm sm:p-8">
+            <div class="flex flex-col justify-between gap-8 md:flex-row md:items-center">
+                <!-- Left: Identity & Credentials -->
+                <div class="flex-1 space-y-6">
+                    <div class="flex items-center gap-4">
+                        @if ($user->avatar_url)
+                            <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}"
+                                class="h-16 w-16 shrink-0 rounded-full border border-[#E5E7EB] object-cover">
                         @else
-                            <span class="inline-flex items-center gap-1.5 rounded-full border border-rose-400/50 bg-rose-500/90 px-3 py-1 text-[11px] font-bold text-white shadow-md">
-                                <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
-                                NONAKTIF
-                            </span>
+                            <div
+                                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-orange-200 bg-orange-50 font-poppins text-lg font-extrabold text-[#FF5722]">
+                                {{ strtoupper(substr($user->name, 0, 2)) }}
+                            </div>
                         @endif
+
+                        <div class="min-w-0">
+                            <p class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                                Personal Trainer Pass
+                            </p>
+                            <h2 class="mt-0.5 truncate font-poppins text-xl font-extrabold tracking-tight text-[#16151A] sm:text-2xl">
+                                {{ $user->name }}
+                            </h2>
+                            <p class="mt-0.5 font-mono text-xs font-bold tracking-wider text-[#FF5722] tabular-nums">
+                                {{ $trainerCode }}
+                            </p>
+                        </div>
                     </div>
 
-                    <!-- Trainer Info & QR Code -->
-                    <div class="flex flex-col justify-between gap-6 py-2 sm:flex-row sm:items-center">
-                        <div class="space-y-4">
-                            <div class="flex items-center gap-3.5">
-                                @if ($user->avatar_url)
-                                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="h-16 w-16 shrink-0 rounded-2xl border-2 border-white/50 object-cover shadow-md">
-                                @else
-                                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/30 bg-white/15 font-poppins text-lg font-bold text-white backdrop-blur-md">
-                                        {{ strtoupper(substr($user->name, 0, 2)) }}
-                                    </div>
-                                @endif
-                                <div>
-                                    <p class="text-[10px] font-bold uppercase tracking-widest text-white/70">Personal Trainer</p>
-                                    <h2 class="mt-0.5 font-poppins text-xl font-bold tracking-tight text-white sm:text-2xl">
-                                        {{ $user->name }}
-                                    </h2>
-                                    <p class="mt-0.5 font-mono text-xs font-bold tracking-wider text-orange-200">
-                                        ID: {{ $trainerCode }}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
-                                <div>
-                                    <p class="text-[10px] font-bold uppercase tracking-widest text-white/65">Spesialisasi</p>
-                                    <p class="mt-0.5 text-sm font-semibold text-white">
-                                        {{ $profile?->specialization ?? 'Certified Fitness Trainer' }}
-                                    </p>
-                                </div>
-                                <div>
-                                    <p class="text-[10px] font-bold uppercase tracking-widest text-white/65">Shift Kerja</p>
-                                    <p class="mt-0.5 text-sm font-semibold text-orange-200">
-                                        {{ $shiftInfo['periods_label'] ?? ucfirst((string) ($user->shift ?? 'pagi')) }}
-                                    </p>
-                                </div>
-                            </div>
+                    <div class="grid grid-cols-1 gap-4 border-t border-[#E5E7EB] pt-5 sm:grid-cols-2">
+                        <div>
+                            <p class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                                Spesialisasi
+                            </p>
+                            <p class="mt-1 font-inter text-sm font-semibold text-[#16151A]">
+                                {{ $profile?->specialization ?? 'Certified Fitness Trainer' }}
+                            </p>
                         </div>
-
-                        <!-- Dynamic QR Container -->
-                        <div
-                            class="mx-auto flex shrink-0 flex-col items-center sm:mx-0"
-                            id="trainer-dynamic-qr-wrapper"
-                            data-generate-url="{{ $qrGenerateUrl }}"
-                            data-svg-url="{{ $qrSvgUrl }}"
-                        >
-                            <div class="relative flex h-40 w-40 items-center justify-center rounded-2xl border border-white/60 bg-white p-3 shadow-xl transition duration-300 hover:scale-105">
-                                <div id="trainer-qr-loading" class="flex h-full w-full flex-col items-center justify-center">
-                                    <svg class="h-8 w-8 animate-spin text-orange-500" fill="none" viewBox="0 0 24 24">
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
-                                    </svg>
-                                </div>
-                                <img id="trainer-qr-image" src="" alt="QR Code Check-in Trainer" class="hidden h-full w-full object-contain" />
-                                <div id="trainer-qr-error" class="hidden flex h-full w-full flex-col items-center justify-center text-center">
-                                    <span class="text-xs font-bold text-rose-500">Gagal memuat QR</span>
-                                    <span class="mt-1 text-[10px] text-slate-400">Mencoba ulang…</span>
-                                </div>
-                            </div>
-                            <div id="trainer-qr-countdown" class="mt-2.5 hidden items-center gap-1.5 rounded-full bg-black/35 px-3 py-1 text-[11px] font-semibold text-white/90 backdrop-blur-md">
-                                <span>Refresh otomatis dalam</span>
-                                <span id="trainer-qr-countdown-sec" class="font-mono font-bold text-orange-300">30</span>
-                                <span>detik</span>
-                            </div>
+                        <div>
+                            <p class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                                Jadwal Shift
+                            </p>
+                            <p class="mt-1 font-inter text-sm font-semibold text-[#16151A]">
+                                {{ $shiftInfo['periods_label'] ?? ucfirst((string) ($user->shift ?? 'pagi')) }}
+                            </p>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Right: Dynamic QR Frame -->
+                <div
+                    class="mx-auto flex shrink-0 flex-col items-center rounded-2xl border border-[#E5E7EB] bg-[#F6F6F7] p-5 md:mx-0"
+                    id="trainer-dynamic-qr-wrapper"
+                    data-generate-url="{{ $qrGenerateUrl }}"
+                    data-svg-url="{{ $qrSvgUrl }}"
+                >
+                    <div class="relative flex h-44 w-44 items-center justify-center rounded-xl border border-[#E5E7EB] bg-white p-3 shadow-sm">
+                        <div id="trainer-qr-loading" class="flex h-full w-full flex-col items-center justify-center">
+                            <svg class="h-8 w-8 animate-spin text-[#FF5722]" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                            </svg>
+                        </div>
+                        <img id="trainer-qr-image" src="" alt="QR Code Check-in Trainer" class="hidden h-full w-full object-contain" />
+                        <div id="trainer-qr-error" class="hidden flex h-full w-full flex-col items-center justify-center text-center">
+                            <span class="text-xs font-bold text-rose-600">Gagal memuat QR</span>
+                            <span class="mt-1 text-[10px] text-[#565A66]">Mencoba ulang…</span>
+                        </div>
+                    </div>
+
+                    <div id="trainer-qr-countdown" class="mt-3 hidden items-center gap-1 text-[11px] font-medium text-[#565A66] tabular-nums">
+                        <span>Perbarui otomatis dalam</span>
+                        <span id="trainer-qr-countdown-sec" class="font-mono font-bold text-[#FF5722]">30</span>
+                        <span>detik</span>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Attendance Summary & History -->
-            <div class="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
-                <div class="mb-5 flex flex-col gap-2 border-b border-[#E5E7EB] pb-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h2 class="font-poppins text-lg font-bold text-[#16151A]">Riwayat Check-in Saya</h2>
-                        <p class="text-xs text-[#565A66]">10 catatan kehadiran terakhir yang tercatat melalui Scanner Check-in.</p>
-                    </div>
-                    <div class="inline-flex w-fit items-center gap-2 rounded-xl bg-orange-50 px-3.5 py-2 text-xs font-bold text-[#FF5722]">
-                        <span>Kehadiran Bulan Ini:</span>
-                        <span class="font-poppins text-sm">{{ $monthlyCheckInCount }}x</span>
-                    </div>
-                </div>
+        <!-- 4. Attendance History Table -->
+        <div class="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
+            <div class="border-b border-[#E5E7EB] px-6 py-4">
+                <h2 class="font-poppins text-base font-bold text-[#16151A]">Riwayat Check-in Saya</h2>
+                <p class="mt-0.5 text-xs text-[#565A66]">10 catatan kehadiran terakhir yang tercatat melalui Scanner Check-in.</p>
+            </div>
 
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-[#E5E7EB] text-left text-xs">
-                        <thead class="bg-[#F9FAFB] font-bold uppercase tracking-wider text-[#565A66]">
-                            <tr>
-                                <th class="px-4 py-3">Tanggal</th>
-                                <th class="px-4 py-3">Waktu Check-in</th>
-                                <th class="px-4 py-3">Metode</th>
-                                <th class="px-4 py-3">Diverifikasi Oleh</th>
-                                <th class="px-4 py-3 text-center">Status</th>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-[#E5E7EB] text-left text-xs">
+                    <thead class="bg-[#FAFAFA] font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                        <tr>
+                            <th class="px-6 py-3.5">Tanggal</th>
+                            <th class="px-5 py-3.5">Waktu Check-in</th>
+                            <th class="px-5 py-3.5">Metode</th>
+                            <th class="px-5 py-3.5">Diverifikasi Oleh</th>
+                            <th class="px-6 py-3.5 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#F1F2F4] bg-white">
+                        @forelse ($recentCheckIns as $checkIn)
+                            <tr class="transition hover:bg-[#FAFAFA]">
+                                <td class="px-6 py-4 font-semibold text-[#16151A] tabular-nums">
+                                    {{ $checkIn->check_in_date?->locale('id')->translatedFormat('d F Y') ?? '-' }}
+                                </td>
+                                <td class="px-5 py-4 font-mono font-semibold text-[#16151A] tabular-nums">
+                                    {{ $checkIn->checked_in_at?->format('H:i') ?? '-' }} WIB
+                                </td>
+                                <td class="px-5 py-4 text-[#565A66]">
+                                    {{ $checkIn->method === 'qr_code' ? 'QR Code Dinamis' : 'Input Manual' }}
+                                </td>
+                                <td class="px-5 py-4 text-[#565A66]">
+                                    {{ $checkIn->checkedBy?->name ?? 'Admin' }}
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <span class="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-bold text-emerald-700">
+                                        Tercatat
+                                    </span>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody class="divide-y divide-[#E5E7EB] bg-white">
-                            @forelse ($recentCheckIns as $checkIn)
-                                <tr class="hover:bg-[#F9FAFB]">
-                                    <td class="px-4 py-3 font-semibold text-[#16151A]">
-                                        {{ $checkIn->check_in_date?->locale('id')->translatedFormat('d F Y') ?? '-' }}
-                                    </td>
-                                    <td class="px-4 py-3 font-mono font-semibold text-[#565A66]">
-                                        {{ $checkIn->checked_in_at?->format('H:i') ?? '-' }} WIB
-                                    </td>
-                                    <td class="px-4 py-3 text-[#565A66]">
-                                        {{ $checkIn->method === 'qr_code' ? 'QR Code Dinamis' : 'Input Manual' }}
-                                    </td>
-                                    <td class="px-4 py-3 text-[#565A66]">
-                                        {{ $checkIn->checkedBy?->name ?? 'Admin' }}
-                                    </td>
-                                    <td class="px-4 py-3 text-center">
-                                        <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 font-bold text-emerald-700">
-                                            Tercatat
-                                        </span>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="px-4 py-8 text-center text-[#565A66]">
-                                        Belum ada riwayat check-in yang tercatat.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-6 py-10 text-center text-xs font-medium text-[#565A66]">
+                                    Belum ada riwayat check-in yang tercatat.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -282,4 +285,4 @@
     })();
     </script>
     @endpush
-</x-app-layout>
+</x-trainer-layout>
