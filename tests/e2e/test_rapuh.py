@@ -1,24 +1,27 @@
+import re
 from playwright.sync_api import expect
-
-# 1. Menguji Tombol Menggunakan Role dan Nama (Prioritas Utama)
-def test_tombol_login_dengan_role(page):
-    page.goto("http://localhost:8000/login", wait_until="domcontentloaded")
-
-    tombol = page.get_by_role("button", name="Masuk Sekarang")
-    expect(tombol).to_be_visible()
+from conftest import BASE_URL
 
 
-# 2. Menguji Input Menggunakan Label Semantik
-def test_input_dengan_label(page):
-    page.goto("http://localhost:8000/login", wait_until="domcontentloaded")
+def test_tombol_dan_input_login_semantik(page):
+    """Memastikan elemen form login terpadu dapat ditemukan via semantic locator (tahan perubahan CSS)."""
+    page.goto(f"{BASE_URL}/login", wait_until="domcontentloaded")
 
-    input_email = page.get_by_label("Email atau Nomor WhatsApp")
-    expect(input_email).to_be_visible()
+    expect(page.get_by_label("Email atau Nomor WhatsApp")).to_be_visible()
+    expect(page.get_by_label("Kata Sandi")).to_be_visible()
+    expect(page.get_by_role("button", name="Masuk Sekarang")).to_be_visible()
+    expect(page.get_by_role("link", name="Daftar di sini")).to_be_visible()
 
 
-# 3. Menguji Tombol Tab Role Menggunakan Role Semantik
-def test_tab_trainer_dengan_role(page):
-    page.goto("http://localhost:8000/login", wait_until="domcontentloaded")
-    
-    tab_trainer = page.get_by_role("button", name="Personal Trainer")
-    expect(tab_trainer).to_be_visible()
+def test_member_memilih_paket_ke_checkout_invoice(member_page):
+    """TC-MEM-001: Member memilih paket membership aktif dan diarahkan ke halaman checkout detail pembayaran."""
+    member_page.goto(f"{BASE_URL}/membership/packages", wait_until="domcontentloaded")
+    expect(member_page.get_by_role("heading", name="Pilih Paket Keanggotaan")).to_be_visible()
+
+    paket_link = member_page.locator("a[href*='/membership/checkout/']").first
+    expect(paket_link).to_be_visible()
+    paket_link.click()
+    member_page.wait_for_load_state("domcontentloaded")
+
+    expect(member_page).to_have_url(re.compile(r"/membership/checkout/\d+"))
+    expect(member_page.get_by_role("heading", name="Detail Pembayaran & Konfirmasi")).to_be_visible()
