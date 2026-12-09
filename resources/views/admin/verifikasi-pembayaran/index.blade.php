@@ -8,8 +8,8 @@
         class="min-h-screen bg-[#F6F6F7] px-4 py-8 text-[#16151A] sm:px-6 lg:px-10"
     >
         <div class="mx-auto max-w-[1600px] space-y-6">
-            <header>
-                <h1 class="text-3xl font-extrabold font-poppins text-[#16151A] tracking-tight">Verifikasi Pembayaran</h1>
+            <header class="border-b border-[#E5E7EB] pb-5">
+                <h1 class="text-2xl sm:text-3xl font-extrabold font-poppins text-[#16151A] tracking-tight">Verifikasi Pembayaran</h1>
                 <p class="mt-1 font-inter text-sm text-[#565A66]">
                     Tinjau bukti transfer dan konfirmasi pembayaran membership maupun sesi personal trainer.
                 </p>

@@ -1,9 +1,18 @@
-<x-app-layout>
+@php
+    $resolvedDuration = $sessionDuration ?? (int) \App\Models\Setting::get('pt_session_duration', config('pt_booking.session_duration_minutes', 60));
+    $tFirstName = $trainer ? strtolower(explode(' ', trim(str_replace('Coach ', '', $trainer->name)))[0]) : '';
+    $trainerPhoto = ($tFirstName && file_exists(public_path("images/trainers/coach-{$tFirstName}.jpg")))
+        ? asset("images/trainers/coach-{$tFirstName}.jpg")
+        : ($trainer?->avatar_url ?? null);
+@endphp
+
+<x-member-layout title="Ubah Jadwal Sesi PT - FitCore Athletic" active-nav="booking">
     <div x-data="ptReschedule({
         sessionId: {{ $session->id }},
-        trainerId: {{ $trainer->id ?? 1 }},
+        trainerId: {{ $trainer?->id ?? 'null' }},
         initialDate: '{{ $session->session_date->toDateString() }}',
         currentSlot: '{{ substr($session->start_time, 0, 5) }}',
+        durationMinutes: {{ $resolvedDuration }},
         slotsUrl: '{{ route('pt-sessions.slots') }}',
         availabilityUrl: '{{ route('pt-sessions.availability') }}'
     })" class="py-8 sm:py-10">
@@ -14,7 +23,7 @@
 
                 <a href="{{ route('pt-sessions.index') }}"
                     class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#16151A] border border-[#E5E7EB] text-xs font-semibold shadow-xs transition-colors w-fit">
-                    &larr; Batalkan & Kembali
+                    Batalkan & Kembali
                 </a>
             </div>
 
@@ -22,7 +31,10 @@
             @if ($errors->any())
                 <div class="bg-red-50 border border-red-200 rounded-2xl p-4 text-xs text-red-800 space-y-1">
                     <div class="font-bold text-sm text-red-900 flex items-center gap-2">
-                        <span>⚠️ Gagal Mengubah Jadwal</span>
+                        <svg class="w-4 h-4 text-red-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <span>Gagal Mengubah Jadwal</span>
                     </div>
                     <ul class="list-disc list-inside space-y-0.5">
                         @foreach ($errors->all() as $error)
@@ -34,12 +46,12 @@
 
             <!-- Page Title Card with Notice -->
             <div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-sm space-y-3">
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#16151A] font-heading tracking-tight">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#16151A] font-poppins tracking-tight">
                     Ubah Jadwal Sesi Latihan
                 </h1>
                 <p class="text-sm text-[#565A66] leading-relaxed">
                     Pilih tanggal dan jam pengganti untuk sesi latihan privat Anda bersama <strong
-                        class="text-[#16151A]">{{ $trainer->name }}</strong>.
+                        class="text-[#16151A]">{{ $trainer?->name ?? 'Pelatih' }}</strong>.
                 </p>
 
                 <div
@@ -87,8 +99,8 @@
                                 </button>
 
                                 <!-- Month Title (di tengah tombol next dan previous) -->
-                                <h2 class="text-base sm:text-xl font-bold text-[#16151A] tracking-tight font-['Poppins'] px-1.5 text-center min-w-[130px]" x-text="currentMonthYear">
-                                    Oktober 2026
+                                <h2 class="text-base sm:text-xl font-bold text-[#16151A] tracking-tight font-poppins px-1.5 text-center min-w-[130px]" x-text="currentMonthYear">
+                                    Bulan Tahun
                                 </h2>
 
                                 <button 
@@ -106,9 +118,9 @@
 
                         <!-- Tampilan Kalender Bulan -->
                         <div class="rounded-2xl border border-[#E5E7EB] overflow-hidden bg-white">
-                            <!-- Day Names Header Row (SUN, MON, TUE, WED, THU, FRI, SAT) -->
+                            <!-- Day Names Header Row (MIN, SEN, SEL, RAB, KAM, JUM, SAB) -->
                             <div class="grid grid-cols-7 border-b border-[#E5E7EB] bg-white text-center">
-                                <template x-for="header in ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']" :key="header">
+                                <template x-for="header in ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB']" :key="header">
                                     <div class="text-[11px] font-semibold text-[#565A66] uppercase tracking-wider py-2.5" x-text="header"></div>
                                 </template>
                             </div>
@@ -144,7 +156,8 @@
                                             <template x-if="!day.isPast && availabilityMap[day.date] === true">
                                                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold"
                                                       :class="selectedDate === day.date ? 'bg-[#FF5722] text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'">
-                                                    <span class="w-1.5 h-1.5 rounded-full" :class="selectedDate === day.date ? 'bg-white' : 'bg-emerald-500'"></span>
+                                                    <span class="w-1.5 h-1.5 rounded-full"
+                                                          :class="selectedDate === day.date ? 'bg-white' : 'bg-emerald-500'"></span>
                                                     <span class="hidden sm:inline">Ada slot</span>
                                                 </span>
                                             </template>
@@ -163,7 +176,7 @@
                         <div
                             class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5E7EB]">
                             <div>
-                                <h2 class="text-base font-bold text-[#16151A] font-heading">
+                                <h2 class="text-base font-bold text-[#16151A] font-poppins">
                                     Pilih Jam Sesi Pengganti
                                 </h2>
                             </div>
@@ -179,10 +192,10 @@
 
                         <!-- Slots Grid -->
                         <div x-show="!isLoadingSlots" class="space-y-6">
-                            <!-- Periode 1: Pagi (07:00 - 11:00) -->
+                            <!-- Periode 1: Pagi (06:00 - 11:00) -->
                             <div class="space-y-3">
                                 <h3 class="text-xs font-bold text-[#16151A]">
-                                    Sesi Pagi (07:00 - 11:00)
+                                    Sesi Pagi (06:00 - 11:00)
                                 </h3>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     <template x-for="slot in slots.morning" :key="slot.time">
@@ -198,18 +211,27 @@
                                                         'bg-white hover:bg-zinc-50 border border-[#E5E7EB] text-[#16151A] hover:border-teal-400': selectedSlot !== slot.time && slot.status === 'available',
                                                         'bg-[#F9FAFB] border border-[#E5E7EB] text-zinc-400 cursor-not-allowed opacity-60': slot.status !== 'available'
                                                     }"
-                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150">
+                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
                                 </div>
                             </div>
 
-                            <!-- Periode 2: Siang & Sore (13:00 - 17:00) -->
+                            <!-- Periode 2: Siang & Sore (12:00 - 16:00) -->
                             <div class="space-y-3">
                                 <h3 class="text-xs font-bold text-[#16151A]">
-                                    Sesi Siang & Sore (13:00 - 17:00)
+                                    Sesi Siang & Sore (12:00 - 16:00)
                                 </h3>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     <template x-for="slot in slots.afternoon" :key="slot.time">
@@ -225,18 +247,27 @@
                                                         'bg-white hover:bg-zinc-50 border border-[#E5E7EB] text-[#16151A] hover:border-teal-400': selectedSlot !== slot.time && slot.status === 'available',
                                                         'bg-[#F9FAFB] border border-[#E5E7EB] text-zinc-400 cursor-not-allowed opacity-60': slot.status !== 'available'
                                                     }"
-                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150">
+                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
                                 </div>
                             </div>
 
-                            <!-- Periode 3: Malam (18:00 - 22:00) -->
+                            <!-- Periode 3: Malam (17:00 - 21:00) -->
                             <div class="space-y-3">
                                 <h3 class="text-xs font-bold text-[#16151A]">
-                                    Sesi Malam (18:00 - 22:00)
+                                    Sesi Malam (17:00 - 21:00)
                                 </h3>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     <template x-for="slot in slots.evening" :key="slot.time">
@@ -252,8 +283,17 @@
                                                         'bg-white hover:bg-zinc-50 border border-[#E5E7EB] text-[#16151A] hover:border-teal-400': selectedSlot !== slot.time && slot.status === 'available',
                                                         'bg-[#F9FAFB] border border-[#E5E7EB] text-zinc-400 cursor-not-allowed opacity-60': slot.status !== 'available'
                                                     }"
-                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150">
+                                                class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
@@ -269,19 +309,24 @@
                     <!-- Coach Info Card -->
                     <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 shadow-sm space-y-4">
                         <div class="flex items-center gap-3.5">
-                            <div
-                                class="w-14 h-14 rounded-full overflow-hidden bg-zinc-800 shrink-0 border-2 border-[#E5E7EB]">
+                            @if ($trainerPhoto)
+                                <img src="{{ $trainerPhoto }}" alt="{{ $trainer?->name ?? 'Pelatih' }}"
+                                    class="w-14 h-14 rounded-full object-cover shrink-0 border-2 border-[#E5E7EB]">
+                            @else
                                 <div
-                                    class="w-full h-full bg-gradient-to-tr from-zinc-800 to-zinc-600 flex items-center justify-center text-white font-black text-lg">
-                                    {{ substr($trainer->name ?? 'Rama', 0, 2) }}
+                                    class="w-14 h-14 rounded-full overflow-hidden bg-zinc-800 shrink-0 border-2 border-[#E5E7EB]">
+                                    <div
+                                        class="w-full h-full bg-gradient-to-tr from-zinc-800 to-zinc-600 flex items-center justify-center text-white font-bold text-lg font-poppins">
+                                        {{ strtoupper(substr($trainer?->name ?? 'PT', 0, 2)) }}
+                                    </div>
                                 </div>
-                            </div>
+                            @endif
                             <div class="space-y-0.5">
-                                <h4 class="text-sm font-extrabold text-[#16151A]">
-                                    {{ $trainer->name }}
+                                <h4 class="text-sm font-extrabold text-[#16151A] font-poppins">
+                                    {{ $trainer?->name ?? 'Pelatih' }}
                                 </h4>
                                 <p class="text-[11px] text-[#565A66]">
-                                    {{ $trainer->trainerProfile->specialization ?? 'Hypertrophy & Strength Conditioning' }}
+                                    {{ $trainer?->trainerProfile?->specialization ?? 'Personal Trainer' }}
                                 </p>
                             </div>
                         </div>
@@ -293,7 +338,7 @@
                             class="absolute -top-12 -right-12 w-44 h-44 bg-orange-400/15 rounded-full blur-3xl pointer-events-none">
                         </div>
 
-                        <h3 class="text-base font-extrabold font-heading text-[#16151A]">
+                        <h3 class="text-base font-extrabold font-poppins text-[#16151A]">
                             Ringkasan Perubahan
                         </h3>
 
@@ -318,7 +363,7 @@
                             <div>
                                 <span class="text-[#565A66] text-[11px] block">Jam Sesi Baru:</span>
                                 <span class="font-bold text-[#FF5722] text-xs mt-0.5"
-                                    x-text="selectedSlot ? (selectedSlot + ' - ' + endSlotTime + ' WIB') : 'Pilih slot jam'"></span>
+                                    x-text="selectedSlot ? (selectedSlot + ' - ' + endSlotTime + ' WIB (' + durationMinutes + ' Menit)') : 'Pilih slot jam'"></span>
                             </div>
 
 
@@ -337,7 +382,6 @@
                                      }"
                                 class="w-full py-3.5 rounded-full font-bold uppercase tracking-wider text-xs transition-all duration-200 flex items-center justify-center gap-2">
                                 <span>Simpan Jadwal Baru</span>
-                                <span>&rarr;</span>
                             </button>
                         </form>
                     </div>
@@ -372,6 +416,7 @@
                 trainerId: config.trainerId,
                 selectedDate: config.initialDate,
                 selectedSlot: config.currentSlot,
+                durationMinutes: Number(config.durationMinutes || 60),
                 isLoadingSlots: false,
                 calendarView: 'month',
                 currentViewDate: parseLocalDate(config.initialDate),
@@ -431,7 +476,7 @@
                 },
 
                 async fetchMonthAvailability() {
-                    if (!this.monthDays.length) return;
+                    if (!this.monthDays.length || !this.trainerId) return;
                     const startDateStr = this.monthDays[0].date;
                     try {
                         const url = `${config.availabilityUrl}?trainer_id=${this.trainerId}&start_date=${startDateStr}&days=42`;
@@ -470,6 +515,7 @@
                 },
 
                 async fetchAvailability(startDate) {
+                    if (!this.trainerId) return;
                     const dateToUse = startDate || config.initialDate;
                     try {
                         const url = `${config.availabilityUrl}?trainer_id=${this.trainerId}&start_date=${dateToUse}&days=7`;
@@ -484,7 +530,7 @@
                 },
 
                 async fetchSlots(date) {
-                    if (!date) return;
+                    if (!date || !this.trainerId) return;
                     this.isLoadingSlots = true;
                     try {
                         const url = `${config.slotsUrl}?trainer_id=${this.trainerId}&date=${date}&ignore_session_id=${this.sessionId}`;
@@ -493,6 +539,13 @@
                             const data = await res.json();
                             this.formattedSelectedDate = data.formatted_date || date;
                             this.slots = data.groups || { morning: [], afternoon: [], evening: [] };
+
+                            const allSlots = [...(this.slots.morning || []), ...(this.slots.afternoon || []), ...(this.slots.evening || [])];
+                            const activeStillValid = allSlots.some(s => s.time === this.selectedSlot && s.status === 'available');
+                            if (!activeStillValid) {
+                                this.selectedSlot = '';
+                                this.endSlotTime = '';
+                            }
                         }
                     } catch (e) {
                         console.error('Failed fetching slots', e);
@@ -516,10 +569,12 @@
                 computeEndTime(time) {
                     if (!time) return;
                     const [h, m] = time.split(':').map(Number);
-                    const endH = String((h + 1) % 24).padStart(2, '0');
-                    this.endSlotTime = `${endH}:${String(m).padStart(2, '0')}`;
+                    const totalMinutes = (h * 60 + m + this.durationMinutes) % (24 * 60);
+                    const endH = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+                    const endM = String(totalMinutes % 60).padStart(2, '0');
+                    this.endSlotTime = `${endH}:${endM}`;
                 }
             };
         }
     </script>
-</x-app-layout>
+</x-member-layout>

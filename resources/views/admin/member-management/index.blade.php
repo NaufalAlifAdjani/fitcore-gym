@@ -41,9 +41,9 @@
         <div class="mx-auto max-w-[1600px] space-y-6">
 
             <!-- 1. Header & Quick Controls -->
-            <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <header class="flex flex-col gap-4 border-b border-[#E5E7EB] pb-5 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <h1 class="text-3xl font-extrabold font-poppins text-[#16151A] tracking-tight">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold font-poppins text-[#16151A] tracking-tight">
                         Manajemen Data Member
                     </h1>
                     <p class="font-inter text-sm text-[#565A66] mt-1 max-w-3xl">
@@ -51,7 +51,7 @@
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                     <!-- Search Input (Global search across members) -->
                     <form method="GET" action="{{ route('admin.members.index') }}" class="relative block w-full sm:w-64">
                         @if(request('status') && request('status') !== 'all')
@@ -65,7 +65,7 @@
                             name="search"
                             value="{{ request('search') }}"
                             placeholder="Cari nama, email, ID..."
-                            class="w-full rounded-full border border-[#E5E7EB] bg-white py-2 pl-10 pr-9 text-xs font-inter text-[#16151A] placeholder-[#565A66] shadow-xs focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722]"
+                            class="w-full rounded-full border border-[#E5E7EB] bg-white py-2 pl-10 pr-9 text-xs font-inter text-[#16151A] placeholder-[#565A66] shadow-sm focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722]"
                         >
                         @if(request('search'))
                             <a
@@ -88,11 +88,11 @@
                         <select
                             name="status"
                             onchange="this.form.submit()"
-                            class="rounded-full border border-[#E5E7EB] bg-white py-2 px-3 text-xs font-inter text-[#16151A] shadow-xs focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] cursor-pointer"
+                            class="rounded-full border border-[#E5E7EB] bg-white py-2 px-4 text-xs font-inter font-semibold text-[#16151A] shadow-sm focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] cursor-pointer"
                         >
                             <option value="all" {{ request('status') === 'all' || !request('status') ? 'selected' : '' }}>Semua Status</option>
                             <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
-                            <option value="expiring" {{ request('status') === 'expiring' ? 'selected' : '' }}>Akan Berakhir (<7 Hari)</option>
+                            <option value="expiring" {{ request('status') === 'expiring' ? 'selected' : '' }}>Akan Berakhir (&lt;7 Hari)</option>
                             <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Nonaktif / Expired</option>
                         </select>
                     </form>
@@ -100,7 +100,7 @@
                     <!-- Unduh Laporan (CSV) Button -->
                     <a
                         href="{{ route('admin.members.export', request()->only(['search', 'status', 'package', 'sort'])) }}"
-                        class="inline-flex items-center gap-2 rounded-full border border-[#FF5722]/30 bg-white px-4 py-2 text-xs font-bold text-[#FF5722] shadow-xs transition hover:bg-[#FF5722] hover:text-white hover:border-[#FF5722] focus:outline-none cursor-pointer"
+                        class="inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-bold text-[#16151A] shadow-sm transition hover:border-[#FF5722] hover:text-[#FF5722] focus:outline-none cursor-pointer"
                         title="Unduh data member terfilter dalam format CSV"
                     >
                         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -108,103 +108,44 @@
                         </svg>
                         <span>Unduh Laporan (CSV)</span>
                     </a>
-
                 </div>
             </header>
 
-            <!-- 2. Ringkasan Kartu Statistik (4 Cards) -->
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <!-- Card 1: TOTAL MEMBER -->
-                <div class="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-[#565A66] font-inter">
-                            TOTAL MEMBER
-                        </span>
-                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-100 text-[#565A66]">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="mt-3">
-                        <div class="font-poppins text-3xl font-extrabold text-[#16151A]">
-                            {{ number_format($totalMembers, 0, ',', '.') }}
-                        </div>
-                        <p class="mt-1 flex items-center gap-1 text-xs font-medium text-emerald-600">
-                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                            </svg>
-                            <span>+12.4% vs bulan lalu</span>
-                        </p>
+            <!-- 2. Unified Hairline Tabular Metrics Strip (No Fake Ratios / Churn / Pastel Boxes) -->
+            <div class="grid grid-cols-1 divide-y divide-[#E5E7EB] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm sm:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-y-0">
+                <div class="p-5 sm:p-6 flex flex-col justify-between sm:border-r xl:border-r-0 sm:border-b xl:border-b-0 border-[#E5E7EB]">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
+                        Total Member
+                    </span>
+                    <div class="mt-2 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">
+                        {{ number_format($totalMembers, 0, ',', '.') }}
                     </div>
                 </div>
 
-                <!-- Card 2: MEMBER AKTIF -->
-                <div class="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-[#565A66] font-inter">
-                            MEMBER AKTIF
-                        </span>
-                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="mt-3">
-                        <div class="font-poppins text-3xl font-extrabold text-[#16151A]">
-                            {{ number_format($activeMembers, 0, ',', '.') }}
-                        </div>
-                        <p class="mt-1 text-xs font-medium text-[#565A66]">
-                            <span class="font-bold text-emerald-600">{{ $activeRatio }}%</span> rasio aktif
-                        </p>
+                <div class="p-5 sm:p-6 flex flex-col justify-between sm:border-b xl:border-b-0 border-[#E5E7EB]">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
+                        Member Aktif
+                    </span>
+                    <div class="mt-2 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">
+                        {{ number_format($activeMembers, 0, ',', '.') }}
                     </div>
                 </div>
 
-                <!-- Card 3: AKAN BERAKHIR <7 HARI -->
-                <div class="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-[#565A66] font-inter">
-                            AKAN BERAKHIR &lt;7 HARI
-                        </span>
-                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="mt-3">
-                        <div class="font-poppins text-3xl font-extrabold text-[#16151A]">
-                            {{ number_format($expiringMembers, 0, ',', '.') }}
-                        </div>
-                        <p class="mt-1 flex items-center gap-1.5 text-xs font-medium text-amber-600">
-                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
-                            <span>Perlu Tindak Lanjut</span>
-                        </p>
+                <div class="p-5 sm:p-6 flex flex-col justify-between sm:border-r xl:border-r-0 border-[#E5E7EB]">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
+                        Akan Berakhir (&lt;7 Hari)
+                    </span>
+                    <div class="mt-2 font-poppins text-3xl font-extrabold {{ $expiringMembers > 0 ? 'text-[#FF5722]' : 'text-[#16151A]' }} tabular-nums">
+                        {{ number_format($expiringMembers, 0, ',', '.') }}
                     </div>
                 </div>
 
-                <!-- Card 4: NONAKTIF / EXPIRED -->
-                <div class="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-[#565A66] font-inter">
-                            NONAKTIF / EXPIRED
-                        </span>
-                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-100 text-[#565A66]">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="mt-3">
-                        <div class="font-poppins text-3xl font-extrabold text-[#16151A]">
-                            {{ number_format($inactiveMembers, 0, ',', '.') }}
-                        </div>
-                        <p class="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#565A66]">
-                            <span class="font-bold text-[#16151A]">{{ $churnRate }}%</span> total churn
-                        </p>
+                <div class="p-5 sm:p-6 flex flex-col justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
+                        Nonaktif / Expired
+                    </span>
+                    <div class="mt-2 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">
+                        {{ number_format($inactiveMembers, 0, ',', '.') }}
                     </div>
                 </div>
             </div>
@@ -215,7 +156,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <a
                         href="{{ route('admin.members.index') }}"
-                        class="rounded-full px-4 py-2 text-xs font-semibold transition {{ ($statusFilter === 'all' && !request('status')) ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:bg-gray-50' }}"
+                        class="rounded-full px-4 py-2 text-xs font-semibold transition tabular-nums {{ ($statusFilter === 'all' && !request('status')) ? 'bg-[#FF5722] text-white shadow-sm' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:bg-gray-50' }}"
                         title="Tampilkan semua data anggota tanpa filter"
                     >
                         Semua ({{ number_format($totalMembers, 0, ',', '.') }})
@@ -223,21 +164,21 @@
 
                     <a
                         href="{{ route('admin.members.index', array_filter(['status' => 'active', 'search' => request('search')])) }}"
-                        class="rounded-full px-4 py-2 text-xs font-semibold transition {{ $statusFilter === 'active' ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:bg-gray-50' }}"
+                        class="rounded-full px-4 py-2 text-xs font-semibold transition tabular-nums {{ $statusFilter === 'active' ? 'bg-[#FF5722] text-white shadow-sm' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:bg-gray-50' }}"
                     >
                         Aktif ({{ number_format($activeMembers, 0, ',', '.') }})
                     </a>
 
                     <a
                         href="{{ route('admin.members.index', array_filter(['status' => 'expiring', 'search' => request('search')])) }}"
-                        class="rounded-full px-4 py-2 text-xs font-semibold transition {{ $statusFilter === 'expiring' ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:bg-gray-50' }}"
+                        class="rounded-full px-4 py-2 text-xs font-semibold transition tabular-nums {{ $statusFilter === 'expiring' ? 'bg-[#FF5722] text-white shadow-sm' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:bg-gray-50' }}"
                     >
                         Akan Berakhir ({{ number_format($expiringMembers, 0, ',', '.') }})
                     </a>
 
                     <a
                         href="{{ route('admin.members.index', array_filter(['status' => 'inactive', 'search' => request('search')])) }}"
-                        class="rounded-full px-4 py-2 text-xs font-semibold transition {{ $statusFilter === 'inactive' ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:bg-gray-50' }}"
+                        class="rounded-full px-4 py-2 text-xs font-semibold transition tabular-nums {{ $statusFilter === 'inactive' ? 'bg-[#FF5722] text-white shadow-sm' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:bg-gray-50' }}"
                     >
                         Nonaktif ({{ number_format($inactiveMembers, 0, ',', '.') }})
                     </a>
@@ -257,7 +198,7 @@
                         <select
                             name="package"
                             onchange="this.form.submit()"
-                            class="rounded-full border border-[#E5E7EB] bg-white py-2 px-3 text-xs font-inter text-[#16151A] shadow-xs focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] cursor-pointer"
+                            class="rounded-full border border-[#E5E7EB] bg-white py-2 px-4 text-xs font-inter font-semibold text-[#16151A] shadow-sm focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] cursor-pointer"
                         >
                             <option value="all" {{ !request('package') || request('package') === 'all' ? 'selected' : '' }}>Semua Paket</option>
                             @foreach ($packages as $pkg)
@@ -271,7 +212,7 @@
                         <select
                             name="sort"
                             onchange="this.form.submit()"
-                            class="rounded-full border border-[#E5E7EB] bg-white py-2 px-3 text-xs font-inter text-[#16151A] shadow-xs focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] cursor-pointer"
+                            class="rounded-full border border-[#E5E7EB] bg-white py-2 px-4 text-xs font-inter font-semibold text-[#16151A] shadow-sm focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] cursor-pointer"
                         >
                             <option value="latest" {{ !request('sort') || request('sort') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
                             <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
@@ -283,7 +224,7 @@
                         @if(request('search') || (request('package') && request('package') !== 'all') || (request('status') && request('status') !== 'all') || (request('sort') && request('sort') !== 'latest'))
                             <a
                                 href="{{ route('admin.members.index') }}"
-                                class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-[#FF5722] hover:bg-red-100 transition shadow-xs"
+                                class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition shadow-sm"
                                 title="Kembalikan semua filter ke tampilan awal"
                             >
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -306,53 +247,50 @@
             @endphp
 
             @if($hasActiveFilters)
-                <div class="flex flex-wrap items-center gap-2 rounded-xl bg-gray-50 border border-[#E5E7EB] p-2.5 px-4 text-xs font-inter text-[#565A66]">
+                <div class="flex flex-wrap items-center gap-2 rounded-2xl bg-white border border-[#E5E7EB] p-3 px-4 text-xs font-inter text-[#565A66] shadow-sm">
                     <span class="font-semibold text-[#16151A] flex items-center gap-1.5 mr-1">
-                        <svg class="h-4 w-4 text-[#FF5722]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                        </svg>
                         Filter Aktif:
                     </span>
 
                     @if(request('search'))
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E5E7EB] px-3 py-1 text-xs text-[#16151A] shadow-xs">
-                            <span class="text-gray-400">Pencarian:</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F6F6F7] border border-[#E5E7EB] px-3 py-1 text-xs text-[#16151A]">
+                            <span class="text-[#565A66]">Pencarian:</span>
                             <span class="font-semibold text-[#FF5722]">"{{ request('search') }}"</span>
-                            <a href="{{ route('admin.members.index', request()->except(['search', 'page'])) }}" class="text-gray-400 hover:text-red-500 ml-0.5" title="Hapus pencarian ini">
+                            <a href="{{ route('admin.members.index', request()->except(['search', 'page'])) }}" class="text-gray-400 hover:text-rose-500 ml-0.5" title="Hapus pencarian ini">
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                             </a>
                         </span>
                     @endif
 
                     @if(request('status') && request('status') !== 'all')
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E5E7EB] px-3 py-1 text-xs text-[#16151A] shadow-xs">
-                            <span class="text-gray-400">Status:</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F6F6F7] border border-[#E5E7EB] px-3 py-1 text-xs text-[#16151A]">
+                            <span class="text-[#565A66]">Status:</span>
                             <span class="font-semibold">
                                 @if(request('status') === 'active') Aktif
-                                @elseif(request('status') === 'expiring') Akan Berakhir (<7 Hari)
+                                @elseif(request('status') === 'expiring') Akan Berakhir (&lt;7 Hari)
                                 @elseif(request('status') === 'inactive') Nonaktif
                                 @else {{ ucfirst(request('status')) }}
                                 @endif
                             </span>
-                            <a href="{{ route('admin.members.index', request()->except(['status', 'page'])) }}" class="text-gray-400 hover:text-red-500 ml-0.5" title="Hapus filter status ini">
+                            <a href="{{ route('admin.members.index', request()->except(['status', 'page'])) }}" class="text-gray-400 hover:text-rose-500 ml-0.5" title="Hapus filter status ini">
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                             </a>
                         </span>
                     @endif
 
                     @if($activePackage)
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E5E7EB] px-3 py-1 text-xs text-[#16151A] shadow-xs">
-                            <span class="text-gray-400">Paket:</span>
-                            <span class="font-semibold text-blue-600">{{ $activePackage->name }}</span>
-                            <a href="{{ route('admin.members.index', request()->except(['package', 'page'])) }}" class="text-gray-400 hover:text-red-500 ml-0.5" title="Hapus filter paket ini">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F6F6F7] border border-[#E5E7EB] px-3 py-1 text-xs text-[#16151A]">
+                            <span class="text-[#565A66]">Paket:</span>
+                            <span class="font-semibold text-[#16151A]">{{ $activePackage->name }}</span>
+                            <a href="{{ route('admin.members.index', request()->except(['package', 'page'])) }}" class="text-gray-400 hover:text-rose-500 ml-0.5" title="Hapus filter paket ini">
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                             </a>
                         </span>
                     @endif
 
                     @if(request('sort') && request('sort') !== 'latest')
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E5E7EB] px-3 py-1 text-xs text-[#16151A] shadow-xs">
-                            <span class="text-gray-400">Urutan:</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#F6F6F7] border border-[#E5E7EB] px-3 py-1 text-xs text-[#16151A]">
+                            <span class="text-[#565A66]">Urutan:</span>
                             <span class="font-semibold">
                                 @if(request('sort') === 'oldest') Terlama
                                 @elseif(request('sort') === 'name_asc') Nama A-Z
@@ -361,7 +299,7 @@
                                 @else {{ request('sort') }}
                                 @endif
                             </span>
-                            <a href="{{ route('admin.members.index', request()->except(['sort', 'page'])) }}" class="text-gray-400 hover:text-red-500 ml-0.5" title="Hapus urutan ini">
+                            <a href="{{ route('admin.members.index', request()->except(['sort', 'page'])) }}" class="text-gray-400 hover:text-rose-500 ml-0.5" title="Hapus urutan ini">
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                             </a>
                         </span>
@@ -373,18 +311,15 @@
                         title="Kembalikan semua filter ke awal"
                     >
                         <span>Hapus Semua Filter</span>
-                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
                     </a>
                 </div>
             @endif
 
             <!-- 4. Tabel Daftar Member -->
-            <div class="rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden shadow-xs">
+            <div class="rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden shadow-sm">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left font-inter text-sm">
-                        <thead class="bg-gray-50/80 border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                        <thead class="bg-[#FAFAFA] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
                             <tr>
                                 <th class="px-6 py-4">MEMBER</th>
                                 <th class="px-6 py-4">PAKET</th>
@@ -532,7 +467,7 @@
                                                 'trainer_id' => $memberTrainer?->id,
                                                 'trainer_name' => $memberTrainer?->name,
                                             ]) }})"
-                                            class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#16151A] shadow-xs transition hover:bg-gray-50 hover:text-[#FF5722] cursor-pointer"
+                                            class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#16151A] shadow-sm transition hover:border-[#FF5722] hover:text-[#FF5722] cursor-pointer"
                                         >
                                             <svg class="h-3.5 w-3.5 text-[#565A66]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -545,11 +480,6 @@
                             @empty
                                 <tr>
                                     <td colspan="6" class="py-14 text-center text-[#565A66]">
-                                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-[#FF5722] mb-3">
-                                            <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                            </svg>
-                                        </div>
                                         @if($hasActiveFilters)
                                             <p class="font-semibold text-base text-[#16151A]">Tidak ada data anggota ditemukan</p>
                                             <p class="text-xs text-[#565A66] mt-1.5 max-w-md mx-auto">
@@ -558,7 +488,7 @@
                                                     pencarian <span class="font-bold text-[#FF5722]">"{{ request('search') }}"</span>
                                                 @endif
                                                 @if($activePackage)
-                                                    pada paket <span class="font-bold text-blue-600">{{ $activePackage->name }}</span>
+                                                    pada paket <span class="font-bold text-[#16151A]">{{ $activePackage->name }}</span>
                                                 @endif
                                                 .
                                             </p>
@@ -566,14 +496,14 @@
                                                 @if(request('package') && request('search'))
                                                     <a
                                                         href="{{ route('admin.members.index', request()->except(['package', 'page'])) }}"
-                                                        class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#16151A] hover:bg-gray-50 shadow-xs"
+                                                        class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#16151A] hover:bg-gray-50 shadow-sm"
                                                     >
                                                         <span>Cari "{{ request('search') }}" di Semua Paket</span>
                                                     </a>
                                                 @endif
                                                 <a
                                                     href="{{ route('admin.members.index') }}"
-                                                    class="inline-flex items-center gap-2 rounded-full bg-[#FF5722] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#E64A19] transition"
+                                                    class="inline-flex items-center gap-2 rounded-full bg-[#FF5722] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#E64A19] transition"
                                                 >
                                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -583,8 +513,7 @@
                                             </div>
                                         @else
                                             <p class="font-semibold text-sm text-[#16151A]">Belum ada data anggota</p>
-                                            <p class="text-xs text-gray-400 mt-1">Belum ada anggota gym yang terdaftar di dalam sistem.</p>
-
+                                            <p class="text-xs text-[#565A66] mt-1">Belum ada anggota gym yang terdaftar di dalam sistem.</p>
                                         @endif
                                     </td>
                                 </tr>
@@ -628,7 +557,7 @@
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
                 x-on:click="showDetailModal = false"
-                class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+                class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
             ></div>
 
             <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -640,18 +569,36 @@
                     x-transition:leave="ease-in duration-200"
                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                    class="relative w-full max-w-xl rounded-2xl bg-white text-left shadow-2xl transition-all border border-[#E5E7EB] overflow-hidden"
+                    class="relative w-full max-w-xl rounded-2xl bg-white text-left shadow-2xl transition-all border border-[#E5E7EB] border-t-4 border-t-[#FF5722] overflow-hidden"
                 >
                     <!-- Detail Header -->
                     <div class="p-6 border-b border-[#E5E7EB]">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-white bg-[#FF5722] px-2.5 py-1 rounded-full font-inter">
-                                PROFIL MEMBER FITCORE
-                            </span>
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-center gap-4">
+                                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-orange-50 border border-orange-200 text-base font-bold text-[#FF5722] font-poppins">
+                                    <template x-if="selectedMember">
+                                        <span x-text="selectedMember.name ? selectedMember.name.substring(0, 2).toUpperCase() : 'MB'"></span>
+                                    </template>
+                                </div>
+                                <div>
+                                    <h3 class="font-poppins text-lg font-extrabold text-[#16151A]" x-text="selectedMember?.name"></h3>
+                                    <p class="text-xs text-[#565A66] mt-0.5 tabular-nums">
+                                        ID Anggota: <strong class="text-[#16151A]" x-text="selectedMember?.member_code"></strong>
+                                    </p>
+                                    <div class="mt-2">
+                                        <span
+                                            class="inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-bold"
+                                            :class="selectedMember?.status_color === 'emerald' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : (selectedMember?.status_color === 'amber' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200')"
+                                            x-text="selectedMember?.status_label || (selectedMember?.status === 'active' ? 'Aktif' : 'Nonaktif')"
+                                        ></span>
+                                    </div>
+                                </div>
+                            </div>
                             <button
                                 type="button"
                                 x-on:click="showDetailModal = false"
-                                class="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition"
+                                aria-label="Tutup modal detail"
+                                class="rounded-full p-1.5 text-[#565A66] hover:bg-gray-100 hover:text-[#16151A] transition cursor-pointer"
                             >
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -659,34 +606,12 @@
                             </button>
                         </div>
 
-                        <!-- User Profile Card in Header -->
-                        <div class="flex items-center gap-4 mt-4">
-                            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gray-200 text-lg font-bold text-[#16151A] ring-4 ring-gray-100">
-                                <template x-if="selectedMember">
-                                    <span x-text="selectedMember.name ? selectedMember.name.substring(0, 2).toUpperCase() : 'MB'"></span>
-                                </template>
-                            </div>
-                            <div class="flex-1">
-                                <h3 class="font-poppins text-lg font-bold text-[#16151A]" x-text="selectedMember?.name"></h3>
-                                <p class="text-xs text-[#565A66] flex items-center gap-2 mt-0.5">
-                                    <span>ID Anggota: <strong class="text-[#16151A]" x-text="selectedMember?.member_code"></strong></span>
-                                </p>
-                                <div class="mt-2">
-                                    <span
-                                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-semibold"
-                                        :class="selectedMember?.status_color === 'emerald' ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : (selectedMember?.status_color === 'amber' ? 'bg-amber-50 text-amber-600 border border-amber-200' : 'bg-rose-50 text-rose-600 border border-rose-200')"
-                                        x-text="selectedMember?.status_label || (selectedMember?.status === 'active' ? 'Aktif' : 'Nonaktif')"
-                                    ></span>
-                                </div>
-                            </div>
-                        </div>
-
                         <!-- Quick Contact & Edit Buttons -->
                         <div class="grid grid-cols-3 gap-2 mt-5">
                             <a
                                 :href="'https://wa.me/' + (selectedMember?.phone ? selectedMember.phone.replace(/^0/, '62').replace(/[^0-9]/g, '') : '')"
                                 target="_blank"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                                class="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
                             >
                                 <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
                                 <span>WhatsApp</span>
@@ -694,7 +619,7 @@
 
                             <a
                                 :href="'mailto:' + (selectedMember?.email || '')"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-semibold text-[#16151A] transition hover:bg-gray-200"
+                                class="inline-flex items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-[#F6F6F7] px-3 py-2 text-xs font-semibold text-[#16151A] transition hover:bg-gray-100"
                             >
                                 <svg class="h-4 w-4 text-[#565A66]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -705,7 +630,7 @@
                             <button
                                 type="button"
                                 x-on:click="openEditFromDetail()"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#16151A] transition hover:bg-gray-50 hover:text-[#FF5722] cursor-pointer"
+                                class="inline-flex items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#16151A] transition hover:border-[#FF5722] hover:text-[#FF5722] cursor-pointer"
                             >
                                 <svg class="h-4 w-4 text-[#565A66]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -719,15 +644,10 @@
                     <div class="p-6 space-y-6 max-h-[60vh] overflow-y-auto">
 
                         <!-- SECTION 1: PAKET & MASA BERLAKU -->
-                        <div class="rounded-xl border border-[#E5E7EB] bg-gray-50/60 p-4">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold uppercase tracking-wider text-[#565A66]">
-                                    PAKET &amp; MASA BERLAKU
-                                </span>
-                                <span class="text-[10px] font-extrabold bg-[#16151A] text-white px-2 py-0.5 rounded-md">
-                                    ALL-ACCESS 24/7
-                                </span>
-                            </div>
+                        <div class="rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] p-4">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                                Paket &amp; Masa Berlaku
+                            </span>
 
                             <div class="mt-3 space-y-2 text-xs">
                                 <div class="flex justify-between">
@@ -736,13 +656,13 @@
                                 </div>
                                 <div class="flex justify-between">
                                     <span class="text-[#565A66]">Bergabung Sejak:</span>
-                                    <span class="font-medium text-[#16151A]" x-text="selectedMember?.package?.joined_date || '-'"></span>
+                                    <span class="font-medium text-[#16151A] tabular-nums" x-text="selectedMember?.package?.joined_date || '-'"></span>
                                 </div>
                                 <div class="flex justify-between">
                                     <span class="text-[#565A66]">Tanggal Berakhir:</span>
-                                    <span class="font-bold text-amber-600" x-text="selectedMember?.package?.end_date || '-'"></span>
+                                    <span class="font-bold text-[#16151A] tabular-nums" x-text="selectedMember?.package?.end_date || '-'"></span>
                                 </div>
-                                <div class="flex justify-between items-center pt-2 border-t border-gray-200/60">
+                                <div class="flex justify-between items-center pt-2 border-t border-[#E5E7EB]">
                                     <span class="text-[#565A66]">Personal Trainer:</span>
                                     <span class="font-bold text-[#FF5722]" x-text="selectedMember?.trainer?.name || selectedMember?.trainer_name || 'Tanpa PT'"></span>
                                 </div>
@@ -750,11 +670,11 @@
 
                             <!-- Progress Bar -->
                             <div class="mt-4">
-                                <div class="flex justify-between text-[11px] font-medium text-[#565A66] mb-1.5">
+                                <div class="flex justify-between text-[11px] font-medium text-[#565A66] mb-1.5 tabular-nums">
                                     <span>Masa Aktif: <strong class="text-[#16151A]" x-text="(selectedMember?.package?.active_days || 0) + ' / ' + (selectedMember?.package?.total_days || 365) + ' Hari'"></strong></span>
-                                    <span class="text-amber-600 font-bold" x-text="'Tersisa ' + (selectedMember?.package?.remaining_days || 0) + ' Hari'"></span>
+                                    <span class="text-[#FF5722] font-bold" x-text="'Tersisa ' + (selectedMember?.package?.remaining_days || 0) + ' Hari'"></span>
                                 </div>
-                                <div class="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
+                                <div class="h-1.5 w-full rounded-full bg-gray-200 overflow-hidden">
                                     <div
                                         class="h-full bg-[#FF5722] rounded-full transition-all duration-300"
                                         :style="'width: ' + (selectedMember?.package?.progress_percentage || 0) + '%'"
@@ -766,11 +686,8 @@
                             <button
                                 type="button"
                                 x-on:click="openEditFromDetail()"
-                                class="w-full mt-4 flex items-center justify-center gap-2 rounded-xl bg-[#FF5722] py-2.5 text-xs font-semibold text-white transition hover:bg-[#E64A19]"
+                                class="w-full mt-4 flex items-center justify-center gap-2 rounded-full bg-[#FF5722] py-2.5 text-xs font-bold text-white transition hover:bg-[#E64A19] cursor-pointer"
                             >
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                </svg>
                                 <span>Perpanjang / Renewal Sekarang</span>
                             </button>
                         </div>
@@ -778,48 +695,38 @@
                         <!-- SECTION 2: STATISTIK PRESENSI GYM -->
                         <div>
                             <div class="flex items-center justify-between mb-3">
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-[#565A66]">
-                                    STATISTIK PRESENSI GYM
+                                <h4 class="text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                                    Statistik Presensi Gym
                                 </h4>
-                                <span class="text-[11px] text-[#565A66]">Bulan Ini ({{ now()->translatedFormat('F Y') }})</span>
+                                <span class="text-[11px] text-[#565A66]">Bulan Ini ({{ now()->locale('id')->translatedFormat('F Y') }})</span>
                             </div>
 
-                            <div class="grid grid-cols-3 gap-2 text-center">
-                                <div class="rounded-xl border border-[#E5E7EB] bg-gray-50/50 p-2.5">
-                                    <span class="text-[10px] text-[#565A66] font-medium">Presensi</span>
-                                    <div class="text-base font-extrabold text-[#16151A] mt-0.5" x-text="(selectedMember?.attendance?.monthly_count || 0) + 'x'"></div>
-                                    <span class="text-[10px] text-emerald-600 font-bold">+3 vs lalu</span>
+                            <div class="grid grid-cols-3 divide-x divide-[#E5E7EB] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white text-center">
+                                <div class="p-3">
+                                    <span class="text-[10px] font-bold uppercase text-[#565A66]">Presensi</span>
+                                    <div class="text-base font-extrabold font-poppins text-[#16151A] mt-0.5 tabular-nums" x-text="(selectedMember?.attendance?.monthly_count || 0) + 'x'"></div>
                                 </div>
-                                <div class="rounded-xl border border-[#E5E7EB] bg-gray-50/50 p-2.5">
-                                    <span class="text-[10px] text-[#565A66] font-medium">Frekuensi</span>
-                                    <div class="text-base font-extrabold text-[#16151A] mt-0.5" x-text="(selectedMember?.attendance?.weekly_avg || 0) + 'x'"></div>
-                                    <span class="text-[10px] text-[#565A66]">/minggu</span>
+                                <div class="p-3">
+                                    <span class="text-[10px] font-bold uppercase text-[#565A66]">Frekuensi</span>
+                                    <div class="text-base font-extrabold font-poppins text-[#16151A] mt-0.5 tabular-nums" x-text="(selectedMember?.attendance?.weekly_avg || 0) + 'x / minggu'"></div>
                                 </div>
-                                <div class="rounded-xl border border-[#E5E7EB] bg-gray-50/50 p-2.5">
-                                    <span class="text-[10px] text-[#565A66] font-medium">Jam Favorit</span>
-                                    <div class="text-xs font-extrabold text-[#16151A] mt-1" x-text="selectedMember?.attendance?.favorite_hour || '18:30 WIB'"></div>
-                                    <span class="text-[10px] text-[#565A66]">(Malam)</span>
+                                <div class="p-3">
+                                    <span class="text-[10px] font-bold uppercase text-[#565A66]">Jam Favorit</span>
+                                    <div class="text-xs font-extrabold font-poppins text-[#16151A] mt-1 tabular-nums" x-text="selectedMember?.attendance?.favorite_hour || '-'"></div>
                                 </div>
                             </div>
 
                             <!-- 3 Kunjungan Terakhir -->
                             <div class="mt-4">
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] mb-2">3 Kunjungan Terakhir</p>
-                                <div class="space-y-2">
+                                <div class="divide-y divide-[#F1F2F4] rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden">
                                     <template x-for="ci in (selectedMember?.recent_checkins || [])" :key="ci.id || ci.time">
-                                        <div class="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-xs">
-                                            <div class="flex items-center gap-2.5">
-                                                <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                                                    </svg>
-                                                </div>
-                                                <div>
-                                                    <p class="font-bold text-[#16151A]" x-text="ci.gate"></p>
-                                                    <p class="text-[10px] text-[#565A66]" x-text="ci.time"></p>
-                                                </div>
+                                        <div class="flex items-center justify-between px-4 py-2.5 text-xs">
+                                            <div>
+                                                <p class="font-bold text-[#16151A]" x-text="ci.gate"></p>
+                                                <p class="text-[11px] text-[#565A66] tabular-nums" x-text="ci.time"></p>
                                             </div>
-                                            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-600 border border-emerald-200">
+                                            <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
                                                 Sukses
                                             </span>
                                         </div>
@@ -919,7 +826,7 @@
                 x-show="showEditModal"
                 x-transition.opacity
                 x-on:click="showEditModal = false"
-                class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+                class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
             ></div>
 
             <div class="flex min-h-screen items-center justify-center p-4 sm:p-6 text-center">
@@ -1073,7 +980,7 @@
                             </button>
                             <button
                                 type="submit"
-                                class="rounded-full bg-[#FF5722] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#E64A19] transition shadow-xs"
+                                class="rounded-full bg-[#FF5722] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#E64A19] transition shadow-sm"
                             >
                                 Simpan Perubahan
                             </button>
@@ -1099,7 +1006,7 @@
                 x-show="showDeleteModal"
                 x-transition.opacity
                 x-on:click="showDeleteModal = false"
-                class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+                class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
             ></div>
 
             <div class="flex min-h-screen items-center justify-center p-4 sm:p-6 text-center">
@@ -1107,17 +1014,13 @@
                     x-show="showDeleteModal"
                     x-transition
                     class="relative w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 text-left shadow-2xl transition-all border border-[#E5E7EB]"
+                    :class="deleteType === 'soft' ? 'border-t-4 border-t-amber-500' : 'border-t-4 border-t-rose-600'"
                 >
                     <!-- Soft Delete Modal Content -->
                     <template x-if="deleteType === 'soft'">
                         <div>
-                            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-500">
-                                <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                                </svg>
-                            </div>
-                            <div class="mt-4 text-center">
-                                <h3 class="font-poppins text-lg font-bold text-[#16151A]">Konfirmasi Nonaktifkan Akun</h3>
+                            <div>
+                                <h3 class="font-poppins text-lg font-extrabold text-[#16151A]">Konfirmasi Nonaktifkan Akun</h3>
                                 <p class="text-xs text-[#565A66] mt-2 leading-relaxed">
                                     Apakah Anda yakin ingin menonaktifkan akun member <strong class="text-[#16151A]" x-text="selectedMember?.name"></strong>?
                                     <br>Status anggota akan diubah menjadi non-aktif tanpa menghapus riwayat datanya dari basis data (Soft Delete).
@@ -1129,13 +1032,13 @@
                                 <button
                                     type="button"
                                     x-on:click="showDeleteModal = false"
-                                    class="w-full rounded-full bg-gray-100 py-2.5 text-xs font-semibold text-[#565A66] hover:bg-gray-200 transition"
+                                    class="w-full rounded-full border border-[#E5E7EB] bg-white py-2.5 text-xs font-bold text-[#565A66] hover:bg-gray-50 transition cursor-pointer"
                                 >
                                     Batal
                                 </button>
                                 <button
                                     type="submit"
-                                    class="w-full rounded-full bg-amber-500 py-2.5 text-xs font-semibold text-white hover:bg-amber-600 transition shadow-xs"
+                                    class="w-full rounded-full bg-amber-500 py-2.5 text-xs font-bold text-white hover:bg-amber-600 transition shadow-sm cursor-pointer"
                                 >
                                     Ya, Nonaktifkan Akun
                                 </button>
@@ -1146,13 +1049,8 @@
                     <!-- Hard Delete Modal Content -->
                     <template x-if="deleteType === 'hard'">
                         <div>
-                            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-[#FF5722]">
-                                <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </div>
-                            <div class="mt-4 text-center">
-                                <h3 class="font-poppins text-lg font-bold text-rose-600">Hapus Permanen Anggota</h3>
+                            <div>
+                                <h3 class="font-poppins text-lg font-extrabold text-rose-600">Hapus Permanen Anggota</h3>
                                 <p class="text-xs text-[#565A66] mt-2 leading-relaxed">
                                     PERINGATAN: Anda akan menghapus data <strong class="text-[#16151A]" x-text="selectedMember?.name"></strong> secara permanen. Seluruh data akun, profil, dan riwayat presensi akan dihapus dari basis data (Hard Delete) dan <strong>tidak dapat dikembalikan</strong>.
                                 </p>
@@ -1163,13 +1061,13 @@
                                 <button
                                     type="button"
                                     x-on:click="showDeleteModal = false"
-                                    class="w-full rounded-full bg-gray-100 py-2.5 text-xs font-semibold text-[#565A66] hover:bg-gray-200 transition"
+                                    class="w-full rounded-full border border-[#E5E7EB] bg-white py-2.5 text-xs font-bold text-[#565A66] hover:bg-gray-50 transition cursor-pointer"
                                 >
                                     Batal
                                 </button>
                                 <button
                                     type="submit"
-                                    class="w-full rounded-full bg-[#FF5722] py-2.5 text-xs font-semibold text-white hover:bg-[#E64A19] transition shadow-xs"
+                                    class="w-full rounded-full bg-[#FF5722] py-2.5 text-xs font-bold text-white hover:bg-[#E64A19] transition shadow-sm cursor-pointer"
                                 >
                                     Hapus Permanen
                                 </button>

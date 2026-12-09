@@ -1,11 +1,11 @@
 <section>
     <header>
-        <h2 class="text-lg font-medium text-[#16151A]">
-            {{ __('Profile Information') }}
+        <h2 class="text-lg font-bold font-poppins text-[#16151A]">
+            Informasi Profil
         </h2>
 
         <p class="mt-1 text-xs text-[#565A66]">
-            {{ __("Update your account's profile information and email address.") }}
+            Perbarui data akun, nomor kontak, dan informasi profil Anda.
         </p>
     </header>
 
@@ -101,13 +101,13 @@
         </div>
 
         <div>
-            <x-input-label for="name" :value="__('Name')" />
+            <x-input-label for="name" value="Nama Lengkap" />
             <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
             <x-input-error class="mt-2" :messages="$errors->get('name')" />
         </div>
 
         <div>
-            <x-input-label for="email" :value="__('Email')" />
+            <x-input-label for="email" value="Alamat Email" />
             <x-text-input
                 id="email"
                 name="email"
@@ -123,16 +123,16 @@
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <div>
                     <p class="text-xs mt-2 text-[#16151A]">
-                        {{ __('Your email address is unverified.') }}
+                        Alamat email Anda belum terverifikasi.
 
                         <button form="send-verification" class="underline text-xs text-[#565A66] hover:text-[#FF5722] rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#FF5722]">
-                            {{ __('Click here to re-send the verification email.') }}
+                            Klik di sini untuk mengirim ulang email verifikasi.
                         </button>
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
                         <p class="mt-2 font-medium text-xs text-emerald-600">
-                            {{ __('A new verification link has been sent to your email address.') }}
+                            Tautan verifikasi baru telah dikirim ke alamat email Anda.
                         </p>
                     @endif
                 </div>
@@ -193,7 +193,7 @@
 
         <div class="flex items-center gap-4">
             <x-primary-button x-bind:disabled="isCompressing || isSubmitting">
-                <span x-text="isSubmitting ? 'Menyimpan...' : @js(__('Save'))"></span>
+                <span x-text="isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'"></span>
             </x-primary-button>
 
             @if (session('status') === 'profile-updated')
@@ -202,8 +202,8 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-xs text-[#565A66]"
-                >{{ __('Saved.') }}</p>
+                    class="text-xs font-medium text-emerald-600"
+                >Profil berhasil disimpan.</p>
             @endif
         </div>
     </form>

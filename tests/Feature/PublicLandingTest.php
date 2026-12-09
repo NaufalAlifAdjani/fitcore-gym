@@ -68,18 +68,41 @@ class PublicLandingTest extends TestCase
         $response = $this->get('/packages');
 
         $response->assertStatus(200);
-        $response->assertSee('Katalog Paket Membership');
+        $response->assertSee('Membership FitCore');
+        $response->assertSee('Fasilitas &amp; Keunggulan Studio', false);
         $response->assertSee('Silver Athletic');
+        $response->assertSee('Gym Access');
+        $response->assertSee('Locker');
         $response->assertSee('350.000');
+        $response->assertDontSee('InBody');
+        $response->assertDontSee('Pro Grade');
+        $response->assertDontSee('Klaim Paket Ini');
     }
 
     public function test_guest_can_access_desktop_trainers_list(): void
     {
+        $inactiveTrainer = User::factory()->create([
+            'role' => 'trainer',
+            'name' => 'Coach Nonaktif',
+            'email' => 'nonaktif@fitcore.test',
+            'status' => 'inactive',
+        ]);
+
+        TrainerProfile::create([
+            'user_id' => $inactiveTrainer->id,
+            'specialization' => 'Cardio',
+            'experience' => 2,
+            'status' => 'active',
+        ]);
+
         $response = $this->get('/trainers');
 
         $response->assertStatus(200);
         $response->assertSee('Coach Budi');
         $response->assertSee('Hypertrophy & Strength');
+        $response->assertSee('5+ Tahun Pengalaman');
+        $response->assertDontSee('Coach Nonaktif');
+        $response->assertDontSee('akreditasi resmi dan dedikasi mendalam');
     }
 
     public function test_guest_can_access_desktop_about_page(): void
@@ -107,17 +130,40 @@ class PublicLandingTest extends TestCase
         $response = $this->get('/m/packages-info');
 
         $response->assertStatus(200);
-        $response->assertSee('Paket Keanggotaan');
+        $response->assertSee('Membership FitCore');
+        $response->assertSee('Fasilitas &amp; Keunggulan Studio', false);
+        $response->assertSee('Fasilitas');
+        $response->assertSee('Alat Gym');
+        $response->assertSee('Sertifikasi PT');
         $response->assertSee('Silver Athletic');
+        $response->assertSee('Gym Access');
+        $response->assertDontSee('InBody');
+        $response->assertDontSee('Klaim Paket Ini');
     }
 
     public function test_guest_can_access_mobile_trainers_list(): void
     {
+        $inactiveTrainer = User::factory()->create([
+            'role' => 'trainer',
+            'name' => 'Coach Nonaktif Mobile',
+            'email' => 'nonaktif-mobile@fitcore.test',
+            'status' => 'inactive',
+        ]);
+
+        TrainerProfile::create([
+            'user_id' => $inactiveTrainer->id,
+            'specialization' => 'Cardio',
+            'experience' => 2,
+            'status' => 'active',
+        ]);
+
         $response = $this->get('/m/trainers');
 
         $response->assertStatus(200);
         $response->assertSee('Coach Budi');
         $response->assertSee('Hypertrophy & Strength');
+        $response->assertSee('5+ Thn');
+        $response->assertDontSee('Coach Nonaktif Mobile');
     }
 
     public function test_guest_can_access_mobile_about_page(): void
@@ -189,11 +235,22 @@ class PublicLandingTest extends TestCase
         $responsePackages = $this->withHeaders($mobileHeader)->get('/packages');
         $responsePackages->assertRedirect(route('mobile.landing.packages'));
 
+        $responsePtPricing = $this->withHeaders($mobileHeader)->get('/pt-pricing');
+        $responsePtPricing->assertRedirect(route('mobile.landing.pt-pricing'));
+
         $responseTrainers = $this->withHeaders($mobileHeader)->get('/trainers');
         $responseTrainers->assertRedirect(route('mobile.landing.trainers'));
 
         $responseAbout = $this->withHeaders($mobileHeader)->get('/about');
         $responseAbout->assertRedirect(route('mobile.landing.about'));
+
+        // Reverse redirect: desktop visiting /m/pt-pricing redirects to /pt-pricing
+        $desktopHeader = [
+            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        ];
+        $this->withHeaders($desktopHeader)
+            ->get('/m/pt-pricing')
+            ->assertRedirect(route('landing.pt-pricing'));
     }
 
     public function test_mobile_guest_chips_active_state_matches_current_page(): void
@@ -258,6 +315,10 @@ class PublicLandingTest extends TestCase
         $response->assertSee('3.582.000');
         $response->assertSee('Masa Aktif 60 Hari');
         $response->assertSee('Layanan Termasuk');
+        $response->assertSee('60 Menit / Sesi');
+        $response->assertSee('Ketentuan Pembelian');
+        $response->assertDontSee('Instruktur Berlisensi CSCS / NASM');
+        $response->assertDontSee('Konsultasi Nutrisi');
     }
 
     public function test_guest_can_access_mobile_pt_pricing_page(): void
@@ -267,6 +328,9 @@ class PublicLandingTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('PT 16 Sesi');
         $response->assertSee('3.582.000');
+        $response->assertSee('60 Menit / Sesi');
+        $response->assertSee('Ketentuan Pembelian');
+        $response->assertDontSee('Instruktur CSCS / NASM');
     }
 
     public function test_guest_clicking_pt_package_has_login_redirect_with_package_id(): void
@@ -282,5 +346,65 @@ class PublicLandingTest extends TestCase
         $responseMobile = $this->get('/m/pt-pricing');
         $responseMobile->assertStatus(200);
         $responseMobile->assertSee(e(route('mobile.login', ['redirect' => route('mobile.member.pt-packages.select-trainer', ['package_id' => $ptPackage->id])])), false);
+    }
+
+    public function test_public_pages_have_consistent_studio_info_and_no_placeholder_ai_slop(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Kapasitas Latihan Real-time')
+            ->assertDontSee('42%')
+            ->assertDontSee('CSCS')
+            ->assertDontSee('NASM')
+            ->assertDontSee('Concierge')
+            ->assertDontSee('bg-[#16151A]">', false)
+            ->assertDontSee('from-[#16151A] via-[#1E1D24]', false);
+
+        $this->get('/m')
+            ->assertOk()
+            ->assertDontSee('CSCS')
+            ->assertDontSee('NASM')
+            ->assertDontSee('kejuaraan dunia');
+
+        $this->get('/packages')
+            ->assertOk()
+            ->assertDontSee('from-[#16151A] via-[#1E1D24]', false)
+            ->assertDontSee('from-[#16151A] via-[#26252F]', false);
+
+        $this->get('/m/packages-info')
+            ->assertOk()
+            ->assertDontSee('from-[#16151A] via-[#1E1D24]', false)
+            ->assertDontSee('from-[#16151A] via-[#26252F]', false);
+
+        $this->get('/about')
+            ->assertOk()
+            ->assertDontSee('1.800')
+            ->assertDontSee('Woodway')
+            ->assertDontSee('rowing')
+            ->assertSee('60 Menit')
+            ->assertSee('24 Jam Nonstop (24/7)');
+
+        $this->get('/m/about')
+            ->assertOk()
+            ->assertDontSee('1.800')
+            ->assertDontSee('Woodway')
+            ->assertDontSee('rowing')
+            ->assertSee('Batas Reschedule / Batal')
+            ->assertSee('60 Menit')
+            ->assertSee('24 Jam Nonstop (24/7)');
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertDontSee('MAXFIT')
+            ->assertDontSee('CSCS')
+            ->assertDontSee('NASM')
+            ->assertDontSee('All You Can Fit')
+            ->assertDontSee('FitCore Athletic SCBD');
+
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertDontSee('0+')
+            ->assertDontSee('Central Control')
+            ->assertSee('RBAC');
     }
 }

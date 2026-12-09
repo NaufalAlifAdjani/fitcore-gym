@@ -3,7 +3,8 @@
 namespace App\Services;
 
 use App\Models\Payment;
-use Carbon\Carbon;
+use App\Models\Setting;
+use Illuminate\Support\Str;
 
 class InvoicePdfService
 {
@@ -17,12 +18,16 @@ class InvoicePdfService
         $memberEmail = (string) ($payment->member?->email ?? '-');
         $memberId = 'MEM-'.str_pad((string) $payment->member_id, 5, '0', STR_PAD_LEFT);
 
-        $packageName = $this->resolvePackageName($payment);
-        $packageType = ($payment->package_type === 'pt_session' || $payment->payment_type === 'pt_package')
-            ? 'Personal Trainer'
-            : 'Paket Membership';
+        $isPt = $payment->isPersonalTrainerPayment();
+        $packageName = $payment->resolvedPackageName();
+        $packageType = $payment->resolvedPackageCategory();
+        $packageSubtitle = $isPt
+            ? 'Program Latihan Personal Trainer FitCore'
+            : 'Akses Keanggotaan Gym FitCore Athletic';
 
-        $transferDate = $payment->transfer_date ?? $payment->created_at ?? now();
+        $transferDate = ($payment->transfer_date ?? $payment->created_at ?? now('Asia/Jakarta'))
+            ->copy()
+            ->timezone('Asia/Jakarta');
         $formattedDate = $transferDate->format('d/m/Y H:i').' WIB';
 
         $statusLabel = match ($payment->status) {
@@ -36,25 +41,29 @@ class InvoicePdfService
         $bankSender = (string) ($payment->bank_sender ?? '-');
         $bankDestination = (string) ($payment->bank_destination ?? ($payment->bank?->name ? $payment->bank->name.' ('.$payment->bank->account_number.')' : 'FitCore Gym Account'));
 
-        // Resolve active period
-        $activePeriod = $this->resolveActivePeriod($payment);
+        $activePeriod = $payment->resolvedActivePeriodText('d/m/y') ?? '-';
+
+        $studioSettings = $this->loadStudioSettings();
+        $studioName = strtoupper($studioSettings['gym_name']);
+        $studioHeaderLine = $studioSettings['gym_address'].' | '.$studioSettings['gym_email'];
+        $studioContactNotice = '3. Untuk pertanyaan dan bantuan, hubungi Customer Care kami di WhatsApp '.$studioSettings['gym_phone'].'.';
 
         // Build PDF graphics stream
         $stream = [];
 
-        // Header Background Banner (Dark Charcoal: #141414)
-        $stream[] = '0.078 0.078 0.078 rg'; // #141414
+        // Header Background Banner (Dark Charcoal: #16151A)
+        $stream[] = '0.086 0.082 0.102 rg'; // #16151A
         $stream[] = '40 730 515 80 re f';
 
-        // Red Accent Stripe (#ED1B45)
-        $stream[] = '0.929 0.106 0.271 rg'; // #ED1B45
+        // FitCore Accent Stripe (#FF5722)
+        $stream[] = '1.000 0.341 0.133 rg'; // #FF5722
         $stream[] = '40 726 515 4 re f';
 
         // Brand Logo & Title (White text)
         $stream[] = '1 1 1 rg'; // White
-        $stream[] = 'BT /F2 18 Tf 55 778 Td (FITCORE ATHLETIC) Tj ET';
+        $stream[] = 'BT /F2 18 Tf 55 778 Td ('.$this->escapePdf($studioName).') Tj ET';
         $stream[] = 'BT /F1 9 Tf 55 762 Td (PREMIUM GYM & PERFORMANCE CENTER) Tj ET';
-        $stream[] = 'BT /F1 8 Tf 55 746 Td (SCBD District 8, Jakarta Selatan | cs@fitcoreathletic.id) Tj ET';
+        $stream[] = 'BT /F1 8 Tf 55 746 Td ('.$this->escapePdf($studioHeaderLine).') Tj ET';
 
         // INVOICE Badge on the right
         $stream[] = 'BT /F2 16 Tf 420 778 Td (OFFICIAL INVOICE) Tj ET';
@@ -69,7 +78,7 @@ class InvoicePdfService
         $stream[] = '40 605 515 105 re S';
 
         // Section Headers inside Info Grid
-        $stream[] = '0.929 0.106 0.271 rg'; // #ED1B45
+        $stream[] = '1.000 0.341 0.133 rg'; // #FF5722
         $stream[] = 'BT /F2 10 Tf 55 690 Td (DATA PEMESAN) Tj ET';
         $stream[] = 'BT /F2 10 Tf 315 690 Td (DETAIL PEMBAYARAN) Tj ET';
 
@@ -111,13 +120,13 @@ class InvoicePdfService
         $stream[] = '40 500 515 60 re S';
 
         $stream[] = '0.086 0.082 0.102 rg';
-        $stream[] = 'BT /F2 10 Tf 55 536 Td ('.$this->escapePdf($packageName).') Tj ET';
-        $stream[] = 'BT /F1 8 Tf 55 520 Td (FitCore Athletic Gym Membership Access) Tj ET';
+        $stream[] = 'BT /F2 10 Tf 55 536 Td ('.$this->escapePdf(Str::limit($packageName, 36)).') Tj ET';
+        $stream[] = 'BT /F1 8 Tf 55 520 Td ('.$this->escapePdf($packageSubtitle).') Tj ET';
 
         $stream[] = 'BT /F1 9 Tf 280 536 Td ('.$this->escapePdf($packageType).') Tj ET';
         $stream[] = 'BT /F1 9 Tf 380 536 Td ('.$this->escapePdf($activePeriod).') Tj ET';
 
-        $stream[] = '0.929 0.106 0.271 rg'; // Red total
+        $stream[] = '1.000 0.341 0.133 rg'; // #FF5722 total
         $stream[] = 'BT /F2 10 Tf 460 536 Td ('.$this->escapePdf($amountFormatted).') Tj ET';
 
         // Summary Breakdown Box
@@ -140,7 +149,7 @@ class InvoicePdfService
         // Grand Total Row
         $stream[] = '0.086 0.082 0.102 rg';
         $stream[] = 'BT /F2 10 Tf 330 422 Td (TOTAL PEMBAYARAN:) Tj ET';
-        $stream[] = '0.929 0.106 0.271 rg';
+        $stream[] = '1.000 0.341 0.133 rg';
         $stream[] = 'BT /F2 11 Tf 445 422 Td ('.$this->escapePdf($amountFormatted).') Tj ET';
 
         // Security / Verification Stamp Notice
@@ -149,12 +158,12 @@ class InvoicePdfService
         $stream[] = '0.965 0.965 0.969 rg';
         $stream[] = '40 310 515 80 re f';
 
-        $stream[] = '0.929 0.106 0.271 rg';
-        $stream[] = 'BT /F2 9 Tf 55 368 Td (CATATAN RESMI FITCORE ATHLETIC) Tj ET';
+        $stream[] = '1.000 0.341 0.133 rg';
+        $stream[] = 'BT /F2 9 Tf 55 368 Td ('.$this->escapePdf('CATATAN RESMI '.$studioName).') Tj ET';
         $stream[] = '0.337 0.353 0.400 rg';
         $stream[] = 'BT /F1 8 Tf 55 352 Td (1. Invoice ini diterbitkan secara otomatis melalui sistem digital FitCore Gym.) Tj ET';
         $stream[] = 'BT /F1 8 Tf 55 338 Td (2. Berlaku sebagai bukti pembayaran sah dan dokumen konfirmasi keanggotaan gym.) Tj ET';
-        $stream[] = 'BT /F1 8 Tf 55 324 Td (3. Untuk pertanyaan dan bantuan, hubungi Customer Care kami di WhatsApp +62 812-3456-7890.) Tj ET';
+        $stream[] = 'BT /F1 8 Tf 55 324 Td ('.$this->escapePdf($studioContactNotice).') Tj ET';
 
         // Footer Note
         $stream[] = '0.55 0.55 0.58 rg';
@@ -196,34 +205,27 @@ class InvoicePdfService
         return $output;
     }
 
-    private function resolvePackageName(Payment $payment): string
+    /**
+     * Memuat informasi kontak studio dari tabel settings secara aman.
+     *
+     * @return array{gym_name: string, gym_address: string, gym_phone: string, gym_email: string}
+     */
+    private function loadStudioSettings(): array
     {
-        if ($payment->package_type === 'pt_session' || $payment->payment_type === 'pt_package') {
-            return $payment->ptPackage?->name ?? 'Personal Trainer - Sesi Latihan';
+        try {
+            $settings = Setting::query()
+                ->whereIn('key', ['gym_name', 'gym_address', 'gym_phone', 'gym_email'])
+                ->pluck('value', 'key');
+        } catch (\Throwable) {
+            $settings = collect();
         }
 
-        return $payment->membershipPackage?->name
-            ?? $payment->activatedMembership?->package?->name
-            ?? $payment->membership?->package?->name
-            ?? 'FitCore Membership Pass';
-    }
-
-    private function resolveActivePeriod(Payment $payment): string
-    {
-        if ($payment->activatedMembership?->start_date && $payment->activatedMembership?->end_date) {
-            return $payment->activatedMembership->start_date->format('d/m/y').' - '.$payment->activatedMembership->end_date->format('d/m/y');
-        }
-
-        if ($payment->membership?->start_date && $payment->membership?->end_date) {
-            return $payment->membership->start_date->format('d/m/y').' - '.$payment->membership->end_date->format('d/m/y');
-        }
-
-        $baseDate = $payment->transfer_date ?? $payment->created_at ?? now();
-        $duration = $payment->membershipPackage?->duration_days ?? 30;
-
-        $end = Carbon::parse($baseDate)->addDays((int) $duration);
-
-        return Carbon::parse($baseDate)->format('d/m/y').' - '.$end->format('d/m/y');
+        return [
+            'gym_name' => (string) ($settings->get('gym_name') ?? 'FitCore Athletic Gym'),
+            'gym_address' => (string) ($settings->get('gym_address') ?? 'Sudirman Central Business District (SCBD) Lot 8, Jakarta Selatan 12190'),
+            'gym_phone' => (string) ($settings->get('gym_phone') ?? '+62 811-9988-771'),
+            'gym_email' => (string) ($settings->get('gym_email') ?? 'support@fitcore.test'),
+        ];
     }
 
     private function escapePdf(string $text): string

@@ -55,8 +55,10 @@ class NotificationController extends Controller
         $mappedUrl = match ($targetPath) {
             '/pt-sessions/create' => route('mobile.member.pt-sessions.create', $queryParams),
             '/pt-sessions' => route('mobile.member.pt-sessions.index', $queryParams),
+            '/member/dashboard' => route('mobile.member.dashboard', $queryParams),
             '/member/card' => route('mobile.member.card', $queryParams),
             '/membership/packages' => route('mobile.member.packages', $queryParams),
+            '/member/pt-packages' => route('mobile.member.pt-packages.index', $queryParams),
             '/member/riwayat-transaksi' => route('mobile.member.riwayat-transaksi.index', $queryParams),
             '/trainer/jadwal-sesi' => route('mobile.trainer.sessions.index', $queryParams),
             default => null,

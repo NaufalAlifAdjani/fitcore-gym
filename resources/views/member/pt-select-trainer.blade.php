@@ -1,6 +1,6 @@
-<x-fitcore-layout :title="'Pilih Personal Trainer | FITCORE ATHLETIC'">
+<x-member-layout title="Pilih Personal Trainer - FitCore Athletic" active-nav="pt">
 
-    <section class="bg-[#F6F6F7] min-h-[calc(100vh-80px-350px)]">
+    <section class="bg-[#F6F6F7] min-h-[calc(100vh-80px-350px)] font-inter">
         <div class="max-w-7xl mx-auto px-6 md:px-12 py-10 md:py-14" x-data="{
             searchQuery: '',
             selectedPeriod: 'all',
@@ -27,16 +27,16 @@
                     <svg class="w-4 h-4 text-[#565A66] group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
-                    <span>&larr; Kembali ke Pilih Paket Sesi</span>
+                    <span>Kembali ke Pilih Paket Sesi</span>
                 </a>
             </div>
 
             {{-- HEADER JUDUL --}}
-            <h1 class="text-3xl sm:text-4xl font-black text-[#16151A] tracking-tight uppercase">
+            <h1 class="font-poppins text-3xl sm:text-4xl font-extrabold text-[#16151A] tracking-tight uppercase">
                 PILIH PERSONAL TRAINER ANDA
             </h1>
             <p class="text-xs sm:text-sm text-[#565A66] mt-1.5">
-                Pilih pelatih profesional berlisensi untuk mendampingi target kebugaran Anda.
+                Pilih pelatih FitCore untuk mendampingi program latihan dan target kebugaran Anda.
             </p>
 
             {{-- PELATIH ANDA SAAT INI (SMART RENEWAL) --}}
@@ -45,7 +45,7 @@
                     $coachFirst = explode(' ', trim(str_replace('Coach ', '', $currentTrainer->name)))[0];
                     $cPhotoCurr = file_exists(public_path("images/trainers/coach-" . strtolower($coachFirst) . ".jpg"))
                         ? asset("images/trainers/coach-" . strtolower($coachFirst) . ".jpg")
-                        : ($currentTrainer->trainerProfile?->photo_path ? asset('storage/'.$currentTrainer->trainerProfile->photo_path) : ($currentTrainer->avatar_url ?? null));
+                        : ($currentTrainer->avatar_url ?? null);
                     $currSummary = $currentTrainer->getWorkingScheduleSummary();
                 @endphp
                 <div class="mt-6 bg-gradient-to-r from-orange-50 via-white to-amber-50 border-2 border-[#FF5722]/40 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -54,16 +54,16 @@
                             @if($cPhotoCurr)
                                 <img src="{{ $cPhotoCurr }}" class="w-full h-full object-cover" alt="{{ $currentTrainer->name }}">
                             @else
-                                <div class="w-full h-full flex items-center justify-center text-white font-black text-xl bg-[#FF5722]">
+                                <div class="w-full h-full flex items-center justify-center text-white font-extrabold text-xl bg-[#FF5722]">
                                     {{ substr($coachFirst, 0, 1) }}
                                 </div>
                             @endif
                         </div>
                         <div>
-                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FF5722] text-white shadow-2xs">
-                                ★ Pelatih Anda Saat Ini
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FF5722] text-white shadow-2xs">
+                                Pelatih Anda Saat Ini
                             </div>
-                            <h2 class="text-lg sm:text-xl font-black text-[#16151A] mt-1">{{ $currentTrainer->name }}</h2>
+                            <h2 class="font-poppins text-lg sm:text-xl font-extrabold text-[#16151A] mt-1">{{ $currentTrainer->name }}</h2>
                             <p class="text-xs text-[#565A66] mt-0.5">
                                 {{ $currentTrainer->trainerProfile?->specialization ?? 'Personal Trainer' }} &bull; Jadwal: {{ $currSummary['days_label'] }} ({{ $currSummary['periods_label'] }})
                             </p>
@@ -144,7 +144,7 @@
             </div>
 
             {{-- GRID PELATIH (4 Kolom di Desktop) --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mt-8">
                 @foreach($trainers as $trainer)
                     <div x-show="matches({{ Js::from($trainer) }})"
                          x-transition:enter="transition ease-out duration-200"
@@ -174,7 +174,7 @@
                             
                             <div class="space-y-2">
                                 <!-- Nama -->
-                                <h3 class="text-base sm:text-lg font-black text-[#16151A] leading-snug font-poppins">
+                                <h3 class="text-base sm:text-lg font-extrabold text-[#16151A] leading-snug font-poppins">
                                     {{ $trainer['name'] }}
                                 </h3>
 
@@ -224,7 +224,7 @@
                                         'sessions' => $sessionCount
                                     ]) }}" 
                                    class="w-full py-3 px-4 rounded-full font-bold text-xs text-white bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] transition text-center shadow-md shadow-orange-500/20 block cursor-pointer">
-                                    Pilih Pelatih &rarr;
+                                    Pilih Pelatih
                                 </a>
                             </div>
 
@@ -243,9 +243,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
-                <h4 class="text-sm font-black text-[#16151A]">Tidak ada pelatih yang cocok</h4>
-                <p class="text-xs text-[#565A66] mt-1">Tidak ditemukan pelatih dengan kata kunci "<span x-text="searchQuery" class="font-bold text-[#16151A]"></span>".</p>
-                <button type="button" @click="searchQuery = ''" class="mt-4 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-[#16151A] font-bold text-xs rounded-full transition cursor-pointer">
+                <h4 class="font-poppins text-sm font-extrabold text-[#16151A]">Tidak ada pelatih yang cocok</h4>
+                <p class="text-xs text-[#565A66] mt-1">Tidak ditemukan pelatih yang sesuai dengan filter atau pencarian Anda.</p>
+                <button type="button" @click="searchQuery = ''; selectedPeriod = 'all'" class="mt-4 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-[#16151A] font-bold text-xs rounded-full transition cursor-pointer">
                     Reset Pencarian
                 </button>
             </div>
@@ -253,4 +253,4 @@
         </div>
     </section>
 
-</x-fitcore-layout>
+</x-member-layout>

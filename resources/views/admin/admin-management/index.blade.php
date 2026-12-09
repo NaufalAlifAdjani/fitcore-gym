@@ -32,16 +32,16 @@
         }"
         class="min-h-screen bg-[#F6F6F7] px-4 py-8 text-[#16151A] sm:px-6 lg:px-10"
     >
-        <div class="mx-auto max-w-[1600px] space-y-8">
-            <!-- Header -->
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="mx-auto max-w-[1600px] space-y-6">
+            <!-- 1. Editorial Header -->
+            <div class="flex flex-col gap-4 border-b border-[#E5E7EB] pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <nav class="mb-1 flex items-center gap-2 text-xs font-medium text-[#565A66]">
+                    <nav class="mb-1.5 flex items-center gap-2 text-xs font-medium text-[#565A66]">
                         <a href="{{ route('admin.dashboard') }}" class="transition hover:text-[#FF5722]">Owner</a>
                         <span>/</span>
                         <span class="font-semibold text-[#16151A]">Manajemen Admin</span>
                     </nav>
-                    <h1 class="font-poppins text-3xl font-extrabold tracking-tight text-[#16151A]">
+                    <h1 class="font-poppins text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16151A]">
                         Manajemen Akun Admin
                     </h1>
                     <p class="mt-1 font-inter text-sm text-[#565A66]">
@@ -52,7 +52,7 @@
                 <button
                     type="button"
                     @click="showAddModal = true"
-                    class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FF5722] px-5 py-2.5 font-inter text-xs font-bold text-white shadow-sm shadow-[#FF5722]/25 transition hover:bg-[#E64A19]"
+                    class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FF5722] px-5 py-2.5 font-inter text-xs font-bold text-white shadow-sm transition hover:bg-[#E64A19]"
                 >
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -73,42 +73,53 @@
                 </div>
             @endif
 
-            <!-- Summary Cards -->
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
-                <div class="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-xs">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-[#565A66]">Total Akun Admin</p>
-                    <p class="mt-2 font-poppins text-3xl font-extrabold text-[#16151A]">{{ number_format($totalAdmins) }}</p>
-                    <p class="mt-1 text-xs text-[#565A66]">Seluruh staf admin operasional terdaftar</p>
+            <!-- 2. Unified Hairline Tabular Metrics Strip -->
+            <div class="grid grid-cols-1 divide-y divide-[#E5E7EB] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                <div class="p-6 flex flex-col justify-between">
+                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Total Akun Admin</span>
+                    <div class="mt-2 flex items-baseline gap-2 tabular-nums">
+                        <span class="font-poppins text-3xl font-extrabold text-[#16151A]">{{ number_format($totalAdmins) }}</span>
+                        <span class="text-xs font-medium text-[#565A66]">staf terdaftar</span>
+                    </div>
                 </div>
-                <div class="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-xs">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-[#565A66]">Admin Aktif</p>
-                    <p class="mt-2 font-poppins text-3xl font-extrabold text-emerald-600">{{ number_format($activeAdmins) }}</p>
-                    <p class="mt-1 text-xs text-[#565A66]">Dapat login ke Portal Admin</p>
+
+                <div class="p-6 flex flex-col justify-between">
+                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Admin Aktif</span>
+                    <div class="mt-2 flex items-baseline gap-2 tabular-nums">
+                        <span class="font-poppins text-3xl font-extrabold text-[#16151A]">{{ number_format($activeAdmins) }}</span>
+                        <span class="text-xs font-semibold text-emerald-600">Dapat login</span>
+                    </div>
                 </div>
-                <div class="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-xs">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-[#565A66]">Admin Nonaktif</p>
-                    <p class="mt-2 font-poppins text-3xl font-extrabold text-rose-600">{{ number_format($inactiveAdmins) }}</p>
-                    <p class="mt-1 text-xs text-[#565A66]">Akses login sedang ditangguhkan</p>
+
+                <div class="p-6 flex flex-col justify-between">
+                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Admin Nonaktif</span>
+                    <div class="mt-2 flex items-baseline gap-2 tabular-nums">
+                        <span class="font-poppins text-3xl font-extrabold {{ $inactiveAdmins > 0 ? 'text-[#FF5722]' : 'text-[#16151A]' }}">{{ number_format($inactiveAdmins) }}</span>
+                        <span class="text-xs font-medium text-[#565A66]">Akses ditangguhkan</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Filter & Table Card -->
-            <div class="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-xs">
-                <div class="border-b border-[#E5E7EB] p-5">
+            <!-- 3. Filter & Table Card -->
+            <div class="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
+                <div class="border-b border-[#E5E7EB] px-6 py-4">
                     <form method="GET" action="{{ route('admin.admins.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div class="relative flex-1 max-w-md">
+                            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#565A66]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.65a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
                             <input
                                 type="text"
                                 name="search"
                                 value="{{ request('search') }}"
                                 placeholder="Cari nama, email, atau nomor HP admin..."
-                                class="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2.5 pl-4 pr-10 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20"
+                                class="w-full rounded-full border border-[#E5E7EB] bg-[#F6F6F7] py-2 pl-10 pr-4 text-xs font-medium text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none transition"
                             >
                         </div>
-                        <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
                             <select
                                 name="status"
-                                class="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none"
+                                class="rounded-full border border-[#E5E7EB] bg-[#F6F6F7] px-4 py-2 text-xs font-semibold text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none cursor-pointer"
                             >
                                 <option value="">Semua Status</option>
                                 <option value="active" @selected(request('status') === 'active')>Aktif</option>
@@ -116,14 +127,14 @@
                             </select>
                             <button
                                 type="submit"
-                                class="cursor-pointer rounded-xl bg-[#16151A] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-zinc-800"
+                                class="cursor-pointer rounded-full bg-[#16151A] px-5 py-2 text-xs font-bold text-white transition hover:bg-black"
                             >
                                 Filter
                             </button>
                             @if (request()->hasAny(['search', 'status']))
                                 <a
                                     href="{{ route('admin.admins.index') }}"
-                                    class="rounded-xl border border-[#E5E7EB] px-4 py-2.5 text-xs font-semibold text-[#565A66] transition hover:bg-gray-50"
+                                    class="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#565A66] transition hover:bg-gray-50 hover:text-[#16151A]"
                                 >
                                     Reset
                                 </a>
@@ -134,7 +145,7 @@
 
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-[#E5E7EB] text-left text-sm">
-                        <thead class="bg-[#F9FAFB] text-xs font-bold uppercase tracking-wider text-[#565A66]">
+                        <thead class="bg-[#FAFAFA] text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
                             <tr>
                                 <th class="px-6 py-3.5">Nama Admin</th>
                                 <th class="px-6 py-3.5">Kontak</th>
@@ -143,37 +154,37 @@
                                 <th class="px-6 py-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#E5E7EB] bg-white">
+                        <tbody class="divide-y divide-[#F1F2F4] bg-white">
                             @forelse ($admins as $admin)
-                                <tr class="transition hover:bg-[#F9FAFB]/70">
+                                <tr class="transition hover:bg-[#FAFAFA]">
                                     <td class="px-6 py-4">
                                         <div class="flex items-center gap-3">
-                                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF5722]/10 font-poppins text-xs font-bold uppercase text-[#FF5722]">
+                                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-50 border border-orange-200 font-poppins text-xs font-bold uppercase text-[#FF5722]">
                                                 {{ \Illuminate\Support\Str::of($admin->name)->explode(' ')->map(fn ($p) => \Illuminate\Support\Str::substr($p, 0, 1))->take(2)->implode('') }}
                                             </div>
                                             <div>
-                                                <p class="font-semibold text-[#16151A]">{{ $admin->name }}</p>
+                                                <p class="font-poppins font-bold text-sm text-[#16151A]">{{ $admin->name }}</p>
                                                 <p class="text-xs text-[#565A66]">{{ $admin->email }}</p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-[#565A66]">
+                                    <td class="px-6 py-4 text-xs font-medium text-[#565A66] tabular-nums">
                                         {{ $admin->phone ?: '-' }}
                                     </td>
                                     <td class="px-6 py-4">
                                         @if ($admin->status === 'active')
-                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 text-[11px] font-bold text-emerald-700">
                                                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                                                 Aktif
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700">
+                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-0.5 text-[11px] font-bold text-rose-700">
                                                 <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
                                                 Nonaktif
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 text-xs text-[#565A66]">
+                                    <td class="px-6 py-4 text-xs text-[#565A66] tabular-nums">
                                         {{ $admin->created_at?->translatedFormat('d M Y, H:i') }} WIB
                                     </td>
                                     <td class="px-6 py-4 text-right">
@@ -188,7 +199,7 @@
                                                     'status' => $admin->status,
                                                     'update_url' => route('admin.admins.update', $admin),
                                                 ]))"
-                                                class="cursor-pointer rounded-lg border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#16151A] transition hover:border-[#FF5722] hover:text-[#FF5722]"
+                                                class="cursor-pointer rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#16151A] transition hover:border-[#FF5722] hover:text-[#FF5722]"
                                             >
                                                 Edit
                                             </button>
@@ -198,7 +209,7 @@
                                                 @method('PATCH')
                                                 <button
                                                     type="submit"
-                                                    class="cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition {{ $admin->status === 'active' ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}"
+                                                    class="cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition {{ $admin->status === 'active' ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}"
                                                 >
                                                     {{ $admin->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}
                                                 </button>
@@ -212,7 +223,7 @@
                                                     'email' => $admin->email,
                                                     'delete_url' => route('admin.admins.destroy', $admin),
                                                 ]))"
-                                                class="cursor-pointer rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                                                class="cursor-pointer rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
                                             >
                                                 Hapus
                                             </button>
@@ -221,7 +232,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-6 py-12 text-center text-sm text-[#565A66]">
+                                    <td colspan="5" class="px-6 py-12 text-center text-xs font-medium text-[#565A66]">
                                         Belum ada akun admin yang sesuai dengan filter.
                                     </td>
                                 </tr>
@@ -239,11 +250,15 @@
         </div>
 
         <!-- Modal Tambah Admin -->
-        <div x-cloak x-show="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#16151A]/50 p-4">
-            <div @click.outside="showAddModal = false" class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-                <div class="mb-5 flex items-center justify-between">
-                    <h2 class="font-poppins text-lg font-bold text-[#16151A]">Tambah Akun Admin Baru</h2>
-                    <button type="button" @click="showAddModal = false" class="cursor-pointer rounded-lg p-1 text-[#565A66] hover:bg-gray-100">✕</button>
+        <div x-cloak x-show="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#16151A]/50 p-4 backdrop-blur-sm">
+            <div @click.outside="showAddModal = false" class="w-full max-w-lg rounded-2xl border border-[#E5E7EB] border-t-4 border-t-[#FF5722] bg-white p-6 shadow-2xl">
+                <div class="mb-5 flex items-center justify-between border-b border-[#E5E7EB] pb-3.5">
+                    <h2 class="font-poppins text-lg font-extrabold text-[#16151A]">Tambah Akun Admin Baru</h2>
+                    <button type="button" @click="showAddModal = false" aria-label="Tutup modal" class="cursor-pointer rounded-full p-1.5 text-[#565A66] hover:bg-gray-100 hover:text-[#16151A] transition">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
                 </div>
 
                 @if ($errors->any() && old('_form_type') === 'create')
@@ -262,34 +277,34 @@
 
                     <div>
                         <label class="mb-1 block text-xs font-bold text-[#16151A]">Nama Lengkap *</label>
-                        <input type="text" name="name" value="{{ old('_form_type') === 'create' ? old('name') : '' }}" required class="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:border-[#FF5722] focus:outline-none">
+                        <input type="text" name="name" value="{{ old('_form_type') === 'create' ? old('name') : '' }}" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] px-3.5 py-2.5 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none transition">
                     </div>
 
                     <div>
                         <label class="mb-1 block text-xs font-bold text-[#16151A]">Email *</label>
-                        <input type="email" name="email" value="{{ old('_form_type') === 'create' ? old('email') : '' }}" required class="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:border-[#FF5722] focus:outline-none">
+                        <input type="email" name="email" value="{{ old('_form_type') === 'create' ? old('email') : '' }}" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] px-3.5 py-2.5 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none transition">
                     </div>
 
                     <div>
                         <label class="mb-1 block text-xs font-bold text-[#16151A]">Nomor HP / WhatsApp</label>
-                        <input type="text" name="phone" value="{{ old('_form_type') === 'create' ? old('phone') : '' }}" placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:border-[#FF5722] focus:outline-none">
+                        <input type="text" name="phone" value="{{ old('_form_type') === 'create' ? old('phone') : '' }}" placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] px-3.5 py-2.5 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none transition">
                     </div>
 
                     <div>
                         <label class="mb-1 block text-xs font-bold text-[#16151A]">Password *</label>
-                        <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter" class="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:border-[#FF5722] focus:outline-none">
+                        <input type="password" name="password" required minlength="8" placeholder="Minimal 8 karakter" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] px-3.5 py-2.5 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none transition">
                     </div>
 
                     <div>
                         <label class="mb-1 block text-xs font-bold text-[#16151A]">Konfirmasi Password *</label>
-                        <input type="password" name="password_confirmation" required minlength="8" class="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:border-[#FF5722] focus:outline-none">
+                        <input type="password" name="password_confirmation" required minlength="8" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] px-3.5 py-2.5 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none transition">
                     </div>
 
-                    <div class="flex items-center justify-end gap-3 pt-3">
-                        <button type="button" @click="showAddModal = false" class="cursor-pointer rounded-xl border border-[#E5E7EB] px-4 py-2.5 text-xs font-semibold text-[#565A66] hover:bg-gray-50">
+                    <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E5E7EB]">
+                        <button type="button" @click="showAddModal = false" class="cursor-pointer rounded-full border border-[#E5E7EB] bg-white px-5 py-2.5 text-xs font-bold text-[#565A66] hover:bg-gray-50 transition">
                             Batal
                         </button>
-                        <button type="submit" class="cursor-pointer rounded-xl bg-[#FF5722] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#E64A19]">
+                        <button type="submit" class="cursor-pointer rounded-full bg-[#FF5722] px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#E64A19] transition">
                             Simpan Admin
                         </button>
                     </div>
@@ -298,11 +313,15 @@
         </div>
 
         <!-- Modal Edit Admin -->
-        <div x-cloak x-show="showEditModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#16151A]/50 p-4">
-            <div @click.outside="showEditModal = false" class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-                <div class="mb-5 flex items-center justify-between">
-                    <h2 class="font-poppins text-lg font-bold text-[#16151A]">Edit Akun Admin</h2>
-                    <button type="button" @click="showEditModal = false" class="cursor-pointer rounded-lg p-1 text-[#565A66] hover:bg-gray-100">✕</button>
+        <div x-cloak x-show="showEditModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#16151A]/50 p-4 backdrop-blur-sm">
+            <div @click.outside="showEditModal = false" class="w-full max-w-lg rounded-2xl border border-[#E5E7EB] border-t-4 border-t-[#FF5722] bg-white p-6 shadow-2xl">
+                <div class="mb-5 flex items-center justify-between border-b border-[#E5E7EB] pb-3.5">
+                    <h2 class="font-poppins text-lg font-extrabold text-[#16151A]">Edit Akun Admin</h2>
+                    <button type="button" @click="showEditModal = false" aria-label="Tutup modal" class="cursor-pointer rounded-full p-1.5 text-[#565A66] hover:bg-gray-100 hover:text-[#16151A] transition">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
                 </div>
 
                 @if ($errors->any() && old('_form_type') === 'edit')
@@ -323,22 +342,22 @@
 
                     <div>
                         <label class="mb-1 block text-xs font-bold text-[#16151A]">Nama Lengkap *</label>
-                        <input type="text" name="name" x-model="editForm.name" required class="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:border-[#FF5722] focus:outline-none">
+                        <input type="text" name="name" x-model="editForm.name" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] px-3.5 py-2.5 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none transition">
                     </div>
 
                     <div>
                         <label class="mb-1 block text-xs font-bold text-[#16151A]">Email *</label>
-                        <input type="email" name="email" x-model="editForm.email" required class="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:border-[#FF5722] focus:outline-none">
+                        <input type="email" name="email" x-model="editForm.email" required class="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] px-3.5 py-2.5 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none transition">
                     </div>
 
                     <div>
                         <label class="mb-1 block text-xs font-bold text-[#16151A]">Nomor HP / WhatsApp</label>
-                        <input type="text" name="phone" x-model="editForm.phone" class="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:border-[#FF5722] focus:outline-none">
+                        <input type="text" name="phone" x-model="editForm.phone" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] px-3.5 py-2.5 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none transition">
                     </div>
 
                     <div>
                         <label class="mb-1 block text-xs font-bold text-[#16151A]">Status Akun *</label>
-                        <select name="status" x-model="editForm.status" class="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:border-[#FF5722] focus:outline-none">
+                        <select name="status" x-model="editForm.status" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] px-3.5 py-2.5 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none transition">
                             <option value="active">Aktif</option>
                             <option value="inactive">Nonaktif</option>
                         </select>
@@ -346,14 +365,14 @@
 
                     <div>
                         <label class="mb-1 block text-xs font-bold text-[#16151A]">Password Baru (Opsional)</label>
-                        <input type="password" name="password" x-model="editForm.password" minlength="8" placeholder="Kosongkan jika tidak ingin mengubah password" class="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2.5 text-sm focus:border-[#FF5722] focus:outline-none">
+                        <input type="password" name="password" x-model="editForm.password" minlength="8" placeholder="Kosongkan jika tidak ingin mengubah password" class="w-full rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] px-3.5 py-2.5 text-sm text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none transition">
                     </div>
 
-                    <div class="flex items-center justify-end gap-3 pt-3">
-                        <button type="button" @click="showEditModal = false" class="cursor-pointer rounded-xl border border-[#E5E7EB] px-4 py-2.5 text-xs font-semibold text-[#565A66] hover:bg-gray-50">
+                    <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E5E7EB]">
+                        <button type="button" @click="showEditModal = false" class="cursor-pointer rounded-full border border-[#E5E7EB] bg-white px-5 py-2.5 text-xs font-bold text-[#565A66] hover:bg-gray-50 transition">
                             Batal
                         </button>
-                        <button type="submit" class="cursor-pointer rounded-xl bg-[#FF5722] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#E64A19]">
+                        <button type="submit" class="cursor-pointer rounded-full bg-[#FF5722] px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#E64A19] transition">
                             Simpan Perubahan
                         </button>
                     </div>
@@ -362,19 +381,19 @@
         </div>
 
         <!-- Modal Hapus Admin -->
-        <div x-cloak x-show="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#16151A]/50 p-4">
-            <div @click.outside="showDeleteModal = false" class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-                <h2 class="font-poppins text-lg font-bold text-[#16151A]">Hapus Akun Admin?</h2>
-                <p class="mt-2 text-sm text-[#565A66]">
+        <div x-cloak x-show="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#16151A]/50 p-4 backdrop-blur-sm">
+            <div @click.outside="showDeleteModal = false" class="w-full max-w-md rounded-2xl border border-[#E5E7EB] border-t-4 border-t-rose-600 bg-white p-6 shadow-2xl">
+                <h2 class="font-poppins text-lg font-extrabold text-[#16151A]">Hapus Akun Admin?</h2>
+                <p class="mt-2 text-sm leading-relaxed text-[#565A66]">
                     Anda akan menghapus akun admin <span class="font-bold text-[#16151A]" x-text="selectedAdmin?.name"></span> (<span x-text="selectedAdmin?.email"></span>). Tindakan ini tidak dapat dibatalkan.
                 </p>
-                <form method="POST" :action="selectedAdmin?.delete_url" class="mt-6 flex items-center justify-end gap-3">
+                <form method="POST" :action="selectedAdmin?.delete_url" class="mt-6 flex items-center justify-end gap-2.5">
                     @csrf
                     @method('DELETE')
-                    <button type="button" @click="showDeleteModal = false" class="cursor-pointer rounded-xl border border-[#E5E7EB] px-4 py-2.5 text-xs font-semibold text-[#565A66] hover:bg-gray-50">
+                    <button type="button" @click="showDeleteModal = false" class="cursor-pointer rounded-full border border-[#E5E7EB] bg-white px-5 py-2.5 text-xs font-bold text-[#565A66] hover:bg-gray-50 transition">
                         Batal
                     </button>
-                    <button type="submit" class="cursor-pointer rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-rose-700">
+                    <button type="submit" class="cursor-pointer rounded-full bg-rose-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700 transition">
                         Ya, Hapus
                     </button>
                 </form>

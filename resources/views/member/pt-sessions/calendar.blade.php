@@ -13,7 +13,7 @@
                     wire:click="goToToday"
                     class="px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-[#16151A] bg-white border border-[#E5E7EB] rounded-full hover:border-[#FF5722] hover:text-[#FF5722] active:bg-gray-100 transition shadow-2xs cursor-pointer min-h-[44px] flex items-center justify-center"
                 >
-                    Today
+                    Hari Ini
                 </button>
 
                 <!-- Prev Arrow -->
@@ -21,7 +21,7 @@
                     type="button" 
                     wire:click="previousPeriod"
                     class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#565A66] hover:text-[#16151A] hover:bg-gray-100 active:bg-gray-200 transition cursor-pointer"
-                    aria-label="Previous period"
+                    aria-label="Periode sebelumnya"
                 >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
@@ -29,9 +29,9 @@
                 </button>
 
                 <!-- Month, Week, or Day Title (di tengah tombol next dan previous) -->
-                <h2 class="text-base sm:text-2xl font-bold text-[#16151A] tracking-tight px-1 sm:px-2 text-center font-['Poppins']">
+                <h2 class="text-base sm:text-2xl font-bold text-[#16151A] tracking-tight px-1 sm:px-2 text-center font-poppins">
                     @if($view === 'week')
-                        {{ $this->weekDays[0]->format('M j') }} &ndash; {{ $this->weekDays[6]->format('M j, Y') }}
+                        {{ $this->weekDays[0]->locale('id')->translatedFormat('d M') }} &ndash; {{ $this->weekDays[6]->locale('id')->translatedFormat('d M Y') }}
                     @elseif($view === 'day')
                         {{ \Carbon\Carbon::parse($date)->locale('id')->translatedFormat('l, d F Y') }}
                     @else
@@ -44,7 +44,7 @@
                     type="button" 
                     wire:click="nextPeriod"
                     class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#565A66] hover:text-[#16151A] hover:bg-gray-100 active:bg-gray-200 transition cursor-pointer"
-                    aria-label="Next period"
+                    aria-label="Periode berikutnya"
                 >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
@@ -61,7 +61,7 @@
                         @click="open = !open"
                         class="px-4 py-2 text-sm font-semibold text-[#16151A] bg-white border border-[#E5E7EB] rounded-full hover:border-[#FF5722] flex items-center gap-2 shadow-2xs transition cursor-pointer"
                     >
-                        <span class="capitalize">{{ $view === 'month' ? 'Month' : ($view === 'week' ? 'Week' : 'Day') }}</span>
+                        <span class="capitalize">{{ $view === 'month' ? 'Bulan' : ($view === 'week' ? 'Minggu' : 'Hari') }}</span>
                         <svg class="w-4 h-4 text-[#565A66] transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
@@ -75,7 +75,7 @@
                             @click="open = false"
                             class="w-full text-left px-4 py-2 text-sm font-medium transition hover:bg-gray-50 flex items-center justify-between cursor-pointer {{ $view === 'day' ? 'text-[#FF5722] font-bold bg-[#FF5722]/10' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
-                            <span>Day</span>
+                            <span>Hari</span>
                             @if($view === 'day')
                                 <svg class="w-4 h-4 text-[#FF5722]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             @endif
@@ -86,7 +86,7 @@
                             @click="open = false"
                             class="w-full text-left px-4 py-2 text-sm font-medium transition hover:bg-gray-50 flex items-center justify-between cursor-pointer {{ $view === 'week' ? 'text-[#FF5722] font-bold bg-[#FF5722]/10' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
-                            <span>Week</span>
+                            <span>Minggu</span>
                             @if($view === 'week')
                                 <svg class="w-4 h-4 text-[#FF5722]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             @endif
@@ -97,7 +97,7 @@
                             @click="open = false"
                             class="w-full text-left px-4 py-2 text-sm font-medium transition hover:bg-gray-50 flex items-center justify-between cursor-pointer {{ $view === 'month' ? 'text-[#FF5722] font-bold bg-[#FF5722]/10' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
-                            <span>Month</span>
+                            <span>Bulan</span>
                             @if($view === 'month')
                                 <svg class="w-4 h-4 text-[#FF5722]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             @endif
@@ -139,7 +139,7 @@
                 <!-- Header Tasks & Filter Tabs -->
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-[#E5E7EB]">
                     <div class="space-y-1">
-                        <h3 class="text-xl font-bold text-[#16151A] font-heading">Daftar Sesi Latihan</h3>
+                        <h3 class="text-xl font-bold text-[#16151A] font-poppins">Daftar Sesi Latihan</h3>
                         <p class="text-xs text-[#565A66]">Kelola dan pantau seluruh sesi latihan privat bersama pelatih Anda</p>
                     </div>
 
@@ -152,7 +152,7 @@
                             class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer {{ $taskStatusFilter === 'all' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
                             <span>Semua</span>
-                            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $taskStatusFilter === 'all' ? 'bg-white/20 text-white' : 'bg-gray-200 text-[#565A66]' }}">
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $taskStatusFilter === 'all' ? 'bg-white/20 text-white' : 'bg-gray-200 text-[#565A66]' }}">
                                 {{ $this->taskStatusCounts['all'] }}
                             </span>
                         </button>
@@ -164,7 +164,7 @@
                             class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer {{ $taskStatusFilter === 'pending' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
                             <span>Menunggu</span>
-                            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $taskStatusFilter === 'pending' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700 font-bold' }}">
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $taskStatusFilter === 'pending' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700 font-bold' }}">
                                 {{ $this->taskStatusCounts['pending'] }}
                             </span>
                         </button>
@@ -176,7 +176,7 @@
                             class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer {{ $taskStatusFilter === 'confirmed' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
                             <span>Terkonfirmasi</span>
-                            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $taskStatusFilter === 'confirmed' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700 font-bold' }}">
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $taskStatusFilter === 'confirmed' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700 font-bold' }}">
                                 {{ $this->taskStatusCounts['confirmed'] }}
                             </span>
                         </button>
@@ -188,7 +188,7 @@
                             class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer {{ $taskStatusFilter === 'cancelled' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
                             <span>Dibatalkan</span>
-                            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $taskStatusFilter === 'cancelled' ? 'bg-white/20 text-white' : 'bg-zinc-200 text-zinc-700 font-bold' }}">
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $taskStatusFilter === 'cancelled' ? 'bg-white/20 text-white' : 'bg-zinc-200 text-zinc-700 font-bold' }}">
                                 {{ $this->taskStatusCounts['cancelled'] }}
                             </span>
                         </button>
@@ -232,7 +232,6 @@
                                     class="px-4 py-2 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shadow-xs cursor-pointer inline-flex items-center gap-1.5 transition"
                                 >
                                     <span>Buka Jadwal {{ \Carbon\Carbon::parse($this->nextUpcomingSession->session_date)->locale('id')->translatedFormat('F Y') }}</span>
-                                    <span>&rarr;</span>
                                 </button>
                             </div>
                         @endif
@@ -243,7 +242,7 @@
                             <div class="space-y-3">
                                 <!-- Date Header (e.g. Min, 18 Okt) -->
                                 <div class="flex items-center gap-2">
-                                    <div class="text-xs sm:text-sm font-bold text-[#16151A] uppercase tracking-wider font-heading">
+                                    <div class="text-xs sm:text-sm font-bold text-[#16151A] uppercase tracking-wider font-poppins">
                                         {{ $taskDate }}
                                     </div>
                                     <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-[#565A66]">
@@ -270,7 +269,7 @@
                                                         </div>
                                                         <div class="min-w-0">
                                                             <h4 class="text-sm font-bold text-[#16151A] group-hover:text-[#FF5722] transition truncate">
-                                                                {{ $taskSession->trainer->name ?? 'Coach Rama' }}
+                                                                {{ $taskSession->trainer->name ?? 'Pelatih' }}
                                                             </h4>
                                                             <p class="text-[11px] text-[#565A66] truncate">
                                                                 {{ $taskSession->trainer->trainerProfile->specialization ?? 'Personal Trainer' }}
@@ -301,12 +300,18 @@
                                                                 :user="$taskSession->trainer"
                                                                 label="Hubungi PT"
                                                                 size="sm"
-                                                                :message="'Halo ' . $taskSession->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($taskSession->session_date)->translatedFormat('d M Y') . ' (' . $taskSession->time_range . ').'"
+                                                                :message="'Halo ' . $taskSession->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Athletic untuk sesi tanggal ' . \Carbon\Carbon::parse($taskSession->session_date)->locale('id')->translatedFormat('d M Y') . ' (' . $taskSession->time_range . ').'"
                                                             />
                                                         @endif
                                                     </div>
                                                     <div class="flex items-center gap-2">
-                                                        <a href="{{ route('pt-sessions.edit', $taskSession->id) }}" 
+                                                        @if($isMobile)
+                                                            <a href="{{ route('mobile.member.pt-sessions.show', $taskSession->id) }}"
+                                                               class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                                Detail
+                                                            </a>
+                                                        @endif
+                                                        <a href="{{ $isMobile ? route('mobile.member.pt-sessions.edit', $taskSession->id) : route('pt-sessions.edit', $taskSession->id) }}" 
                                                            class="px-3.5 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#16151A] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
                                                             Ubah Jadwal
                                                         </a>
@@ -325,11 +330,26 @@
                                                                 :user="$taskSession->trainer"
                                                                 label="Hubungi PT"
                                                                 size="sm"
-                                                                :message="'Halo ' . $taskSession->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($taskSession->session_date)->translatedFormat('d M Y') . ' (' . $taskSession->time_range . ').'"
+                                                                :message="'Halo ' . $taskSession->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Athletic untuk sesi tanggal ' . \Carbon\Carbon::parse($taskSession->session_date)->locale('id')->translatedFormat('d M Y') . ' (' . $taskSession->time_range . ').'"
                                                             />
                                                         @endif
                                                     </div>
-                                                    <span class="text-[11px] text-zinc-400 italic">Batas waktu lewat (&lt; 24 jam)</span>
+                                                    <div class="flex items-center gap-2">
+                                                        @if($isMobile)
+                                                            <a href="{{ route('mobile.member.pt-sessions.show', $taskSession->id) }}"
+                                                               class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                                Detail
+                                                            </a>
+                                                        @endif
+                                                        <span class="text-[11px] text-zinc-400 italic">Batas waktu lewat (&lt; 24 jam)</span>
+                                                    </div>
+                                                </div>
+                                            @elseif($isMobile)
+                                                <div class="pt-2 border-t border-[#E5E7EB] flex items-center justify-end">
+                                                    <a href="{{ route('mobile.member.pt-sessions.show', $taskSession->id) }}"
+                                                       class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                        Detail
+                                                    </a>
                                                 </div>
                                             @endif
                                         </div>
@@ -347,16 +367,16 @@
                 <!-- Month Calendar Grid -->
                 <div class="rounded-2xl border border-[#E5E7EB] overflow-hidden bg-white shadow-2xs">
                     <div class="w-full">
-                        <!-- Day Names Header Row (Initial on Mobile: S, M, T, W, T, F, S | Full on sm+: SUN, MON...) -->
+                        <!-- Day Names Header Row -->
                         <div class="grid grid-cols-7 border-b border-[#E5E7EB] bg-white">
                             @foreach([
-                                ['short' => 'S', 'full' => 'SUN'],
-                                ['short' => 'M', 'full' => 'MON'],
-                                ['short' => 'T', 'full' => 'TUE'],
-                                ['short' => 'W', 'full' => 'WED'],
-                                ['short' => 'T', 'full' => 'THU'],
-                                ['short' => 'F', 'full' => 'FRI'],
-                                ['short' => 'S', 'full' => 'SAT'],
+                                ['short' => 'M', 'full' => 'MIN'],
+                                ['short' => 'S', 'full' => 'SEN'],
+                                ['short' => 'S', 'full' => 'SEL'],
+                                ['short' => 'R', 'full' => 'RAB'],
+                                ['short' => 'K', 'full' => 'KAM'],
+                                ['short' => 'J', 'full' => 'JUM'],
+                                ['short' => 'S', 'full' => 'SAB'],
                             ] as $dayHeader)
                                 <div class="text-[10px] sm:text-[11px] font-bold text-[#565A66] uppercase tracking-wider text-center py-2 sm:py-2.5">
                                     <span class="sm:hidden">{{ $dayHeader['short'] }}</span>
@@ -394,10 +414,10 @@
                                                 {{ $gridDate->day }}
                                             </div>
                                         @elseif($isFirstOfMonth)
-                                            <!-- 1st of Month: "Oct 1" format on sm+, day number on mobile -->
+                                            <!-- 1st of Month -->
                                             <div class="text-[11px] sm:text-sm font-semibold {{ $isCurrentMonth ? 'text-[#16151A]' : 'text-gray-400' }}">
                                                 <span class="sm:hidden">{{ $gridDate->day }}</span>
-                                                <span class="hidden sm:inline">{{ $gridDate->format('M j') }}</span>
+                                                <span class="hidden sm:inline">{{ $gridDate->locale('id')->translatedFormat('j M') }}</span>
                                             </div>
                                         @else
                                             <div class="text-[11px] sm:text-sm {{ $isCurrentMonth ? 'text-[#16151A] font-medium' : 'text-gray-400 font-normal' }}">
@@ -418,7 +438,7 @@
                                                         default => 'bg-[#FF5722]',
                                                     };
                                                 @endphp
-                                                <span class="w-1.5 h-1.5 rounded-full {{ $isSelected ? 'bg-[#FF5722]' : $dotColor }}"></span>
+                                                <span class="w-1.5 h-1.5 rounded-full {{ $dotColor }}"></span>
                                             @endforeach
                                         </div>
                                     @endif
@@ -437,16 +457,16 @@
                                             @endphp
                                             <div 
                                                 class="text-[10px] sm:text-[11px] leading-tight px-1.5 py-0.5 rounded truncate shadow-2xs {{ $chipStyle }}"
-                                                title="{{ $startTimeFormatted }} - {{ $sessionItem->trainer->name ?? 'Coach' }} ({{ $sessionItem->status->label() }})"
+                                                title="{{ $startTimeFormatted }} - {{ $sessionItem->trainer->name ?? 'Pelatih' }} ({{ $sessionItem->status->label() }})"
                                             >
                                                 <span class="font-bold whitespace-nowrap">{{ $startTimeFormatted }}</span>
-                                                <span>{{ Str::limit($sessionItem->trainer->name ?? 'Coach', 8) }}</span>
+                                                <span>{{ Str::limit($sessionItem->trainer->name ?? 'Pelatih', 8) }}</span>
                                             </div>
                                         @endforeach
 
                                         @if($daySessions->count() > 2)
                                             <div class="text-[10px] text-[#565A66] font-semibold px-1">
-                                                +{{ $daySessions->count() - 2 }} more
+                                                +{{ $daySessions->count() - 2 }} lainnya
                                             </div>
                                         @endif
                                     </div>
@@ -468,7 +488,7 @@
                     @forelse($monthSelectedDaySessions as $session)
                         <div class="p-2.5 rounded-xl border border-[#E5E7EB] bg-white space-y-1.5 shadow-2xs">
                             <div class="flex items-center justify-between">
-                                <span class="font-bold text-xs text-[#16151A]">Coach {{ $session->trainer->name }}</span>
+                                <span class="font-bold text-xs text-[#16151A]">{{ $session->trainer->name ?? 'Pelatih' }}</span>
                                 <span class="px-2 py-0.5 text-[9px] font-bold rounded-full {{ $session->status->badgeClasses() }}">{{ $session->status->label() }}</span>
                             </div>
                             <div class="text-[11px] text-[#565A66] flex items-center justify-between gap-2">
@@ -482,10 +502,22 @@
                                             :user="$session->trainer"
                                             label="Hubungi PT"
                                             size="xs"
-                                            :message="'Halo ' . $session->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Gym untuk sesi tanggal ' . \Carbon\Carbon::parse($session->session_date)->translatedFormat('d M Y') . ' (' . $session->time_range . ').'"
+                                            :message="'Halo ' . $session->trainer->name . ', saya ' . auth()->user()->name . ' dari FitCore Athletic untuk sesi tanggal ' . \Carbon\Carbon::parse($session->session_date)->locale('id')->translatedFormat('d M Y') . ' (' . $session->time_range . ').'"
                                         />
                                     @endif
+                                    @if($isMobile)
+                                        <a href="{{ route('mobile.member.pt-sessions.show', $session->id) }}"
+                                           class="text-[#16151A] hover:underline text-[10px] font-bold">
+                                            Detail
+                                        </a>
+                                    @endif
                                     @if($session->can_be_changed)
+                                        @if($isMobile)
+                                            <a href="{{ route('mobile.member.pt-sessions.edit', $session->id) }}"
+                                               class="text-[#565A66] hover:text-[#16151A] hover:underline text-[10px] font-bold">
+                                                Ubah
+                                            </a>
+                                        @endif
                                         <button type="button" 
                                                 wire:click="openCancelModal({{ $session->id }})"
                                                 class="text-[#FF5722] hover:underline text-[10px] font-bold cursor-pointer">
@@ -543,7 +575,7 @@
                                     wire:click="goToDate('{{ $wDateString }}')"
                                     class="flex flex-col items-center justify-center py-2 px-0.5 rounded-xl transition cursor-pointer select-none {{ $isSelected ? 'bg-[#FF5722] text-white shadow-xs font-bold' : ($isToday ? 'bg-white text-[#FF5722] font-semibold border border-[#FF5722]/40 shadow-2xs' : 'text-[#565A66] hover:bg-white') }}"
                                 >
-                                    <span class="text-[10px] uppercase tracking-wider {{ $isSelected ? 'text-white/80' : 'text-[#565A66]' }}">{{ $wDate->format('D') }}</span>
+                                    <span class="text-[10px] uppercase tracking-wider {{ $isSelected ? 'text-white/80' : 'text-[#565A66]' }}">{{ $wDate->locale('id')->translatedFormat('D') }}</span>
                                     <span class="text-sm font-bold mt-0.5">{{ $wDate->day }}</span>
                                     <div class="flex items-center gap-0.5 mt-1 h-1.5">
                                         @if($daySessions->isNotEmpty())
@@ -566,7 +598,15 @@
                                         <span class="font-bold text-sm text-[#16151A]">{{ $session->trainer->name }}</span>
                                         <span class="px-2 py-0.5 text-[10px] font-bold rounded-full {{ $session->status->badgeClasses() }}">{{ $session->status->label() }}</span>
                                     </div>
-                                    <div class="text-xs text-[#565A66]">{{ $session->time_range }}</div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs text-[#565A66]">{{ $session->time_range }}</span>
+                                        @if($isMobile)
+                                            <a href="{{ route('mobile.member.pt-sessions.show', $session->id) }}"
+                                               class="text-xs font-bold text-[#FF5722] hover:underline">
+                                                Detail
+                                            </a>
+                                        @endif
+                                    </div>
                                 </div>
                             @empty
                                 <p class="text-xs text-[#565A66] text-center py-4">Tidak ada sesi pada hari ini</p>
@@ -580,7 +620,7 @@
                             <div class="overflow-x-auto scrollbar-thin">
                                 <div class="min-w-[700px] md:min-w-0">
                                     <div class="grid grid-cols-7 border-b border-[#E5E7EB] bg-white">
-                                        @foreach(['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as $dayHeader)
+                                        @foreach(['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'] as $dayHeader)
                                             <div class="text-[11px] font-semibold text-[#565A66] uppercase tracking-wider text-center py-2.5">
                                                 {{ $dayHeader }}
                                             </div>
@@ -626,10 +666,10 @@
                                                         @endphp
                                                         <div 
                                                             class="text-[10px] leading-tight p-1.5 rounded-lg shadow-2xs {{ $chipStyle }}"
-                                                            title="{{ $sessionItem->time_range }} - {{ $sessionItem->trainer->name ?? 'Coach' }}"
+                                                            title="{{ $sessionItem->time_range }} - {{ $sessionItem->trainer->name ?? 'Pelatih' }}"
                                                         >
                                                             <div class="font-bold whitespace-nowrap">{{ $startTimeFormatted }} - {{ $endTimeFormatted }}</div>
-                                                            <div class="truncate mt-0.5">{{ $sessionItem->trainer->name ?? 'Coach' }}</div>
+                                                            <div class="truncate mt-0.5">{{ $sessionItem->trainer->name ?? 'Pelatih' }}</div>
                                                         </div>
                                                     @empty
                                                         <div class="text-[10px] text-gray-400 text-center py-4 italic">-</div>
@@ -649,7 +689,7 @@
                 <div class="rounded-2xl border border-[#E5E7EB] overflow-hidden bg-white">
                     <div class="px-6 py-4 bg-gray-50/70 border-b border-[#E5E7EB] flex items-center justify-between">
                         <div>
-                            <h3 class="text-base font-bold text-[#16151A] font-['Poppins']">
+                            <h3 class="text-base font-bold text-[#16151A] font-poppins">
                                 {{ \Carbon\Carbon::parse($date)->locale('id')->translatedFormat('l, d F Y') }}
                             </h3>
                             <p class="text-xs text-[#565A66] mt-0.5">Daftar sesi latihan privat pada hari ini</p>
@@ -695,7 +735,13 @@
 
                                         @if($session->can_be_changed)
                                             <div class="flex items-center gap-2 sm:self-auto shrink-0 w-full sm:w-auto pt-2 border-t border-[#E5E7EB] sm:border-0 sm:pt-0 justify-end">
-                                                <a href="{{ route('pt-sessions.edit', $session->id) }}" 
+                                                @if($isMobile)
+                                                    <a href="{{ route('mobile.member.pt-sessions.show', $session->id) }}"
+                                                       class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                        Detail
+                                                    </a>
+                                                @endif
+                                                <a href="{{ $isMobile ? route('mobile.member.pt-sessions.edit', $session->id) : route('pt-sessions.edit', $session->id) }}" 
                                                    class="px-3.5 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#16151A] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
                                                     Ubah Jadwal
                                                 </a>
@@ -707,7 +753,20 @@
                                             </div>
                                         @elseif($statusEnum !== \App\Enums\PtSessionStatus::Cancelled)
                                             <div class="flex items-center gap-2 sm:self-auto shrink-0 w-full sm:w-auto pt-2 border-t border-[#E5E7EB] sm:border-0 sm:pt-0 justify-end">
+                                                @if($isMobile)
+                                                    <a href="{{ route('mobile.member.pt-sessions.show', $session->id) }}"
+                                                       class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                        Detail
+                                                    </a>
+                                                @endif
                                                 <span class="text-[11px] text-zinc-400 italic">&lt; 24 jam</span>
+                                            </div>
+                                        @elseif($isMobile)
+                                            <div class="flex items-center gap-2 sm:self-auto shrink-0 w-full sm:w-auto pt-2 border-t border-[#E5E7EB] sm:border-0 sm:pt-0 justify-end">
+                                                <a href="{{ route('mobile.member.pt-sessions.show', $session->id) }}"
+                                                   class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#565A66] border border-[#E5E7EB] text-xs font-bold transition shadow-2xs">
+                                                    Detail
+                                                </a>
                                             </div>
                                         @endif
                                     </div>
@@ -731,7 +790,7 @@
                         ✕
                     </div>
                     <div>
-                        <h4 class="text-base font-extrabold text-[#16151A] font-heading">Batalkan Sesi Latihan?</h4>
+                        <h4 class="text-base font-extrabold text-[#16151A] font-poppins">Batalkan Sesi Latihan?</h4>
                         <p class="text-xs text-[#565A66]">Konfirmasi pembatalan sesi PT</p>
                     </div>
                 </div>

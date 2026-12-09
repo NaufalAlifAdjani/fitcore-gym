@@ -19,14 +19,14 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     </svg>
                 </div>
                 <div class="space-y-1">
-                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
+                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
                         Menunggu Verifikasi Admin
                     </span>
-                    <h1 class="font-poppins font-black text-lg text-[#16151A]">
+                    <h1 class="font-poppins font-extrabold text-lg text-[#16151A]">
                         Bukti Pembayaran Diterima
                     </h1>
                     <p class="text-xs text-[#565A66] leading-relaxed">
-                        Terima kasih! Bukti transfer Anda sedang diverifikasi oleh tim finance FitCore Gym. Proses verifikasi biasanya memakan waktu maksimal <strong class="text-[#16151A]">1x24 jam</strong>.
+                        Terima kasih! Bukti transfer Anda sedang diverifikasi oleh tim admin FitCore Athletic. Proses verifikasi biasanya memakan waktu maksimal <strong class="text-[#16151A]">1x24 jam</strong>.
                     </p>
                 </div>
             @elseif ($payment->status === 'verified')
@@ -36,10 +36,10 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     </svg>
                 </div>
                 <div class="space-y-1">
-                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
                         Terverifikasi Aktif
                     </span>
-                    <h1 class="font-poppins font-black text-lg text-[#16151A]">
+                    <h1 class="font-poppins font-extrabold text-lg text-[#16151A]">
                         Pembayaran Berhasil!
                     </h1>
                     <p class="text-xs text-[#565A66] leading-relaxed">
@@ -53,10 +53,10 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     </svg>
                 </div>
                 <div class="space-y-1">
-                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-200">
+                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-200">
                         Verifikasi Ditolak
                     </span>
-                    <h1 class="font-poppins font-black text-lg text-[#16151A]">
+                    <h1 class="font-poppins font-extrabold text-lg text-[#16151A]">
                         Pembayaran Ditolak
                     </h1>
                     <p class="text-xs text-[#565A66] leading-relaxed">

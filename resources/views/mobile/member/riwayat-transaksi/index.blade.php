@@ -3,13 +3,17 @@
 | FitCore Athletic - Mobile UI
 |--------------------------------------------------------------------------
 | ROLE         : MEMBER
-| MODUL        : Riwayat Transaksi & Pembayaran (100% Visual Sync)
+| MODUL        : Riwayat Transaksi & Pembayaran
 | FILE         : resources/views/mobile/member/riwayat-transaksi/index.blade.php
 | LAYOUT       : layouts/mobile-app.blade.php
-| AKSES ROUTE  : /m/riwayat-transaksi atau /member/riwayat-transaksi (name: mobile.member.riwayat-transaksi.index)
+| AKSES ROUTE  : /m/riwayat-transaksi (name: mobile.member.riwayat-transaksi.index)
 | TEMA         : Light Theme (Canvas #F6F6F7, Surface #FFFFFF, Accent #FF5722)
 |--------------------------------------------------------------------------
 --}}
+
+@php
+    $hasActiveFilter = (bool) ($currentSearch || ($currentStatus && $currentStatus !== 'all') || ($currentYear && $currentYear !== 'all'));
+@endphp
 
 <x-layouts.mobile-app title="Riwayat Transaksi - FitCore Athletic" active-tab="history">
     <div
@@ -40,7 +44,7 @@
         class="space-y-5"
     >
         <!-- 1. Header Halaman Riwayat Transaksi -->
-        <header class="space-y-2">
+        <header class="space-y-1.5">
             <h1 class="font-poppins font-extrabold text-2xl sm:text-3xl text-[#16151A] tracking-tight leading-tight">
                 RIWAYAT TRANSAKSI
             </h1>
@@ -49,31 +53,92 @@
             </p>
         </header>
 
-        <!-- 2. Filter Status Cepat (Pill Buttons) -->
+        <!-- 2. Filter Pencarian, Tahun & Status -->
+        <form method="GET" action="{{ route('mobile.member.riwayat-transaksi.index') }}" class="bg-white rounded-2xl p-3.5 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-3">
+            @if ($currentStatus && $currentStatus !== 'all')
+                <input type="hidden" name="status" value="{{ $currentStatus }}">
+            @endif
+
+            <div class="flex items-center gap-2">
+                <div class="flex flex-1 min-w-0 items-center gap-2.5 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2 focus-within:border-[#FF5722] focus-within:bg-white focus-within:ring-1 focus-within:ring-[#FF5722] transition">
+                    <label for="mobile-search-input" class="sr-only">Cari invoice atau nama paket</label>
+                    <svg class="h-4 w-4 text-[#565A66] shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+                        <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                    <input
+                        id="mobile-search-input"
+                        type="search"
+                        name="search"
+                        value="{{ $currentSearch }}"
+                        placeholder="Cari invoice / nama paket..."
+                        class="w-full min-w-0 border-0 bg-transparent p-0 text-xs font-inter text-[#16151A] placeholder-[#565A66] focus:outline-none focus:ring-0"
+                    />
+                </div>
+                <button
+                    type="submit"
+                    class="px-3.5 py-2 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shrink-0 transition cursor-pointer"
+                >
+                    Cari
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+                <div class="relative flex-1">
+                    <label for="mobile-year-select" class="sr-only">Pilih Tahun</label>
+                    <select
+                        id="mobile-year-select"
+                        name="year"
+                        onchange="this.form.submit()"
+                        class="w-full appearance-none rounded-full border border-[#E5E7EB] bg-white pl-3.5 pr-8 py-1.5 text-xs font-semibold text-[#16151A] focus:border-[#FF5722] focus:outline-none cursor-pointer"
+                    >
+                        <option value="all" @selected($currentYear === 'all')>Semua Tahun</option>
+                        @foreach ($availableYears as $year)
+                            <option value="{{ $year }}" @selected($currentYear == $year)>Tahun {{ $year }}</option>
+                        @endforeach
+                    </select>
+                    <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-[#565A66]">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </span>
+                </div>
+
+                @if ($hasActiveFilter)
+                    <a
+                        href="{{ route('mobile.member.riwayat-transaksi.index') }}"
+                        class="px-3.5 py-1.5 rounded-full border border-[#E5E7EB] bg-[#F6F6F7] hover:bg-[#E5E7EB] text-[#565A66] text-xs font-semibold shrink-0 transition"
+                    >
+                        Reset
+                    </a>
+                @endif
+            </div>
+        </form>
+
+        <!-- Filter Status Cepat (Pill Buttons) -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold no-scrollbar">
-            <a href="{{ route('mobile.member.riwayat-transaksi.index', ['status' => 'all']) }}"
-               class="px-3.5 py-1.5 rounded-full transition shrink-0 whitespace-nowrap {{ $currentStatus === 'all' ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:text-[#16151A]' }}">
-                Semua
-            </a>
-            <a href="{{ route('mobile.member.riwayat-transaksi.index', ['status' => 'verified']) }}"
-               class="px-3.5 py-1.5 rounded-full transition shrink-0 whitespace-nowrap {{ $currentStatus === 'verified' ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:text-[#16151A]' }}">
-                Berhasil
-            </a>
-            <a href="{{ route('mobile.member.riwayat-transaksi.index', ['status' => 'pending']) }}"
-               class="px-3.5 py-1.5 rounded-full transition shrink-0 whitespace-nowrap {{ $currentStatus === 'pending' ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:text-[#16151A]' }}">
-                Menunggu
-            </a>
-            <a href="{{ route('mobile.member.riwayat-transaksi.index', ['status' => 'rejected']) }}"
-               class="px-3.5 py-1.5 rounded-full transition shrink-0 whitespace-nowrap {{ $currentStatus === 'rejected' ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:text-[#16151A]' }}">
-                Ditolak
-            </a>
+            @foreach ([
+                'all' => 'Semua',
+                'pending' => 'Menunggu Verifikasi',
+                'verified' => 'Berhasil',
+                'rejected' => 'Ditolak',
+            ] as $statusKey => $statusLabel)
+                <a href="{{ route('mobile.member.riwayat-transaksi.index', array_filter([
+                    'status' => $statusKey,
+                    'search' => $currentSearch ?: null,
+                    'year' => ($currentYear && $currentYear !== 'all') ? $currentYear : null,
+                ])) }}"
+                   class="px-3.5 py-1.5 rounded-full transition shrink-0 whitespace-nowrap {{ $currentStatus === $statusKey ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:text-[#16151A]' }}">
+                    {{ $statusLabel }}
+                </a>
+            @endforeach
         </div>
 
-        <!-- 3. Daftar Transaksi Dikelompokkan Per Bulan (Identik dengan Web Desktop) -->
+        <!-- 3. Daftar Transaksi Dikelompokkan Per Bulan -->
         <div class="space-y-6">
             @forelse ($groupedPayments as $period => $payments)
                 <div class="space-y-3">
-                    <!-- Header Grup Tanggal dengan aksen border merah/orange di kiri (Identik Web Desktop) -->
+                    <!-- Header Grup Tanggal -->
                     <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-2.5">
                         <div class="border-l-4 border-[#FF5722] pl-3">
                             <h2 class="font-poppins text-sm sm:text-base font-bold uppercase tracking-wider text-[#16151A]">
@@ -91,43 +156,44 @@
                             @php
                                 $isVerified = $payment->status === 'verified';
                                 $isPending = $payment->status === 'pending';
-                                $isRejected = $payment->status === 'rejected';
-                                $hasProofImage = !empty($payment->proof_image_url) || !empty($payment->proof_image_path);
-                                $proofUrl = $payment->proof_image_url ?: ($payment->proof_image_path ? asset('storage/' . $payment->proof_image_path) : null);
-                                $isPt = $payment->package_type === 'pt_session' || $payment->payment_type === 'pt_package';
-                                $packageId = $payment->package_id ?? $payment->membership_id;
-                                $resumeUrl = $isPt
-                                    ? route('mobile.member.pt-packages.upload-payment', ['payment' => $payment->id])
-                                    : ($packageId ? route('mobile.member.packages.checkout', $packageId) : route('mobile.member.packages'));
+                                $hasProofImage = ! empty($payment->proof_image_url) || ! empty($payment->proof_image_path);
+                                $proofUrl = $payment->proof_image_url ?: ($payment->proof_image_path ? asset('storage/'.$payment->proof_image_path) : null);
 
-                                $packageName = $payment->membershipPackage->name 
-                                    ?? $payment->ptPackage->name 
-                                    ?? $payment->activatedMembership->package->name 
-                                    ?? 'Paket Gym FitCore';
-                                $invoiceNumber = $payment->invoice_id ?? 'INV-'.str_pad($payment->id, 5, '0', STR_PAD_LEFT);
-                                $dateFormatted = ($payment->transfer_date ?? $payment->created_at)->translatedFormat('d M Y, H:i');
+                                $packageName = $payment->resolvedPackageName();
+                                $packageCategory = $payment->resolvedPackageCategory();
+                                $activePeriodText = $payment->resolvedActivePeriodText('d M Y');
+                                $resumeUrl = $payment->resolvedResumePaymentUrl(true);
+                                $repurchaseUrl = $payment->resolvedRepurchaseUrl(true);
+
+                                $invoiceNumber = $payment->invoice_id ?? 'INV-'.str_pad((string) $payment->id, 5, '0', STR_PAD_LEFT);
+                                $dateObj = ($payment->transfer_date ?? $payment->created_at ?? now('Asia/Jakarta'))
+                                    ->copy()
+                                    ->timezone('Asia/Jakarta');
+                                $dateFormatted = $dateObj->locale('id')->translatedFormat('d M Y, H:i').' WIB';
+
+                                $bankDestination = $payment->bank_destination
+                                    ?? ($payment->bank?->name
+                                        ? $payment->bank->name.' ('.$payment->bank->account_number.' a.n. '.($payment->bank->account_holder ?? 'FitCore Gym').')'
+                                        : '-');
                             @endphp
 
                             <div class="p-4 rounded-2xl bg-white border border-[#E5E7EB] space-y-3 shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-[10px] font-mono font-bold text-[#565A66]">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-mono font-bold text-[#16151A] bg-[#F6F6F7] px-2 py-0.5 rounded">
                                         #{{ $invoiceNumber }}
                                     </span>
 
                                     @if ($isVerified)
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                             Berhasil
                                         </span>
                                     @elseif ($isPending)
                                         @if (! $hasProofImage)
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                                 Menunggu Pembayaran
                                             </span>
                                         @else
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
                                                 Menunggu Verifikasi
                                             </span>
                                         @endif
@@ -139,40 +205,62 @@
                                 </div>
 
                                 <div class="flex items-start justify-between gap-3">
-                                    <div class="min-w-0">
+                                    <div class="min-w-0 space-y-1">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66] bg-[#F6F6F7] px-2 py-0.5 rounded-full">
+                                                {{ $packageCategory }}
+                                            </span>
+                                            @if ($payment->bank_sender)
+                                                <span class="text-[10px] font-semibold text-[#565A66]">
+                                                    &bull; {{ $payment->bank_sender }}
+                                                </span>
+                                            @endif
+                                        </div>
+
                                         <h4 class="text-xs sm:text-sm font-bold text-[#16151A] font-poppins truncate">
                                             {{ $packageName }}
                                         </h4>
-                                        <p class="text-[11px] text-[#565A66] mt-0.5 font-sans">
-                                            Bank {{ $payment->bank->name ?? 'Transfer Bank' }} • {{ $dateFormatted }}
+                                        <p class="text-[11px] text-[#565A66] font-sans">
+                                            {{ $payment->bank->name ?? 'Transfer Bank' }} &bull; {{ $dateFormatted }}
                                         </p>
+
+                                        @if ($isVerified && $activePeriodText)
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                                                Masa Aktif: {{ $activePeriodText }}
+                                            </span>
+                                        @elseif (! $isVerified && ! $isPending)
+                                            <p class="text-[10px] text-rose-600 bg-rose-50 px-2 py-1 rounded-lg border border-rose-200/60">
+                                                {{ $payment->rejection_reason ?? 'Bukti transfer tidak terbaca atau nominal tidak sesuai.' }}
+                                            </p>
+                                        @endif
                                     </div>
 
                                     <div class="text-right shrink-0">
-                                        <span class="font-poppins font-black text-sm sm:text-base text-[#16151A]">
-                                            Rp {{ number_format($payment->amount, 0, ',', '.') }}
+                                        <span class="font-poppins font-extrabold text-sm sm:text-base text-[#16151A]">
+                                            Rp {{ number_format((float) $payment->amount, 0, ',', '.') }}
                                         </span>
                                     </div>
                                 </div>
 
-                                <!-- Aksi Aksi Cepat -->
+                                <!-- Aksi Cepat -->
                                 <div class="pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
                                     @if ($isPending)
                                         @if (! $hasProofImage)
                                             <button
                                                 type="button"
-                                                @click="openDetailModal({
-                                                    invoice: '{{ $invoiceNumber }}',
-                                                    packageName: '{{ addslashes($packageName) }}',
-                                                    bank: '{{ addslashes($payment->bank->name ?? 'Transfer Bank') }}',
-                                                    accountNumber: '{{ $payment->bank->account_number ?? '-' }}',
-                                                    accountName: '{{ addslashes($payment->bank->account_name ?? 'FitCore Gym') }}',
-                                                    amount: 'Rp {{ number_format($payment->amount, 0, ',', '.') }}',
-                                                    date: '{{ $dateFormatted }}',
-                                                    status: 'Menunggu Pembayaran',
-                                                    rejectionReason: '',
-                                                    downloadUrl: ''
-                                                })"
+                                                @click="openDetailModal({{ \Illuminate\Support\Js::from([
+                                                    'invoice' => $invoiceNumber,
+                                                    'packageName' => $packageName,
+                                                    'packageCategory' => $packageCategory,
+                                                    'activePeriod' => '-',
+                                                    'bankSender' => $payment->bank_sender ?? '-',
+                                                    'bankDestination' => $bankDestination,
+                                                    'amount' => 'Rp '.number_format((float) $payment->amount, 0, ',', '.'),
+                                                    'date' => $dateFormatted,
+                                                    'status' => 'pending',
+                                                    'rejectionReason' => '',
+                                                    'downloadUrl' => '',
+                                                ]) }})"
                                                 class="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#E5E7EB] text-[#16151A] hover:bg-gray-50 transition cursor-pointer"
                                             >
                                                 Rincian
@@ -189,14 +277,14 @@
                                             <!-- Hanya 1 button: Bukti Transfer -->
                                             <button
                                                 type="button"
-                                                @click="openReceiptModal({
-                                                    invoice_id: '{{ $invoiceNumber }}',
-                                                    amount: 'Rp {{ number_format($payment->amount, 0, ',', '.') }}',
-                                                    bank_sender: '{{ addslashes($payment->bank_sender ?? '-') }}',
-                                                    transfer_date: '{{ $dateFormatted }}',
-                                                    image_url: '{{ $proofUrl }}'
-                                                })"
-                                                class="w-full py-2 rounded-full text-[11px] font-bold border border-[#16151A] text-[#16151A] hover:bg-[#16151A] hover:text-white transition text-center cursor-pointer shadow-xs"
+                                                @click="openReceiptModal({{ \Illuminate\Support\Js::from([
+                                                    'invoice_id' => $invoiceNumber,
+                                                    'amount' => 'Rp '.number_format((float) $payment->amount, 0, ',', '.'),
+                                                    'bank_sender' => $payment->bank_sender ?? '-',
+                                                    'transfer_date' => $dateFormatted,
+                                                    'image_url' => $proofUrl,
+                                                ]) }})"
+                                                class="w-full py-2 rounded-full text-[11px] font-bold border border-[#FF5722]/40 bg-orange-50/70 text-[#FF5722] hover:bg-[#FF5722] hover:text-white transition text-center cursor-pointer shadow-xs"
                                             >
                                                 Bukti Transfer
                                             </button>
@@ -204,18 +292,19 @@
                                     @elseif ($isVerified)
                                         <button
                                             type="button"
-                                            @click="openDetailModal({
-                                                invoice: '{{ $invoiceNumber }}',
-                                                packageName: '{{ addslashes($packageName) }}',
-                                                bank: '{{ addslashes($payment->bank->name ?? 'Transfer Bank') }}',
-                                                accountNumber: '{{ $payment->bank->account_number ?? '-' }}',
-                                                accountName: '{{ addslashes($payment->bank->account_name ?? 'FitCore Gym') }}',
-                                                amount: 'Rp {{ number_format($payment->amount, 0, ',', '.') }}',
-                                                date: '{{ $dateFormatted }}',
-                                                status: '{{ $payment->status }}',
-                                                rejectionReason: '',
-                                                downloadUrl: '{{ route('mobile.member.riwayat-transaksi.invoice', $payment) }}'
-                                            })"
+                                            @click="openDetailModal({{ \Illuminate\Support\Js::from([
+                                                'invoice' => $invoiceNumber,
+                                                'packageName' => $packageName,
+                                                'packageCategory' => $packageCategory,
+                                                'activePeriod' => $activePeriodText ?? '-',
+                                                'bankSender' => $payment->bank_sender ?? '-',
+                                                'bankDestination' => $bankDestination,
+                                                'amount' => 'Rp '.number_format((float) $payment->amount, 0, ',', '.'),
+                                                'date' => $dateFormatted,
+                                                'status' => $payment->status,
+                                                'rejectionReason' => '',
+                                                'downloadUrl' => route('mobile.member.riwayat-transaksi.invoice', $payment),
+                                            ]) }})"
                                             class="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#E5E7EB] text-[#16151A] hover:bg-gray-50 transition cursor-pointer"
                                         >
                                             Rincian Detail
@@ -231,28 +320,28 @@
                                     @else
                                         <button
                                             type="button"
-                                            @click="openDetailModal({
-                                                invoice: '{{ $invoiceNumber }}',
-                                                packageName: '{{ addslashes($packageName) }}',
-                                                bank: '{{ addslashes($payment->bank->name ?? 'Transfer Bank') }}',
-                                                accountNumber: '{{ $payment->bank->account_number ?? '-' }}',
-                                                accountName: '{{ addslashes($payment->bank->account_name ?? 'FitCore Gym') }}',
-                                                amount: 'Rp {{ number_format($payment->amount, 0, ',', '.') }}',
-                                                date: '{{ $dateFormatted }}',
-                                                status: '{{ $payment->status }}',
-                                                rejectionReason: '{{ addslashes($payment->rejection_reason ?? '') }}',
-                                                downloadUrl: ''
-                                            })"
+                                            @click="openDetailModal({{ \Illuminate\Support\Js::from([
+                                                'invoice' => $invoiceNumber,
+                                                'packageName' => $packageName,
+                                                'packageCategory' => $packageCategory,
+                                                'activePeriod' => '-',
+                                                'bankSender' => $payment->bank_sender ?? '-',
+                                                'bankDestination' => $bankDestination,
+                                                'amount' => 'Rp '.number_format((float) $payment->amount, 0, ',', '.'),
+                                                'date' => $dateFormatted,
+                                                'status' => $payment->status,
+                                                'rejectionReason' => $payment->rejection_reason ?? '',
+                                                'downloadUrl' => '',
+                                            ]) }})"
                                             class="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#E5E7EB] text-[#16151A] hover:bg-gray-50 transition cursor-pointer"
                                         >
                                             Rincian
                                         </button>
 
-                                        @if ($payment->rejection_reason)
-                                            <span class="text-[10px] text-rose-600 font-medium truncate max-w-[150px]">
-                                                Alasan: {{ $payment->rejection_reason }}
-                                            </span>
-                                        @endif
+                                        <a href="{{ $repurchaseUrl }}"
+                                           class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-[11px] font-bold transition shadow-xs">
+                                            Beli Ulang
+                                        </a>
                                     @endif
                                 </div>
                             </div>
@@ -261,20 +350,32 @@
                 </div>
             @empty
                 <div class="p-8 rounded-2xl bg-white/70 border border-dashed border-[#E5E7EB] text-center space-y-2">
-                    <p class="text-xs font-semibold text-[#16151A]">Belum ada riwayat transaksi</p>
-                    <p class="text-[11px] text-[#565A66]">
-                        Riwayat pembayaran paket membership atau sesi PT akan tampil di sini.
+                    <p class="text-xs font-bold text-[#16151A]">
+                        {{ $hasActiveFilter ? 'Riwayat tidak ditemukan' : 'Belum ada riwayat transaksi' }}
+                    </p>
+                    <p class="text-[11px] text-[#565A66] leading-relaxed">
+                        @if ($hasActiveFilter)
+                            Tidak ada transaksi pembayaran yang cocok dengan filter atau pencarian Anda.
+                        @else
+                            Riwayat pembayaran paket membership atau sesi PT akan tampil di sini.
+                        @endif
                     </p>
                     <div class="pt-2">
-                        <a href="{{ route('mobile.member.packages') }}" class="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shadow-md shadow-orange-500/25 transition">
-                            Lihat Paket Membership
-                        </a>
+                        @if ($hasActiveFilter)
+                            <a href="{{ route('mobile.member.riwayat-transaksi.index') }}" class="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shadow-md shadow-orange-500/25 transition">
+                                Reset Filter
+                            </a>
+                        @else
+                            <a href="{{ route('mobile.member.packages') }}" class="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold shadow-md shadow-orange-500/25 transition">
+                                Lihat Paket Membership
+                            </a>
+                        @endif
                     </div>
                 </div>
             @endforelse
         </div>
 
-        <!-- 4. Modal Rincian Detail Transaksi (Alpine.js - Identik Web Desktop) -->
+        <!-- 4. Modal Rincian Detail Transaksi (Alpine.js) -->
         <div
             x-cloak
             x-show="showDetailModal"
@@ -316,13 +417,28 @@
                     </div>
 
                     <div class="flex justify-between py-1 border-b border-[#E5E7EB]">
-                        <span class="text-[#565A66]">Metode Bank</span>
-                        <span class="font-medium text-[#16151A]" x-text="selectedDetail?.bank || '-'"></span>
+                        <span class="text-[#565A66]">Kategori</span>
+                        <span class="font-medium text-[#16151A]" x-text="selectedDetail?.packageCategory || '-'"></span>
+                    </div>
+
+                    <div class="flex justify-between py-1 border-b border-[#E5E7EB]" x-show="selectedDetail?.activePeriod && selectedDetail?.activePeriod !== '-'">
+                        <span class="text-[#565A66]">Masa Berlaku</span>
+                        <span class="font-semibold text-emerald-600" x-text="selectedDetail?.activePeriod"></span>
+                    </div>
+
+                    <div class="flex justify-between py-1 border-b border-[#E5E7EB]">
+                        <span class="text-[#565A66]">Bank Pengirim</span>
+                        <span class="font-medium text-[#16151A]" x-text="selectedDetail?.bankSender || '-'"></span>
+                    </div>
+
+                    <div class="flex justify-between gap-3 py-1 border-b border-[#E5E7EB]">
+                        <span class="text-[#565A66] shrink-0">Rekening Tujuan</span>
+                        <span class="font-medium text-[#16151A] text-right" x-text="selectedDetail?.bankDestination || '-'"></span>
                     </div>
 
                     <div class="flex justify-between py-1 border-b border-[#E5E7EB]">
                         <span class="text-[#565A66]">Total Pembayaran</span>
-                        <span class="font-black text-sm text-[#FF5722] font-poppins" x-text="selectedDetail?.amount || '-'"></span>
+                        <span class="font-bold text-sm text-[#FF5722] font-poppins" x-text="selectedDetail?.amount || '-'"></span>
                     </div>
 
                     <template x-if="selectedDetail?.rejectionReason">
@@ -337,7 +453,7 @@
                     <button
                         type="button"
                         @click="closeDetailModal()"
-                        class="flex-1 py-2 rounded-full border border-[#E5E7EB] text-xs font-bold text-[#565A66] hover:bg-gray-50 transition"
+                        class="flex-1 py-2 rounded-full border border-[#E5E7EB] text-xs font-bold text-[#565A66] hover:bg-gray-50 transition cursor-pointer"
                     >
                         Tutup
                     </button>
@@ -347,7 +463,7 @@
                             :href="selectedDetail.downloadUrl"
                             class="flex-1 py-2 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold text-center transition shadow-xs"
                         >
-                            Unduh Invoice
+                            Unduh Invoice PDF
                         </a>
                     </template>
                 </div>
@@ -400,9 +516,15 @@
                         </div>
                     </template>
 
-                    <div class="flex justify-between text-xs py-1">
-                        <span class="text-[#565A66]">Total Transfer</span>
-                        <span class="font-bold text-[#FF5722]" x-text="selectedReceipt?.amount || '-'"></span>
+                    <div class="grid grid-cols-2 gap-3 rounded-xl bg-[#F6F6F7] p-3 text-xs">
+                        <div>
+                            <span class="text-[#565A66] text-[10px] uppercase font-bold">Total Transfer</span>
+                            <p class="font-bold text-[#FF5722]" x-text="selectedReceipt?.amount || '-'"></p>
+                        </div>
+                        <div>
+                            <span class="text-[#565A66] text-[10px] uppercase font-bold">Bank Pengirim</span>
+                            <p class="font-semibold text-[#16151A]" x-text="selectedReceipt?.bank_sender || '-'"></p>
+                        </div>
                     </div>
                 </div>
 
@@ -410,7 +532,7 @@
                     <button
                         type="button"
                         @click="closeReceiptModal()"
-                        class="w-full py-2 rounded-full border border-[#E5E7EB] text-xs font-bold text-[#565A66] hover:bg-gray-50 transition"
+                        class="w-full py-2 rounded-full border border-[#E5E7EB] text-xs font-bold text-[#565A66] hover:bg-gray-50 transition cursor-pointer"
                     >
                         Tutup
                     </button>

@@ -3,7 +3,7 @@
         <div class="mx-auto max-w-6xl">
             <!-- Breadcrumb Navigation -->
             <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <a href="{{ route('member.pt-packages.checkout', ['package_id' => $payment?->pt_package_id ?? request('package_id'), 'trainer_id' => request('trainer_id', 1)]) }}" class="inline-flex items-center gap-2 text-xs font-bold text-[#565A66] hover:text-[#FF5722] transition">
+                <a href="{{ route('member.pt-packages.checkout', ['package_id' => $payment?->pt_package_id ?? request('package_id'), 'trainer_id' => $payment?->trainer_id ?? request('trainer_id')]) }}" class="inline-flex items-center gap-2 text-xs font-bold text-[#565A66] hover:text-[#FF5722] transition">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                     Kembali ke Rincian Pesanan
                 </a>
@@ -17,11 +17,11 @@
             <!-- Header Section -->
             <div class="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
-                    <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#16151A] tracking-tight">
+                    <h1 class="font-poppins text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#16151A] tracking-tight">
                         Upload Bukti Pembayaran
                     </h1>
                     <p class="mt-2 text-xs sm:text-sm text-[#565A66] leading-relaxed font-medium">
-                        Selesaikan transfer sesuai nominal tepat dan unggah struk pembayaran resmi Anda untuk verifikasi instan tim finance.
+                        Selesaikan transfer sesuai nominal tepat dan unggah struk pembayaran resmi Anda untuk diverifikasi oleh tim admin maksimal 1x24 jam.
                     </p>
                 </div>
 
@@ -56,7 +56,7 @@
                         <span class="text-[9px] font-bold text-[#565A66] uppercase tracking-widest block leading-none">
                             BATAS WAKTU TRANSFER
                         </span>
-                        <span class="text-sm font-black text-[#FF5722] tracking-widest block font-mono mt-0.5" 
+                        <span class="text-sm font-extrabold text-[#FF5722] tracking-widest block font-mono mt-0.5" 
                               x-text="String(hours).padStart(2,'0') + ':' + String(minutes).padStart(2,'0') + ':' + String(seconds).padStart(2,'0')">
                             23:59:59
                         </span>
@@ -94,14 +94,14 @@
                                 <svg class="h-8 w-8 text-[#FF5722]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M6.5 6.5h11M6.5 17.5h11M4 9.5h16M4 14.5h16M8.5 4.5v15M15.5 4.5v15" stroke-linecap="round"/>
                                 </svg>
-                                <span class="absolute bottom-1 right-1.5 text-[8px] font-black text-[#FF5722]">PT SESI</span>
+                                <span class="absolute bottom-1 right-1.5 text-[8px] font-extrabold text-[#FF5722]">PT SESI</span>
                             </div>
 
                             <div class="flex-1 min-w-0">
-                                <span class="inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-orange-100 text-[#FF5722] mb-1">
+                                <span class="inline-block px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-orange-100 text-[#FF5722] mb-1">
                                     PERSONAL TRAINER
                                 </span>
-                                <h3 class="font-heading text-lg font-extrabold text-[#16151A] truncate">
+                                <h3 class="font-poppins text-lg font-extrabold text-[#16151A] truncate">
                                     {{ $packageName }}
                                 </h3>
                                 <p class="text-xs text-[#565A66] font-medium">
@@ -116,7 +116,7 @@
                                 TOTAL PEMBAYARAN :
                             </span>
                             <div class="mt-1 flex items-baseline justify-between">
-                                <span class="font-heading text-2xl sm:text-3xl font-black text-[#FF5722] tracking-tight">
+                                <span class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#FF5722] tracking-tight">
                                     Rp {{ number_format($totalAmount, 0, ',', '.') }}
                                 </span>
                                 <span class="text-[11px] text-[#FF5722] font-semibold">Termasuk kode unik: +{{ $uniqueCode }}</span>

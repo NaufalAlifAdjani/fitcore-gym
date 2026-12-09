@@ -42,11 +42,11 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
         <!-- 2. Judul Halaman -->
         <div class="space-y-1">
-            <h1 class="text-xl font-black font-poppins text-[#16151A] tracking-tight">
+            <h1 class="text-xl font-extrabold font-poppins text-[#16151A] tracking-tight">
                 Pilih Personal Trainer
             </h1>
             <p class="text-xs text-[#565A66] leading-relaxed">
-                Pilih pelatih profesional bersertifikasi untuk mendampingi target kebugaran Anda.
+                Pilih pelatih FitCore untuk mendampingi program latihan dan target kebugaran Anda.
             </p>
         </div>
 
@@ -56,7 +56,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 $coachFirstName = explode(' ', trim(str_replace('Coach ', '', $currentTrainer->name)))[0];
                 $cPhotoCurrent = file_exists(public_path("images/trainers/coach-" . strtolower($coachFirstName) . ".jpg"))
                     ? asset("images/trainers/coach-" . strtolower($coachFirstName) . ".jpg")
-                    : ($currentTrainer->trainerProfile?->photo_path ? asset('storage/'.$currentTrainer->trainerProfile->photo_path) : ($currentTrainer->avatar_url ?? null));
+                    : ($currentTrainer->avatar_url ?? null);
             @endphp
             <div class="p-3.5 bg-gradient-to-r from-orange-50 via-white to-amber-50 border-2 border-[#FF5722]/50 rounded-2xl shadow-xs space-y-3">
                 <div class="flex items-center gap-3">
@@ -64,14 +64,14 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         @if($cPhotoCurrent)
                             <img src="{{ $cPhotoCurrent }}" class="w-full h-full object-cover" alt="{{ $currentTrainer->name }}">
                         @else
-                            <div class="w-full h-full flex items-center justify-center text-white font-black text-sm bg-[#FF5722]">
+                            <div class="w-full h-full flex items-center justify-center text-white font-extrabold text-sm bg-[#FF5722]">
                                 {{ substr($coachFirstName, 0, 1) }}
                             </div>
                         @endif
                     </div>
                     <div class="flex-1 min-w-0">
-                        <span class="inline-block text-[9px] font-black uppercase tracking-wider bg-[#FF5722] text-white px-2 py-0.5 rounded-full">
-                            ★ Pelatih Anda Saat Ini
+                        <span class="inline-block text-[9px] font-bold uppercase tracking-wider bg-[#FF5722] text-white px-2 py-0.5 rounded-full">
+                            Pelatih Anda Saat Ini
                         </span>
                         <h3 class="font-extrabold text-sm text-[#16151A] truncate mt-0.5">{{ $currentTrainer->name }}</h3>
                         <p class="text-[10px] text-[#565A66] truncate">{{ $currentTrainer->trainerProfile?->specialization ?? 'Personal Trainer' }}</p>
@@ -79,7 +79,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 </div>
                 <a href="{{ route('mobile.member.pt-packages.checkout', ['package_id' => $packageId, 'trainer_id' => $currentTrainer->id]) }}"
                    class="w-full py-2.5 px-3 bg-[#FF5722] hover:bg-[#E64A19] text-white text-center font-bold text-xs rounded-xl shadow-xs transition block active:scale-95">
-                    Lanjut bersama {{ $currentTrainer->name }} &rarr;
+                    Lanjut bersama {{ $currentTrainer->name }}
                 </a>
             </div>
 
@@ -142,8 +142,8 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             </div>
         </div>
 
-        <!-- 4. Daftar Kartu Pelatih (Mobile Native Card) -->
-        <div class="space-y-4">
+        <!-- 4. Daftar Kartu Pelatih (Grid 2x2 Mobile) -->
+        <div class="grid grid-cols-2 gap-3 w-full">
             @foreach($trainers as $trainer)
                 <div x-show="matches({{ Js::from($trainer) }})"
                      x-transition
@@ -157,57 +157,52 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                  loading="lazy">
                         @else
-                            <div class="w-full h-full bg-gradient-to-b from-[#383332] to-[#252222] flex flex-col items-center justify-center text-zinc-300 p-4">
-                                <svg class="w-10 h-10 text-zinc-500 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <div class="w-full h-full bg-gradient-to-b from-[#383332] to-[#252222] flex flex-col items-center justify-center text-zinc-300 p-3">
+                                <svg class="w-8 h-8 text-zinc-500 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                 </svg>
-                                <span class="text-xs font-semibold tracking-wider uppercase text-zinc-400">Foto PT</span>
+                                <span class="text-[10px] font-semibold tracking-wider uppercase text-zinc-400">Foto PT</span>
                             </div>
                         @endif
                     </div>
 
                     <!-- 2. Data Pelatih (Bagian Bawah) -->
-                    <div class="p-4 bg-[#F6F6F7] flex-1 flex flex-col justify-between space-y-3">
-                        <div class="space-y-1.5">
+                    <div class="p-3 bg-[#F6F6F7] flex-1 flex flex-col justify-between space-y-2.5">
+                        <div class="space-y-1">
                             <!-- Nama -->
-                            <h3 class="font-poppins font-black text-base text-[#16151A] leading-snug">
+                            <h3 class="font-poppins font-extrabold text-xs text-[#16151A] leading-snug line-clamp-1">
                                 {{ $trainer['name'] }}
                             </h3>
 
                             <!-- Specialization -->
-                            <div class="text-xs font-bold text-[#FF5722]">
+                            <div class="text-[10px] font-bold text-[#FF5722] leading-tight line-clamp-1">
                                 {{ $trainer['specialization'] }}
                             </div>
 
                             <!-- Experience -->
-                            <div class="text-xs font-semibold text-[#565A66] flex items-center gap-1.5 pt-0.5">
-                                <svg class="w-3.5 h-3.5 text-[#FF5722] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <div class="text-[10px] font-semibold text-[#565A66] flex items-center gap-1 pt-0.5">
+                                <svg class="w-3 h-3 text-[#FF5722] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
-                                <span>{{ $trainer['experience'] ?? 5 }}+ Tahun Jam Terbang</span>
+                                <span class="truncate">{{ $trainer['experience'] ?? 5 }}+ Thn</span>
                             </div>
 
-                            <!-- Bio -->
-                            <p class="text-xs text-[#565A66] leading-relaxed line-clamp-3 pt-0.5">
-                                {{ $trainer['bio'] ?? 'Berpengalaman mendampingi member mencapai target kebugaran dan kekuatan atletik secara optimal.' }}
-                            </p>
-
                             <!-- Ketersediaan Waktu -->
-                            <div class="mt-2.5 pt-2.5 border-t border-gray-200/80 space-y-1 text-[11px] text-[#565A66]">
-                                <div class="flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-[#FF5722] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <div class="mt-2 pt-2 border-t border-gray-200/80 space-y-0.5 text-[10px] text-[#565A66]">
+                                <div class="flex items-center gap-1">
+                                    <svg class="w-3 h-3 text-[#FF5722] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <circle cx="12" cy="12" r="10"/>
                                         <polyline points="12 6 12 12 16 14"/>
                                     </svg>
-                                    <span class="font-semibold text-[#16151A]">{{ $trainer['periods_label'] ?? 'Pagi – Malam' }}</span>
+                                    <span class="font-semibold text-[#16151A] truncate">{{ $trainer['periods_label'] ?? 'Pagi – Malam' }}</span>
                                 </div>
-                                <div class="flex items-center gap-1.5 text-gray-400">
-                                    <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <div class="flex items-center gap-1 text-gray-400">
+                                    <svg class="w-3 h-3 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
                                         <line x1="16" y1="2" x2="16" y2="6"/>
                                         <line x1="8" y1="2" x2="8" y2="6"/>
                                     </svg>
-                                    <span>{{ $trainer['days_label'] ?? 'Senin – Sabtu' }}</span>
+                                    <span class="truncate">{{ $trainer['days_label'] ?? 'Senin – Sabtu' }}</span>
                                 </div>
                             </div>
                         </div>
@@ -219,8 +214,8 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                     'trainer_id' => $trainer['id'],
                                     'sessions' => $sessionCount
                                 ]) }}"
-                               class="w-full py-2.5 px-4 rounded-xl font-bold font-poppins text-xs text-white bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] transition text-center shadow-md shadow-orange-500/20 block cursor-pointer">
-                                Pilih Pelatih &rarr;
+                               class="w-full py-2 px-2 rounded-xl font-bold font-poppins text-[11px] text-white bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] transition text-center shadow-sm shadow-orange-500/20 block cursor-pointer">
+                                Pilih Pelatih
                             </a>
                         </div>
                     </div>
@@ -238,7 +233,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
-            <h4 class="text-sm font-black font-poppins text-[#16151A]">Pelatih Tidak Ditemukan</h4>
+            <h4 class="text-sm font-extrabold font-poppins text-[#16151A]">Pelatih Tidak Ditemukan</h4>
             <p class="text-xs text-[#565A66]">
                 Tidak ada pelatih yang cocok dengan filter atau kata kunci "<span x-text="searchQuery" class="font-bold text-[#16151A]"></span>".
             </p>

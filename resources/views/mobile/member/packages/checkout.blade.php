@@ -11,26 +11,15 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         : $package->price;
     $uniqueCode = (int) ($uniqueCode ?? random_int(100, 999));
     $totalAmount = $effectivePrice + $uniqueCode;
-    $defaultBankId = $banks->first()?->id ?? 1;
+    $defaultBankId = $banks->first()?->id ?? '';
 
-    $facilities = is_array($package->facilities)
-        ? $package->facilities
-        : (is_string($package->facilities) ? json_decode($package->facilities, true) ?? [] : []);
-
-    if (empty($facilities)) {
-        $facilities = [
-            'Akses Penuh Area Gym & Cardio',
-            'Loker Harian & Kamar Bilas',
-            'Akses Check-in QR FitCore',
-        ];
-    }
     $limits = \App\Services\ImageUploadService::getUploadLimits();
 @endphp
 
 <x-layouts.mobile-app title="Checkout Paket - FitCore Athletic" active-tab="packages">
     <div x-data="{
         selectedBankId: '{{ $defaultBankId }}',
-        banks: {{ json_encode($banks) }},
+        banks: @js($banks),
         copied: false,
         get currentBank() {
             return this.banks.find(b => b.id == this.selectedBankId) || this.banks[0] || {};
@@ -54,7 +43,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 </svg>
                 <span class="text-xs font-semibold">Katalog Paket</span>
             </a>
-            <h1 class="text-sm font-black font-poppins text-[#16151A] tracking-wide">
+            <h1 class="text-sm font-extrabold font-poppins text-[#16151A] tracking-wide">
                 Detail Pembayaran
             </h1>
             <div class="w-8"></div>
@@ -87,10 +76,10 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-3">
             <div class="flex items-start justify-between">
                 <div>
-                    <span class="inline-flex px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-orange-50 text-[#FF5722] border border-orange-200 mb-1">
+                    <span class="inline-flex px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-orange-50 text-[#FF5722] border border-orange-200 mb-1">
                         {{ $package->tier ?? 'PAKET MEMBERSHIP' }}
                     </span>
-                    <h2 class="text-lg font-black font-poppins text-[#16151A]">
+                    <h2 class="text-lg font-extrabold font-poppins text-[#16151A]">
                         {{ $package->name }}
                     </h2>
                     <p class="text-xs text-[#565A66]">
@@ -99,7 +88,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 </div>
 
                 @if ($package->badge)
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FF5722] text-white shadow-xs">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FF5722] text-white shadow-xs">
                         {{ $package->badge }}
                     </span>
                 @endif
@@ -121,7 +110,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 <div class="pt-2 border-t border-[#E5E7EB] flex items-center justify-between font-bold">
                     <span class="text-xs text-[#16151A] uppercase tracking-wider">Total Transfer Tepat</span>
                     <div class="text-right">
-                        <span class="font-poppins font-black text-lg text-[#FF5722]">
+                        <span class="font-poppins font-extrabold text-lg text-[#FF5722]">
                             Rp {{ number_format($totalAmount, 0, ',', '.') }}
                         </span>
                     </div>
@@ -146,7 +135,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                             class="p-3 rounded-xl border text-left transition flex flex-col justify-between cursor-pointer"
                             :class="selectedBankId == '{{ $bank->id }}' ? 'border-[#FF5722] bg-orange-50/50 ring-2 ring-[#FF5722] text-[#16151A]' : 'border-[#E5E7EB] bg-white text-[#565A66] hover:border-gray-300 shadow-xs'">
                         <div class="flex items-center justify-between mb-1">
-                            <span class="font-poppins font-bold text-xs uppercase" x-text="'{{ $bank->name }}'">{{ $bank->name }}</span>
+                            <span class="font-poppins font-bold text-xs uppercase">{{ $bank->name }}</span>
                             <div class="w-3.5 h-3.5 rounded-full border flex items-center justify-center"
                                  :class="selectedBankId == '{{ $bank->id }}' ? 'border-[#FF5722] bg-[#FF5722]' : 'border-gray-300'">
                                 <div x-show="selectedBankId == '{{ $bank->id }}'" class="w-1.5 h-1.5 rounded-full bg-white"></div>
@@ -162,7 +151,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 <div class="flex items-center justify-between">
                     <div>
                         <span class="text-[10px] uppercase font-bold text-[#565A66] block">Nomor Rekening Tujuan</span>
-                        <span class="font-mono font-black text-base text-[#16151A] tracking-wider" x-text="currentBank.account_number">
+                        <span class="font-mono font-extrabold text-base text-[#16151A] tracking-wider" x-text="currentBank.account_number">
                             {{ $banks->first()?->account_number }}
                         </span>
                     </div>
@@ -201,6 +190,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
               })"
               x-on:submit="submitForm($event, $refs.proofInput)">
             @csrf
+            <input type="hidden" name="is_mobile" value="1">
             <input type="hidden" name="bank_id" :value="selectedBankId">
             <input type="hidden" name="unique_code" value="{{ $uniqueCode }}">
             <input type="hidden" name="payment_id" value="{{ $payment?->id ?? '' }}">
@@ -244,7 +234,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <template x-if="photoPreview">
                         <div class="space-y-2">
                             <img :src="photoPreview" alt="Preview Bukti Transfer" class="max-h-40 mx-auto rounded-lg shadow-sm border border-[#E5E7EB] object-contain">
-                            <span class="text-[10px] text-emerald-600 font-bold block" x-text="statusMessage || '✓ Gambar berhasil dipilih. Ketuk untuk mengganti.'">✓ Gambar berhasil dipilih. Ketuk untuk mengganti.</span>
+                            <span class="text-[10px] text-emerald-600 font-bold block" x-text="statusMessage || 'Gambar berhasil dipilih. Ketuk untuk mengganti.'">Gambar berhasil dipilih. Ketuk untuk mengganti.</span>
                         </div>
                     </template>
 

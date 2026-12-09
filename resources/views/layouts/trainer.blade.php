@@ -30,12 +30,12 @@
     @livewireStyles
 </head>
 
-<body class="font-sans antialiased bg-[#FAFAFA] text-gray-900">
+<body class="font-sans antialiased bg-[#F6F6F7] text-[#16151A]">
     <div x-data="{ sidebarOpen: false, showLogoutModal: false }" x-on:keydown.escape.window="showLogoutModal = false"
         class="min-h-screen flex">
         <!-- Mobile Backdrop Overlay -->
         <div x-cloak x-show="sidebarOpen" x-transition.opacity x-on:click="sidebarOpen = false"
-            class="fixed inset-0 z-40 bg-gray-900/50 backdrop-blur-xs lg:hidden" aria-hidden="true"></div>
+            class="fixed inset-0 z-40 bg-gray-900/50 backdrop-blur-sm lg:hidden" aria-hidden="true"></div>
 
         <!-- Left Sidebar -->
         <aside x-bind:class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
@@ -58,7 +58,7 @@
                 <nav class="space-y-1 px-3">
                     <!-- 1. Dashboard -->
                     <a href="{{ route('trainer.dashboard') }}"
-                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.dashboard') ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
+                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.dashboard') ? 'bg-[#FF5722] text-white shadow-sm' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
                         <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('trainer.dashboard') ? 'text-white' : 'text-[#565A66]' }}"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -69,7 +69,7 @@
 
                     <!-- 2. Jadwal Sesi PT -->
                     <a href="{{ route('trainer.sessions.index') }}"
-                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.sessions.*') ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
+                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.sessions.*') ? 'bg-[#FF5722] text-white shadow-sm' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
                         <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('trainer.sessions.*') ? 'text-white' : 'text-[#565A66]' }}"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -80,7 +80,7 @@
 
                     <!-- 3. Klien Saya -->
                     <a href="{{ route('trainer.clients.index') }}"
-                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.clients.*') ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
+                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.clients.*') ? 'bg-[#FF5722] text-white shadow-sm' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
                         <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('trainer.clients.*') ? 'text-white' : 'text-[#565A66]' }}"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -91,7 +91,7 @@
 
                     <!-- 4. Pendapatan / Komisi -->
                     <a href="{{ route('trainer.commissions.index') }}"
-                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.commissions.*') ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
+                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.commissions.*') ? 'bg-[#FF5722] text-white shadow-sm' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
                         <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('trainer.commissions.*') ? 'text-white' : 'text-[#565A66]' }}"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -99,23 +99,31 @@
                         </svg>
                         <span>Pendapatan / Komisi</span>
                     </a>
+
+                    <!-- 5. Kartu Trainer -->
+                    <a href="{{ route('trainer.card') }}"
+                        class="flex items-center gap-3.5 rounded-xl px-4 py-3 font-inter text-sm font-semibold transition duration-150 {{ request()->routeIs('trainer.card') ? 'bg-[#FF5722] text-white shadow-sm' : 'text-[#16151A] hover:bg-gray-50 hover:text-[#FF5722]' }}">
+                        <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('trainer.card') ? 'text-white' : 'text-[#565A66]' }}"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                        </svg>
+                        <span>Kartu Trainer</span>
+                    </a>
                 </nav>
             </div>
 
-            <!-- Bottom Footer (Bantuan & SOP) -->
-            <div class="p-4">
-                <div class="rounded-2xl bg-gray-50 p-2 space-y-1">
-                    <a href="#"
-                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-inter text-xs font-medium text-gray-600 transition hover:bg-white hover:text-gray-900 hover:shadow-xs">
-                        <svg class="h-4 w-4 shrink-0 text-gray-500" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10" />
-                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                            <line x1="12" y1="17" x2="12.01" y2="17" />
-                        </svg>
-                        <span>Bantuan & SOP</span>
-                    </a>
-                </div>
+            <!-- Bottom Sidebar: Keluar dari Akun -->
+            <div class="p-4 border-t border-[#E5E7EB]">
+                <button type="button" @click="showLogoutModal = true; sidebarOpen = false"
+                    class="w-full flex items-center gap-3 rounded-xl px-4 py-2.5 font-inter text-xs font-bold text-[#565A66] hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer">
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Keluar dari Akun</span>
+                </button>
             </div>
         </aside>
 
@@ -210,8 +218,6 @@
                     <p>© {{ date('Y') }} FitCore Athletic Gym Indonesia. Seluruh Hak Cipta Dilindungi.</p>
                     <div class="flex items-center gap-6">
                         <span class="text-gray-400">Personal Trainer Portal</span>
-                        <a href="#" class="hover:text-[#FF5722] transition">SOP Pelatih</a>
-                        <a href="#" class="hover:text-[#FF5722] transition">Bantuan</a>
                     </div>
                 </div>
             </footer>
@@ -219,36 +225,27 @@
 
         <!-- Logout Confirmation Modal -->
         <div x-cloak x-show="showLogoutModal" x-transition.opacity
-            class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 p-4 backdrop-blur-xs"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 p-4 backdrop-blur-sm"
             role="dialog" aria-modal="true" aria-labelledby="logout-modal-title"
             x-on:click.self="showLogoutModal = false">
             <div x-transition
-                class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-8 border-t-4 border-[#FF5722]">
-                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-[#FF5722]">
-                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M12 3.5 2.9 19.25a1.5 1.5 0 0 0 1.3 2.25h15.6a1.5 1.5 0 0 0 1.3-2.25L12 3.5Z"
-                            stroke-linejoin="round" />
-                        <path d="M12 9v5m0 3h.01" stroke-linecap="round" />
-                    </svg>
-                </div>
-
-                <div class="mt-5 text-center">
-                    <h2 id="logout-modal-title" class="font-poppins text-xl font-bold text-gray-900">Konfirmasi Keluar
-                    </h2>
-                    <p class="mt-2 font-inter text-sm leading-6 text-gray-500">
+                class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-[#E5E7EB] border-t-4 border-t-[#FF5722]">
+                <div>
+                    <h2 id="logout-modal-title" class="font-poppins text-lg font-extrabold text-[#16151A]">Konfirmasi Keluar</h2>
+                    <p class="mt-1.5 font-inter text-sm leading-relaxed text-[#565A66]">
                         Apakah Anda yakin ingin keluar dari sesi Trainer FitCore?
                     </p>
                 </div>
 
-                <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-center">
+                <div class="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
                     <button type="button" x-on:click="showLogoutModal = false"
-                        class="rounded-full bg-gray-100 px-5 py-2.5 font-inter text-sm font-semibold text-gray-600 transition hover:bg-gray-200 cursor-pointer">
+                        class="rounded-full border border-[#E5E7EB] bg-white px-5 py-2.5 font-inter text-xs font-bold text-[#565A66] transition hover:bg-gray-50 cursor-pointer">
                         Batal
                     </button>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
-                            class="w-full rounded-full bg-[#FF5722] px-5 py-2.5 font-inter text-sm font-semibold text-white transition hover:bg-[#E64A19] shadow-sm cursor-pointer">
+                            class="w-full rounded-full bg-[#FF5722] px-5 py-2.5 font-inter text-xs font-bold text-white transition hover:bg-[#E64A19] shadow-sm cursor-pointer">
                             Ya, Keluar
                         </button>
                     </form>

@@ -23,7 +23,7 @@
 
         @if($unreadCount > 0)
             <span
-                class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF5722] px-1 text-[10px] font-black text-white shadow-sm ring-2 {{ $isDark ? 'ring-[#0B0F17]' : 'ring-white' }}">
+                class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF5722] px-1 text-[10px] font-bold text-white shadow-sm ring-2 {{ $isDark ? 'ring-[#0B0F17]' : 'ring-white' }}">
                 {{ $unreadCount > 9 ? '9+' : $unreadCount }}
             </span>
         @endif
@@ -45,7 +45,7 @@
             'border-[#E5E7EB] bg-gray-50/70' => !$isDark,
         ])>
             <div class="flex items-center gap-2">
-                <span class="font-heading font-bold text-sm">Notifikasi</span>
+                <span class="font-poppins font-bold text-sm">Notifikasi</span>
                 @if($unreadCount > 0)
                     <span
                         class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-orange-50 text-[#FF5722] border border-orange-200">
@@ -72,7 +72,6 @@
             'border-gray-100 bg-orange-50/50' => !$isDark,
         ])>
             <div class="flex items-center gap-2">
-                <span class="inline-block w-2 h-2 rounded-full" :class="isSubscribed ? 'bg-emerald-500' : 'bg-amber-400'"></span>
                 <span @class(['text-slate-300' => $isDark, 'text-gray-600' => !$isDark]) x-text="isSubscribed ? 'Notifikasi HP aktif' : 'Notifikasi HP nonaktif'"></span>
             </div>
             <button type="button" @click="toggle()" :disabled="loading" class="font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50" :class="isSubscribed ? 'text-gray-400 hover:text-red-500' : 'text-[#FF5722] hover:text-[#E64A19]'">
@@ -82,7 +81,7 @@
         </div>
 
         <!-- Notification List -->
-        <div class="max-h-[65vh] sm:max-h-88 overflow-y-auto divide-y {{ $isDark ? 'divide-slate-800' : 'divide-gray-100' }}">
+        <div class="max-h-[65vh] sm:max-h-96 overflow-y-auto divide-y {{ $isDark ? 'divide-slate-800' : 'divide-gray-100' }}">
             @forelse($notifications as $notification)
                 @php
                     $isUnread = $notification->unread();
@@ -185,7 +184,7 @@
                         <!-- Unread Dot Indicator -->
                         @if($isUnread)
                             <div class="shrink-0 self-center">
-                                <span class="block w-2 h-2 rounded-full bg-[#FF5722]"></span>
+                                <span class="block h-2 w-2 rounded-full bg-[#FF5722]"></span>
                             </div>
                         @endif
                     </button>

@@ -32,18 +32,33 @@ class Index extends Component
 
     public function mount(): void
     {
+        if (Auth::id()) {
+            app(PtSessionService::class)->completePastConfirmedSessions(Auth::id());
+        }
+
         if (empty($this->date) && request()->has('date')) {
             $this->date = (string) request()->query('date');
         }
 
-        $this->date = $this->date ?: now()->toDateString();
+        $this->date = $this->date ?: now('Asia/Jakarta')->toDateString();
 
-        if (request()->has('mode') && in_array(request()->query('mode'), ['calendar', 'tasks'])) {
-            $this->mode = (string) request()->query('mode');
+        $explicitMode = request()->query('m', request()->query('mode'));
+        if (in_array($explicitMode, ['calendar', 'tasks'], true)) {
+            $this->mode = (string) $explicitMode;
         }
 
-        if (request()->has('tab') && in_array(request()->query('tab'), ['all', 'pending', 'confirmed', 'completed', 'cancelled'])) {
-            $this->taskStatusFilter = (string) request()->query('tab');
+        $tab = request()->query('tab');
+        if ($tab === 'today') {
+            $this->date = now('Asia/Jakarta')->toDateString();
+            $this->view = 'day';
+            $this->mode = $explicitMode === 'calendar' ? 'calendar' : 'tasks';
+        } elseif (in_array($tab, ['all', 'pending', 'confirmed', 'completed', 'cancelled'], true)) {
+            $this->taskStatusFilter = (string) $tab;
+            if (! $explicitMode) {
+                $this->mode = 'tasks';
+            }
+        } elseif (request()->has('status') && ! $explicitMode) {
+            $this->mode = 'tasks';
         }
 
         if ($this->view === 'daily') {
@@ -68,7 +83,7 @@ class Index extends Component
         try {
             Carbon::parse($value);
         } catch (\Exception $e) {
-            $this->date = now()->toDateString();
+            $this->date = now('Asia/Jakarta')->toDateString();
         }
     }
 
@@ -114,7 +129,7 @@ class Index extends Component
 
     public function goToToday(): void
     {
-        $this->date = now()->toDateString();
+        $this->date = now('Asia/Jakarta')->toDateString();
     }
 
     public function previousPeriod(): void
@@ -199,7 +214,7 @@ class Index extends Component
             $endDate = $carbon->copy()->endOfMonth()->toDateString();
         }
 
-        $query = PtSession::with(['member.memberProfile', 'quota'])
+        $query = PtSession::with(['member.memberProfile', 'quota.ptPackage', 'memberPtQuota.ptPackage'])
             ->where('trainer_id', Auth::id() ?? 1)
             ->whereBetween('session_date', [$startDate, $endDate]);
 
@@ -217,7 +232,7 @@ class Index extends Component
             ->orderBy('session_date', 'asc')
             ->orderBy('start_time', 'asc')
             ->get()
-            ->groupBy(fn ($session) => Carbon::parse($session->session_date)->format('D, M j'));
+            ->groupBy(fn ($session) => Carbon::parse($session->session_date)->locale('id')->translatedFormat('D, d M Y'));
     }
 
     #[Computed]
@@ -290,7 +305,7 @@ class Index extends Component
         $from = $startOfMonth->min($startOfWeek)->toDateString();
         $to = $endOfMonth->max($endOfWeek)->toDateString();
 
-        return PtSession::with(['member.memberProfile', 'quota'])
+        return PtSession::with(['member.memberProfile', 'quota.ptPackage', 'memberPtQuota.ptPackage'])
             ->where('trainer_id', Auth::id() ?? 1)
             ->whereBetween('session_date', [$from, $to])
             ->orderBy('start_time', 'asc')

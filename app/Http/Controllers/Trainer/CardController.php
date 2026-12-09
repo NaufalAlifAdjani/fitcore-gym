@@ -47,7 +47,11 @@ class CardController extends Controller
         $qrGenerateUrl = route('trainer.card.qr-token');
         $qrSvgUrl = route('trainer.card.qr-svg');
 
-        return view('trainer.card', compact(
+        $viewName = $request->routeIs('mobile.trainer.*')
+            ? 'mobile.trainer.card'
+            : 'trainer.card';
+
+        return view($viewName, compact(
             'user',
             'profile',
             'trainerCode',

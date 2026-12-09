@@ -8,12 +8,9 @@
     aria-modal="true"
     aria-labelledby="reject-payment-title"
 >
-    <section x-transition class="w-full max-w-lg rounded-[20px] bg-white p-6 shadow-2xl sm:p-8">
-        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600" aria-hidden="true">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </div>
-        <h2 id="reject-payment-title" class="mt-4 font-poppins text-xl font-bold text-[#16151A]">Tolak Pembayaran</h2>
-        <p class="mt-2 font-inter text-sm leading-6 text-[#565A66]">Pilih alasan cepat atau jelaskan alasan penolakan agar member dapat memperbaiki pembayaran.</p>
+    <section x-transition class="w-full max-w-lg rounded-2xl border border-[#E5E7EB] border-t-4 border-t-rose-600 bg-white p-6 shadow-2xl sm:p-8">
+        <h2 id="reject-payment-title" class="font-poppins text-xl font-extrabold text-[#16151A]">Tolak Pembayaran</h2>
+        <p class="mt-1.5 font-inter text-sm leading-6 text-[#565A66]">Pilih alasan cepat atau jelaskan alasan penolakan agar member dapat memperbaiki pembayaran.</p>
 
         <div class="mt-5 flex flex-wrap gap-2">
             @foreach (['Bukti Buram / Tidak Jelas', 'Nominal Transfer Kurang', 'Nama Rekening Beda'] as $reason)

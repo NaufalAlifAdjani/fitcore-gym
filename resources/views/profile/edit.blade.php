@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl sm:text-2xl text-[#16151A] leading-tight">
-            {{ __('Profile') }}
+        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-[#16151A] leading-tight">
+            Pengaturan Profil
         </h2>
     </x-slot>
 

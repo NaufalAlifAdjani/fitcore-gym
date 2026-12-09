@@ -11,12 +11,16 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         <!-- 1. Header Banner (Clean Light Theme) -->
         <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)] relative overflow-hidden">
             <div class="relative z-10">
-                <h1 class="font-poppins text-lg font-black text-[#16151A] tracking-tight">
+                <h1 class="font-poppins text-lg font-extrabold text-[#16151A] tracking-tight">
                     Pilih Paket <span class="text-[#FF5722]">Personal Trainer</span>
                 </h1>
                 <p class="text-xs text-[#565A66] mt-1 leading-relaxed">
                     Makin banyak sesi yang diambil, makin hemat harga per sesinya. Masa aktif paket PT maksimal sesuai sisa masa aktif membership Anda.
                 </p>
+                <div class="mt-2.5 inline-flex items-center gap-1.5 bg-orange-50 border border-orange-200 text-[#16151A] px-3 py-1 rounded-full">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#FF5722] text-white flex items-center justify-center text-[9px] font-bold">✓</span>
+                    <span class="text-[11px] font-bold text-[#16151A]">1 sesi = {{ (int) \App\Models\Setting::get('pt_session_duration', 60) }} menit</span>
+                </div>
             </div>
             <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#FF5722]/5 blur-xl pointer-events-none"></div>
         </div>
@@ -37,7 +41,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 $coachFirstName = explode(' ', trim(str_replace('Coach ', '', $currentTrainer->name)))[0];
                 $cPhotoCurrent = file_exists(public_path("images/trainers/coach-" . strtolower($coachFirstName) . ".jpg"))
                     ? asset("images/trainers/coach-" . strtolower($coachFirstName) . ".jpg")
-                    : ($currentTrainer->trainerProfile?->photo_path ? asset('storage/'.$currentTrainer->trainerProfile->photo_path) : ($currentTrainer->avatar_url ?? null));
+                    : $currentTrainer->avatar_url;
             @endphp
             <div class="p-3.5 bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-2xl shadow-xs space-y-2.5">
                 <div class="flex items-center gap-3">
@@ -45,17 +49,17 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         @if($cPhotoCurrent)
                             <img src="{{ $cPhotoCurrent }}" class="w-full h-full object-cover" alt="{{ $currentTrainer->name }}">
                         @else
-                            <div class="w-full h-full flex items-center justify-center text-white font-black text-xs bg-[#FF5722]">
+                            <div class="w-full h-full flex items-center justify-center text-white font-extrabold text-xs bg-[#FF5722]">
                                 {{ substr($coachFirstName, 0, 1) }}
                             </div>
                         @endif
                     </div>
                     <div class="flex-1 min-w-0">
-                        <span class="inline-block text-[9px] font-black uppercase tracking-wider bg-[#FF5722] text-white px-2 py-0.5 rounded-full">
+                        <span class="inline-block text-[9px] font-bold uppercase tracking-wider bg-[#FF5722] text-white px-2 py-0.5 rounded-full">
                             Pelatih Anda
                         </span>
                         <h3 class="font-extrabold text-xs text-[#16151A] truncate mt-0.5">{{ $currentTrainer->name }}</h3>
-                        <p class="text-[10px] text-[#565A66] truncate">Lanjut sesi baru bersama Coach {{ $coachFirstName }}</p>
+                        <p class="text-[10px] text-[#565A66] truncate">Lanjut sesi baru bersama {{ $currentTrainer->name }}</p>
                     </div>
                 </div>
             </div>
@@ -75,7 +79,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         </p>
                     </div>
                 </div>
-                <a href="{{ route('mobile.member.pt-sessions.index') }}" class="block w-full py-2 bg-[#16151A] hover:bg-[#FF5722] text-white text-center font-bold text-xs rounded-xl shadow-xs transition">
+                <a href="{{ route('mobile.member.pt-sessions.index') }}" class="block w-full py-2 bg-white hover:bg-[#FF5722] text-[#16151A] hover:text-white border border-[#E5E7EB] hover:border-[#FF5722] text-center font-bold text-xs rounded-xl shadow-xs transition">
                     Lihat Jadwal Latihan
                 </a>
             </div>
@@ -108,7 +112,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <div>
                         <h4 class="font-extrabold text-xs text-[#16151A]">Sisa Masa Aktif Tidak Mencukupi</h4>
                         <p class="text-[11px] text-[#565A66] mt-0.5 leading-relaxed">
-                            Sisa masa aktif membership Anda ({{ $remainingDays }} hari{{ $effectiveEndDate ? ', s.d. '.$effectiveEndDate->translatedFormat('d M Y') : '' }}) kurang dari masa aktif paket PT yang tersedia. Perpanjang atau upgrade membership terlebih dahulu.
+                            Sisa masa aktif membership Anda ({{ $remainingDays }} hari{{ $effectiveEndDate ? ', s.d. '.$effectiveEndDate->locale('id')->translatedFormat('d M Y') : '' }}) kurang dari masa aktif paket PT yang tersedia. Perpanjang atau upgrade membership terlebih dahulu.
                         </p>
                     </div>
                 </div>
@@ -120,13 +124,12 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-[11px] text-emerald-900 space-y-1 shadow-xs">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                         <span class="font-bold truncate">Membership Aktif: {{ $activeMembership->package->name ?? 'Member' }}</span>
                     </div>
                     <span class="font-extrabold text-emerald-800 shrink-0">Sisa {{ $remainingDays }} Hari</span>
                 </div>
                 <div class="flex items-center justify-between text-[10px] text-emerald-800/80 pl-4">
-                    <span>{{ $effectiveEndDate ? 'Berlaku s.d. '.$effectiveEndDate->translatedFormat('d M Y') : '' }}</span>
+                    <span>{{ $effectiveEndDate ? 'Berlaku s.d. '.$effectiveEndDate->locale('id')->translatedFormat('d M Y') : '' }}</span>
                     <a href="{{ route('mobile.member.packages') }}" class="font-bold text-[#FF5722] hover:underline">Perpanjang</a>
                 </div>
             </div>
@@ -159,7 +162,6 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         $sessions = (int) ($pkg->pt_session_count ?? 1);
                         $validityDays = max(1, (int) $pkg->validity_days);
                         $price = (float) $pkg->price;
-                        $originalPrice = round($price * 1.25);
                         $perSession = round($price / max(1, $sessions));
                         $isPopular = ($sessions === 16);
                         $status = $packageStatuses[$pkg->id] ?? ['eligible' => false, 'reason_type' => null, 'reason' => null];
@@ -179,8 +181,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                 <span>Terkunci</span>
                             </div>
                         @elseif($isPopular)
-                            <div class="absolute -top-2.5 right-2.5 bg-gradient-to-r from-[#FF5722] to-[#FFB703] text-white text-[9px] font-black tracking-wider uppercase px-2.5 py-0.5 rounded-full shadow-sm shadow-[#FF5722]/30 inline-flex items-center gap-1 whitespace-nowrap">
-                                <span>🔥</span>
+                            <div class="absolute -top-2.5 right-2.5 bg-[#FF5722] text-white text-[9px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full shadow-sm shadow-[#FF5722]/30 inline-flex items-center whitespace-nowrap">
                                 <span>Paling Populer</span>
                             </div>
                         @endif
@@ -188,13 +189,8 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         <div>
                             {{-- Jumlah Sesi --}}
                             <div class="flex items-baseline mt-1">
-                                <span class="text-3xl font-black font-poppins tracking-tight {{ $isEligible ? 'text-[#FF5722]' : 'text-gray-400' }}">
+                                <span class="text-3xl font-extrabold font-poppins tracking-tight {{ $isEligible ? 'text-[#FF5722]' : 'text-gray-400' }}">
                                     {{ $sessions }}
-                                </span>
-                                <span class="text-sm font-bold ml-1 {{ $isEligible ? 'text-[#FF5722]' : 'text-gray-400' }}">
-                                    Sesi
-                                </span>
-                            </div>
                                 </span>
                                 <span class="text-sm font-bold ml-1 {{ $isEligible ? 'text-[#FF5722]' : 'text-gray-400' }}">
                                     Sesi
@@ -216,19 +212,17 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                 @endif
                             </div>
 
-                            {{-- Total Harga & Coret --}}
+                            {{-- Total Harga Resmi --}}
                             <div class="mt-3 pt-2.5 border-t border-[#E5E7EB]">
-                                <div class="text-xs font-black text-[#16151A]">
+                                <span class="text-[9px] font-semibold text-[#565A66] block">Total Paket</span>
+                                <div class="font-poppins text-xs font-extrabold text-[#16151A] mt-0.5">
                                     Rp {{ number_format($price, 0, ',', '.') }}
-                                </div>
-                                <div class="text-[10px] text-[#565A66]/60 line-through">
-                                    Rp {{ number_format($originalPrice, 0, ',', '.') }}
                                 </div>
                             </div>
 
                             {{-- Harga Per Sesi --}}
                             <div class="mt-2 p-2 bg-[#F6F6F7] rounded-xl border border-[#E5E7EB]/80 text-center">
-                                <span class="text-xs font-black text-[#16151A] block">
+                                <span class="font-poppins text-xs font-extrabold text-[#16151A] block">
                                     Rp {{ number_format($perSession, 0, ',', '.') }}
                                 </span>
                                 <span class="text-[9px] text-[#565A66] font-medium block">
@@ -243,7 +237,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                 @if(isset($currentTrainer) && $currentTrainer)
                                     <a href="{{ route('mobile.member.pt-packages.checkout', ['package_id' => $pkg->id, 'trainer_id' => $currentTrainer->id]) }}"
                                        class="w-full py-2.5 px-2 rounded-xl text-center font-bold text-xs leading-snug block transition active:scale-95 shadow-xs bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-[#FF5722]/20">
-                                        Lanjut dengan {{ $currentTrainer->name }} &rarr;
+                                        Lanjut dengan {{ $currentTrainer->name }}
                                     </a>
                                     <a href="{{ route('mobile.member.pt-packages.select-trainer', ['package_id' => $pkg->id, 'sessions' => $sessions]) }}"
                                        class="mt-1.5 text-center block text-[10px] font-bold text-[#565A66] hover:text-[#FF5722] transition">
@@ -251,7 +245,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                     </a>
                                 @else
                                     <a href="{{ route('mobile.member.pt-packages.select-trainer', ['package_id' => $pkg->id, 'sessions' => $sessions]) }}"
-                                       class="w-full py-2.5 px-2.5 rounded-xl text-center font-bold text-xs leading-snug block transition active:scale-95 shadow-xs {{ $isPopular ? 'bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-[#FF5722]/20' : 'bg-[#16151A] hover:bg-[#FF5722] text-white' }}">
+                                       class="w-full py-2.5 px-2.5 rounded-xl text-center font-bold text-xs leading-snug block transition active:scale-95 shadow-xs {{ $isPopular ? 'bg-[#FF5722] hover:bg-[#E64A19] text-white shadow-[#FF5722]/20' : 'bg-[#F6F6F7] hover:bg-[#FF5722] text-[#16151A] hover:text-white border border-[#E5E7EB] hover:border-[#FF5722]' }}">
                                         {{ $userQuota ? 'Beli Sesi Tambahan' : ($isPopular ? 'Paket Terpilih' : 'Pilih Paket') }}
                                     </a>
                                 @endif
@@ -266,7 +260,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                     </button>
                                     <a href="{{ route('mobile.member.pt-sessions.index') }}"
                                        class="block text-center text-[10px] font-bold text-[#FF5722] hover:underline leading-snug">
-                                        Lihat Jadwal Latihan &rarr;
+                                        Lihat Jadwal Latihan
                                     </a>
                                 </div>
                             @else
@@ -284,7 +278,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                     </button>
                                     <a href="{{ route('mobile.member.packages') }}"
                                        class="block text-center text-[10px] font-bold text-[#FF5722] hover:underline leading-snug">
-                                        {{ ! $activeMembership ? 'Beli Membership' : 'Perpanjang / Upgrade Membership' }} &rarr;
+                                        {{ ! $activeMembership ? 'Beli Membership' : 'Perpanjang / Upgrade Membership' }}
                                     </a>
                                 </div>
                             @endif
@@ -301,11 +295,11 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             </div>
         @endif
 
-        <!-- 6. Info Garansi & Layanan -->
+        <!-- 6. Info Layanan -->
         <div class="p-4 bg-white border border-[#E5E7EB] rounded-2xl shadow-xs space-y-2 text-center">
-            <span class="text-xs font-bold text-[#16151A] block">Keunggulan Sesi Personal Trainer</span>
+            <span class="font-poppins text-xs font-bold text-[#16151A] block">Keunggulan Sesi Personal Trainer</span>
             <p class="text-[11px] text-[#565A66] leading-relaxed">
-                Seluruh pelatih FitCore tersertifikasi internasional (NASM, CSCS). Program latihan dipersonalisasi sesuai postur, biomekanika, dan target kekuatan Anda.
+                Pendampingan latihan privat 1-on-1 bersama pelatih FitCore dengan program yang disesuaikan target kekuatan, kebugaran, dan jadwal Anda.
             </p>
         </div>
 

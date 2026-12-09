@@ -1,15 +1,27 @@
-<x-app-layout>
+@php
+    $resolvedDuration = $sessionDuration ?? (int) \App\Models\Setting::get('pt_session_duration', config('pt_booking.session_duration_minutes', 60));
+@endphp
+
+<x-member-layout title="Pilih Jadwal Sesi PT - FitCore Athletic" active-nav="booking">
     <div x-data="ptBooking({
-        trainerId: {{ $trainer->id ?? 1 }},
-        initialDate: '{{ now()->addDay()->toDateString() }}',
+        trainerId: {{ $trainer?->id ?? 'null' }},
+        initialDate: '{{ now('Asia/Jakarta')->addDay()->toDateString() }}',
+        durationMinutes: {{ $resolvedDuration }},
         slotsUrl: '{{ route('pt-sessions.slots') }}',
         availabilityUrl: '{{ route('pt-sessions.availability') }}'
     })" class="py-8 sm:py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
+            <div class="flex items-center justify-end">
+                <a href="{{ route('pt-sessions.index') }}"
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-[#16151A] border border-[#E5E7EB] text-xs font-semibold shadow-xs transition-colors">
+                    Kembali ke Daftar Sesi
+                </a>
+            </div>
+
             <!-- Page Title Card -->
             <div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-sm">
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#16151A] font-heading tracking-tight">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#16151A] font-poppins tracking-tight">
                     Pilih Jadwal & Jam Sesi Personal Trainer
                 </h1>
                 <p class="text-sm text-[#565A66] mt-1.5 leading-relaxed">
@@ -49,7 +61,7 @@
                             <!-- Today Button -->
                             <button type="button" @click="goToToday()"
                                 class="px-4 py-1.5 text-xs font-semibold text-[#16151A] bg-white border border-[#E5E7EB] rounded-full hover:border-[#FF5722] hover:text-[#FF5722] active:bg-gray-100 transition shadow-2xs cursor-pointer">
-                                Today
+                                Hari Ini
                             </button>
 
                             <!-- Navigation with Month Title between Prev and Next -->
@@ -57,7 +69,7 @@
                                 <!-- Prev Arrow -->
                                 <button type="button" @click="prevMonth()"
                                     class="w-8 h-8 flex items-center justify-center rounded-full text-[#565A66] hover:text-[#16151A] hover:bg-gray-100 active:bg-gray-200 transition cursor-pointer"
-                                    aria-label="Previous month">
+                                    aria-label="Bulan sebelumnya">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M15 19l-7-7 7-7" />
@@ -65,15 +77,15 @@
                                 </button>
 
                                 <!-- Month Title (di tengah tombol next dan previous) -->
-                                <h2 class="text-base sm:text-xl font-bold text-[#16151A] tracking-tight font-['Poppins'] px-1.5 text-center min-w-[130px]"
+                                <h2 class="text-base sm:text-xl font-bold text-[#16151A] tracking-tight font-poppins px-1.5 text-center min-w-[130px]"
                                     x-text="currentMonthYear">
-                                    Oktober 2026
+                                    Bulan Tahun
                                 </h2>
 
                                 <!-- Next Arrow -->
                                 <button type="button" @click="nextMonth()"
                                     class="w-8 h-8 flex items-center justify-center rounded-full text-[#565A66] hover:text-[#16151A] hover:bg-gray-100 active:bg-gray-200 transition cursor-pointer"
-                                    aria-label="Next month">
+                                    aria-label="Bulan berikutnya">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M9 5l7 7-7 7" />
@@ -84,9 +96,9 @@
 
                         <!-- Tampilan Kalender Bulan -->
                         <div class="rounded-2xl border border-[#E5E7EB] overflow-hidden bg-white">
-                            <!-- Day Names Header Row (SUN, MON, TUE, WED, THU, FRI, SAT) -->
+                            <!-- Day Names Header Row (MIN, SEN, SEL, RAB, KAM, JUM, SAB) -->
                             <div class="grid grid-cols-7 border-b border-[#E5E7EB] bg-white text-center">
-                                <template x-for="header in ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']"
+                                <template x-for="header in ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB']"
                                     :key="header">
                                     <div class="text-[11px] font-semibold text-[#565A66] uppercase tracking-wider py-2.5"
                                         x-text="header"></div>
@@ -146,7 +158,7 @@
                         <div
                             class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5E7EB]">
                             <div>
-                                <h2 class="text-base font-bold text-[#16151A] font-heading">
+                                <h2 class="text-base font-bold text-[#16151A] font-poppins">
                                     Pilih Jam Sesi
                                 </h2>
                                 <p class="text-xs text-[#565A66] mt-0.5">
@@ -179,10 +191,10 @@
                         <!-- Slots Grid -->
                         <div x-show="!isLoadingSlots" class="space-y-6">
 
-                            <!-- Periode 1: Pagi (07:00 - 11:00) -->
+                            <!-- Periode 1: Pagi (06:00 - 11:00) -->
                             <div class="space-y-3">
                                 <h3 class="text-xs font-bold text-[#16151A]">
-                                    Sesi Pagi (07:00 - 11:00)
+                                    Sesi Pagi (06:00 - 11:00)
                                 </h3>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     <template x-for="slot in slots.morning" :key="slot.time">
@@ -201,16 +213,25 @@
                                                     }"
                                                 class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
                                 </div>
                             </div>
 
-                            <!-- Periode 2: Siang & Sore (13:00 - 17:00) -->
+                            <!-- Periode 2: Siang & Sore (12:00 - 16:00) -->
                             <div class="space-y-3">
                                 <h3 class="text-xs font-bold text-[#16151A]">
-                                    Sesi Siang & Sore (13:00 - 17:00)
+                                    Sesi Siang & Sore (12:00 - 16:00)
                                 </h3>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     <template x-for="slot in slots.afternoon" :key="slot.time">
@@ -228,16 +249,25 @@
                                                     }"
                                                 class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
                                 </div>
                             </div>
 
-                            <!-- Periode 3: Malam (18:00 - 22:00) -->
+                            <!-- Periode 3: Malam (17:00 - 21:00) -->
                             <div class="space-y-3">
                                 <h3 class="text-xs font-bold text-[#16151A]">
-                                    Sesi Malam (18:00 - 22:00)
+                                    Sesi Malam (17:00 - 21:00)
                                 </h3>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     <template x-for="slot in slots.evening" :key="slot.time">
@@ -255,6 +285,15 @@
                                                     }"
                                                 class="w-full flex flex-col items-center justify-center p-3.5 rounded-2xl transition-all duration-150 cursor-pointer">
                                                 <span class="text-sm font-bold" x-text="slot.time"></span>
+                                                <template x-if="slot.status === 'booked'">
+                                                    <span class="text-[10px] font-medium text-rose-500 mt-0.5">Penuh</span>
+                                                </template>
+                                                <template x-if="slot.status === 'passed'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Lewat</span>
+                                                </template>
+                                                <template x-if="slot.status === 'off'">
+                                                    <span class="text-[10px] font-medium text-zinc-400 mt-0.5">Di Luar Shift</span>
+                                                </template>
                                             </button>
                                         </div>
                                     </template>
@@ -277,7 +316,7 @@
                         </div>
 
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-base font-extrabold text-[#16151A] font-heading">
+                            <h3 class="text-base font-extrabold text-[#16151A] font-poppins">
                                 Ringkasan Booking
                             </h3>
                         </div>
@@ -288,7 +327,7 @@
                                 <div>
                                     <div class="text-[#565A66] text-[11px]">Personal Trainer</div>
                                     <div class="font-bold text-[#16151A] text-xs mt-0.5">
-                                        {{ $trainer?->name ?? 'Coach Rama Prasetya' }}
+                                        {{ $trainer?->name ?? 'Belum ada pelatih' }}
                                     </div>
                                 </div>
                             </div>
@@ -307,7 +346,7 @@
                                 <div>
                                     <div class="text-[#565A66] text-[11px]">Jam Sesi</div>
                                     <div class="font-bold text-[#FF5722] text-xs mt-0.5"
-                                        x-text="selectedSlot ? (selectedSlot + ' - ' + endSlotTime + ' WIB (60 Menit)') : 'Pilih slot jam'">
+                                        x-text="selectedSlot ? (selectedSlot + ' - ' + endSlotTime + ' WIB (' + durationMinutes + ' Menit)') : 'Pilih slot jam'">
                                     </div>
                                 </div>
                             </div>
@@ -339,11 +378,20 @@
                         @endif
 
                         <!-- Form Submit -->
-                        <form method="POST" action="{{ route('pt-sessions.store') }}" class="pt-2">
+                        <form method="POST" action="{{ route('pt-sessions.store') }}" class="pt-2 space-y-4">
                             @csrf
                             <input type="hidden" name="trainer_id" :value="trainerId">
                             <input type="hidden" name="session_date" :value="selectedDate">
                             <input type="hidden" name="start_time" :value="selectedSlot">
+
+                            <div class="space-y-1.5">
+                                <label for="notes" class="block text-xs font-bold text-[#16151A]">
+                                    Catatan untuk Pelatih <span class="text-[#565A66] font-normal">(Opsional)</span>
+                                </label>
+                                <textarea id="notes" name="notes" rows="2"
+                                    placeholder="Contoh: Fokus latihan teknik dasar dan mobilitas bahu..."
+                                    class="w-full p-3 rounded-2xl bg-white border border-[#E5E7EB] text-xs text-[#16151A] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5722] shadow-xs">{{ old('notes') }}</textarea>
+                            </div>
 
                             <button type="submit"
                                 :disabled="!selectedDate || !selectedSlot || {{ $canBookSession ? 'false' : 'true' }}"
@@ -353,67 +401,10 @@
                                     }"
                                 class="w-full py-3.5 rounded-full font-bold uppercase tracking-wider text-xs transition-all duration-200 flex items-center justify-center gap-2">
                                 <span>Konfirmasi Booking Sesi</span>
-                                <span>&rarr;</span>
                             </button>
                         </form>
                     </div>
 
-                </div>
-            </div>
-
-            <!-- Modal Booking Berhasil Diajukan -->
-            <div x-show="showSuccessModal" x-transition:enter="transition ease-out duration-300"
-                x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-                x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100"
-                x-transition:leave-end="opacity-0"
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
-                style="display: none;">
-
-                <div @click.away="showSuccessModal = false" x-transition:enter="transition ease-out duration-300"
-                    x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
-                    class="max-w-md w-full bg-white border border-gray-200 rounded-3xl p-8 relative text-center space-y-5 shadow-2xl">
-
-                    <!-- Close Button -->
-                    <button type="button" @click="window.location.href = '{{ route('pt-sessions.index') }}'"
-                        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 text-zinc-700 flex items-center justify-center font-bold text-sm hover:bg-gray-200 transition-colors">
-                        ✕
-                    </button>
-
-                    <!-- Amber Clock/Check Icon with Glow -->
-                    <div
-                        class="w-16 h-16 rounded-full bg-amber-500 text-white flex items-center justify-center mx-auto shadow-xl shadow-amber-500/30">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
-
-                    <!-- Status Pill Badge -->
-                    <div>
-                        <span
-                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-50 border border-amber-200 text-amber-700">
-                            STATUS: MENUNGGU KONFIRMASI PT
-                        </span>
-                    </div>
-
-                    <!-- Modal Title -->
-                    <h3 class="text-2xl font-black text-zinc-900 font-heading">
-                        Booking Berhasil <span class="text-[#FF5722]">Diajukan!</span>
-                    </h3>
-
-                    <!-- Subtext -->
-                    <p class="text-xs text-gray-500 leading-relaxed max-w-xs mx-auto">
-                        Permintaan booking sesi privat Anda telah terkirim. Status saat ini menunggu konfirmasi dari
-                        Personal Trainer Anda.
-                    </p>
-
-                    <!-- Action Button -->
-                    <div class="pt-2">
-                        <a href="{{ route('pt-sessions.index') }}"
-                            class="inline-block w-full py-3.5 rounded-full bg-[#FF5722] hover:bg-[#E64A19] shadow-lg shadow-orange-500/25 text-white font-bold text-xs uppercase tracking-wider transition-colors">
-                            Lihat di Riwayat Sesi
-                        </a>
-                    </div>
                 </div>
             </div>
 
@@ -442,6 +433,7 @@
             return {
                 trainerId: config.trainerId,
                 selectedDate: config.initialDate,
+                durationMinutes: Number(config.durationMinutes || 60),
                 selectedSlot: '',
                 isLoadingSlots: false,
                 calendarView: 'month',
@@ -453,7 +445,6 @@
                 formattedSelectedDate: '',
                 endSlotTime: '',
                 currentMonthYear: '',
-                showSuccessModal: false,
 
                 async init() {
                     this.generateMonthGrid();
@@ -502,7 +493,7 @@
                 },
 
                 async fetchMonthAvailability() {
-                    if (!this.monthDays.length) return;
+                    if (!this.monthDays.length || !this.trainerId) return;
                     const startDateStr = this.monthDays[0].date;
                     try {
                         const url = `${config.availabilityUrl}?trainer_id=${this.trainerId}&start_date=${startDateStr}&days=42`;
@@ -541,6 +532,7 @@
                 },
 
                 async fetchAvailability(startDate) {
+                    if (!this.trainerId) return;
                     const dateToUse = startDate || config.initialDate;
                     try {
                         const url = `${config.availabilityUrl}?trainer_id=${this.trainerId}&start_date=${dateToUse}&days=7`;
@@ -555,7 +547,7 @@
                 },
 
                 async fetchSlots(date) {
-                    if (!date) return;
+                    if (!date || !this.trainerId) return;
                     this.isLoadingSlots = true;
                     try {
                         const url = `${config.slotsUrl}?trainer_id=${this.trainerId}&date=${date}`;
@@ -564,6 +556,13 @@
                             const data = await res.json();
                             this.formattedSelectedDate = data.formatted_date || date;
                             this.slots = data.groups || { morning: [], afternoon: [], evening: [] };
+
+                            const allSlots = [...(this.slots.morning || []), ...(this.slots.afternoon || []), ...(this.slots.evening || [])];
+                            const activeStillValid = allSlots.some(s => s.time === this.selectedSlot && s.status === 'available');
+                            if (!activeStillValid) {
+                                this.selectedSlot = '';
+                                this.endSlotTime = '';
+                            }
                         }
                     } catch (e) {
                         console.error('Failed fetching slots', e);
@@ -582,10 +581,12 @@
                 selectSlot(time) {
                     this.selectedSlot = time;
                     const [h, m] = time.split(':').map(Number);
-                    const endH = String((h + 1) % 24).padStart(2, '0');
-                    this.endSlotTime = `${endH}:${String(m).padStart(2, '0')}`;
+                    const totalMinutes = (h * 60 + m + this.durationMinutes) % (24 * 60);
+                    const endH = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+                    const endM = String(totalMinutes % 60).padStart(2, '0');
+                    this.endSlotTime = `${endH}:${endM}`;
                 }
             };
         }
     </script>
-</x-app-layout>
+</x-member-layout>

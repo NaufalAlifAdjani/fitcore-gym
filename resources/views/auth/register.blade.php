@@ -1,16 +1,16 @@
 <x-guest-layout>
     <!-- Judul & Subjudul Form -->
     <div class="mb-6">
-        <h2 class="text-3xl sm:text-4xl font-black text-gray-950 leading-tight">
-            Daftar Membership FITCORE GYM
+        <h2 class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tracking-tight leading-tight">
+            Daftar Membership FITCORE ATHLETIC
         </h2>
         <p class="text-gray-500 text-xs sm:text-sm mt-1.5">
-            Mulai gaya hidup sehatmu sekarang dengan penawaran membership eksklusif.
+            Buat akun member untuk memilih paket membership, check-in QR Pass, dan menjadwalkan sesi PT.
         </p>
     </div>
 
     <!-- Form Registrasi -->
-    <form method="POST" action="{{ route('register') }}" class="space-y-4" x-data="{ password: '' }">
+    <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
 
         <!-- 1. Nama Lengkap -->
@@ -80,7 +80,6 @@
                     id="password" 
                     :type="showPassword ? 'text' : 'password'" 
                     name="password" 
-                    x-model="password"
                     placeholder="Masukkan kata sandi (min. 8 karakter)" 
                     required 
                     class="w-full pl-4 pr-11 py-3 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5722] focus:border-transparent transition" 
@@ -97,26 +96,68 @@
                     </svg>
                 </button>
             </div>
-            <!-- Sinkronisasi tersembunyi agar validasi bawaan Laravel otomatis terpenuhi -->
-            <input type="hidden" name="password_confirmation" :value="password">
             <x-input-error :messages="$errors->get('password')" class="mt-1" />
         </div>
 
-        <!-- 5. Checkbox Kebijakan Privasi -->
-        <div class="pt-2">
-            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-gray-700">
+        <!-- 4b. Konfirmasi Kata Sandi -->
+        <div class="space-y-1" x-data="{ showPasswordConfirm: false }">
+            <label for="password_confirmation" class="block text-xs font-bold text-gray-900">
+                <span class="text-[#FF5722]">*</span> Konfirmasi Kata Sandi
+            </label>
+            <div class="relative flex items-center">
                 <input 
-                    type="checkbox" 
-                    name="terms" 
+                    id="password_confirmation" 
+                    :type="showPasswordConfirm ? 'text' : 'password'" 
+                    name="password_confirmation" 
+                    placeholder="Ulangi kata sandi Anda" 
                     required 
-                    class="w-4 h-4 mt-0.5 rounded border-gray-300 text-[#FF5722] focus:ring-[#FF5722]" 
+                    class="w-full pl-4 pr-11 py-3 bg-white border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF5722] focus:border-transparent transition" 
+                />
+                <button type="button" @click="showPasswordConfirm = !showPasswordConfirm"
+                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none cursor-pointer"
+                    title="Tampilkan / Sembunyikan Konfirmasi Kata Sandi">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" x-show="!showPasswordConfirm">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" x-show="showPasswordConfirm" x-cloak>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                    </svg>
+                </button>
+            </div>
+            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1" />
+        </div>
+
+        <!-- 5. Checkbox Kebijakan Privasi -->
+        <div class="pt-2" x-data="{ showPrivacy: false }">
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-gray-700">
+                <input
+                    type="checkbox"
+                    name="terms"
+                    required
+                    class="w-4 h-4 mt-0.5 rounded border-gray-300 text-[#FF5722] focus:ring-[#FF5722]"
                 />
                 <span>
-                    <span class="text-[#FF5722] font-bold">*</span> Saya sudah baca dan setuju dengan 
-                    <a href="#" class="text-[#FF5722] font-semibold hover:underline">kebijakan data privasi</a>.
+                    <span class="text-[#FF5722] font-bold">*</span> Saya sudah baca dan setuju dengan
+                    <button type="button" @click.prevent="showPrivacy = true" class="text-[#FF5722] font-semibold hover:underline cursor-pointer">kebijakan data privasi</button>.
                 </span>
             </label>
             <x-input-error :messages="$errors->get('terms')" class="mt-1" />
+
+            <div x-cloak x-show="showPrivacy" x-transition.opacity @click.self="showPrivacy = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true">
+                <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[#E5E7EB] space-y-3">
+                    <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-2.5">
+                        <h3 class="font-poppins font-bold text-sm text-[#16151A]">Kebijakan Data Privasi FitCore</h3>
+                        <button type="button" @click="showPrivacy = false" class="text-[#565A66] hover:text-[#16151A]" aria-label="Tutup">&times;</button>
+                    </div>
+                    <p class="text-xs text-[#565A66] leading-relaxed">
+                        Data nama, nomor WhatsApp, dan email digunakan khusus untuk verifikasi akun member, akses QR check-in studio, serta notifikasi pembayaran dan jadwal Personal Trainer.
+                    </p>
+                    <div class="flex justify-end">
+                        <button type="button" @click="showPrivacy = false" class="px-4 py-1.5 rounded-full bg-[#FF5722] text-white text-xs font-bold">Mengerti</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- 6. Tombol Submit (Daftar sekarang) -->

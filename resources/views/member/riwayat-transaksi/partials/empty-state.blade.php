@@ -25,7 +25,7 @@
         @if ($currentSearch || ($currentStatus && $currentStatus !== 'all') || ($currentYear && $currentYear !== 'all'))
             <a
                 href="{{ route('member.riwayat-transaksi.index') }}"
-                class="rounded-full bg-[#16151A] hover:bg-black text-white px-6 py-2.5 font-inter text-xs font-semibold shadow-sm transition cursor-pointer"
+                class="rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white px-6 py-2.5 font-inter text-xs font-semibold shadow-sm transition cursor-pointer"
             >
                 Reset Filter
             </a>

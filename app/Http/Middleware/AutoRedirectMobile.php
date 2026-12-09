@@ -80,6 +80,10 @@ class AutoRedirectMobile
                 return redirect()->route('mobile.landing.packages');
             }
 
+            if ($request->is('pt-pricing')) {
+                return redirect()->route('mobile.landing.pt-pricing', $query);
+            }
+
             if ($request->is('trainers')) {
                 return redirect()->route('mobile.landing.trainers');
             }
@@ -104,12 +108,20 @@ class AutoRedirectMobile
                 return redirect()->route('mobile.trainer.sessions.index');
             }
 
+            if (preg_match('#^trainer/klien-saya/(\d+)$#', $request->path(), $matches)) {
+                return redirect()->route('mobile.trainer.clients.show', array_merge(['member' => $matches[1]], $query));
+            }
+
             if ($request->is('trainer/klien-saya') || $request->is('trainer/clients*')) {
-                return redirect()->route('mobile.trainer.clients.index');
+                return redirect()->route('mobile.trainer.clients.index', $query);
             }
 
             if ($request->is('trainer/pendapatan-komisi') || $request->is('trainer/commissions*')) {
                 return redirect()->route('mobile.trainer.commissions.index');
+            }
+
+            if ($request->is('trainer/card')) {
+                return redirect()->route('mobile.trainer.card', $query);
             }
 
             if ($request->is('trainer/profile')) {
@@ -211,6 +223,10 @@ class AutoRedirectMobile
                 return redirect()->route('landing.packages', $query);
             }
 
+            if ($request->is('m/pt-pricing')) {
+                return redirect()->route('landing.pt-pricing', $query);
+            }
+
             if ($request->is('m/trainers')) {
                 return redirect()->route('landing.trainers', $query);
             }
@@ -248,12 +264,20 @@ class AutoRedirectMobile
                 return redirect()->route('trainer.sessions.index', $query);
             }
 
+            if (preg_match('#^m/trainer/clients/(\d+)$#', $request->path(), $matches)) {
+                return redirect()->route('trainer.clients.show', array_merge(['member' => $matches[1]], $query));
+            }
+
             if ($request->is('m/trainer/clients') || $request->is('m/trainer/clients/*')) {
                 return redirect()->route('trainer.clients.index', $query);
             }
 
             if ($request->is('m/trainer/commissions') || $request->is('m/trainer/commissions/*')) {
                 return redirect()->route('trainer.commissions.index', $query);
+            }
+
+            if ($request->is('m/trainer/card') || $request->is('m/trainer/card/*')) {
+                return redirect()->route('trainer.card', $query);
             }
 
             if ($request->is('m/trainer/profile') || $request->is('m/trainer/profile/*')) {

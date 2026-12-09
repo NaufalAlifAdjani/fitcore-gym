@@ -1,99 +1,65 @@
 {{--
-ROLE: PERSONAL TRAINER (PT)
-MODUL: Daftar Klien & Member Bimbingan Mobile
-VIEW: mobile.trainer.clients.index
-LAYOUT: layouts.mobile-trainer
-TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #565A66)
+|--------------------------------------------------------------------------
+| FitCore Athletic - Mobile UI
+|--------------------------------------------------------------------------
+| ROLE         : PERSONAL TRAINER (PT)
+| MODUL        : Daftar Klien & Member Bimbingan Mobile
+| VIEW         : mobile.trainer.clients.index
+| LAYOUT       : layouts.mobile-trainer
+| TEMA         : Light Theme (Canvas #F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #565A66)
+|--------------------------------------------------------------------------
 --}}
 
 <x-layouts.mobile-trainer title="Klien Saya - FitCore Coach" active="clients">
     <div class="space-y-4">
 
-        <!-- 1. Header Judul Halaman & Tanggal -->
-        <div class="flex items-start justify-between gap-3 pb-1">
-            <div>
-                <h1 class="text-xl font-black font-poppins text-[#16151A] tracking-tight">
-                    Member &amp; Klien Bimbingan
-                </h1>
-                <p class="text-[11px] text-[#565A66] font-medium font-sans">
-                    Kelola seluruh member yang pernah atau sedang aktif berlatih bersama Anda.
-                </p>
-            </div>
-            <div class="shrink-0">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E5E7EB] text-[10px] font-bold text-[#565A66] shadow-2xs">
-                    <svg class="w-3 h-3 text-[#FF5722]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                        <line x1="16" y1="2" x2="16" y2="6"/>
-                        <line x1="8" y1="2" x2="8" y2="6"/>
-                        <line x1="3" y1="10" x2="21" y2="10"/>
-                    </svg>
-                    <span>{{ \Carbon\Carbon::now()->translatedFormat('d M Y') }}</span>
-                </span>
-            </div>
+        <!-- 1. Editorial Header -->
+        <div class="border-b border-[#E5E7EB] pb-3">
+            <h1 class="text-xl font-extrabold font-poppins text-[#16151A] tracking-tight">
+                Member &amp; Klien Bimbingan
+            </h1>
+            <p class="text-xs text-[#565A66] font-inter mt-0.5">
+                Portofolio klien, sisa kuota aktif, dan riwayat latihan.
+            </p>
         </div>
 
-        <!-- 2. Ringkasan Metrik (3 Kartu Ringkas Sesuai Desktop) -->
-        <div class="grid grid-cols-3 gap-2">
-            <!-- Total Portofolio -->
-            <div class="p-3 rounded-2xl bg-white border border-[#E5E7EB] shadow-2xs flex flex-col justify-between">
-                <div class="flex items-center gap-1.5 text-[#FF5722]">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                    <span class="text-[9px] font-bold uppercase tracking-wider text-[#565A66]">Total</span>
-                </div>
-                <div class="mt-2">
-                    <span class="text-xl font-extrabold font-poppins text-[#16151A] block leading-tight">
-                        {{ $totalClientsCount ?? $clients->total() }}
-                    </span>
-                    <span class="text-[10px] text-[#565A66] font-medium">Member</span>
-                </div>
+        <!-- 2. Unified Tabular Metric Strip (3 Columns, No Rainbow Icons) -->
+        <div class="rounded-2xl bg-white border border-[#E5E7EB] shadow-sm grid grid-cols-3 divide-x divide-[#E5E7EB] overflow-hidden text-center">
+            <div class="p-3">
+                <span class="block text-[9px] font-bold uppercase tracking-wider text-[#565A66]">Total</span>
+                <span class="font-poppins text-xl font-extrabold text-[#16151A] tabular-nums block mt-0.5">
+                    {{ $totalClientsCount ?? $clients->total() }}
+                </span>
+                <span class="text-[10px] text-[#565A66]">Member</span>
             </div>
 
-            <!-- Kuota Menipis -->
             <a href="{{ route('mobile.trainer.clients.index', array_merge(request()->query(), ['status' => 'low_quota'])) }}"
-               class="p-3 rounded-2xl bg-white border {{ ($statusFilter ?? '') === 'low_quota' ? 'border-amber-400 ring-2 ring-amber-100' : 'border-[#E5E7EB]' }} shadow-2xs flex flex-col justify-between transition">
-                <div class="flex items-center gap-1.5 text-amber-600">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                    <span class="text-[9px] font-bold uppercase tracking-wider text-[#565A66]">Menipis</span>
-                </div>
-                <div class="mt-2">
-                    <span class="text-xl font-extrabold font-poppins {{ ($lowQuotaClientsCount ?? 0) > 0 ? 'text-amber-600' : 'text-[#16151A]' }} block leading-tight">
-                        {{ $lowQuotaClientsCount ?? 0 }}
-                    </span>
-                    <span class="text-[10px] text-[#565A66] font-medium">&le; 2 Sesi</span>
-                </div>
+               class="p-3 hover:bg-[#FAFAFA] transition {{ ($statusFilter ?? '') === 'low_quota' ? 'bg-orange-50/60' : '' }}">
+                <span class="block text-[9px] font-bold uppercase tracking-wider text-[#565A66]">Menipis</span>
+                <span class="font-poppins text-xl font-extrabold {{ ($lowQuotaClientsCount ?? 0) > 0 ? 'text-[#FF5722]' : 'text-[#16151A]' }} tabular-nums block mt-0.5">
+                    {{ $lowQuotaClientsCount ?? 0 }}
+                </span>
+                <span class="text-[10px] text-[#565A66]">&le; 2 Sesi</span>
             </a>
 
-            <!-- Sesi Selesai Bulan Ini -->
-            <div class="p-3 rounded-2xl bg-white border border-[#E5E7EB] shadow-2xs flex flex-col justify-between">
-                <div class="flex items-center gap-1.5 text-blue-600">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span class="text-[9px] font-bold uppercase tracking-wider text-[#565A66]">Sesi</span>
-                </div>
-                <div class="mt-2">
-                    <span class="text-xl font-extrabold font-poppins text-[#16151A] block leading-tight">
-                        {{ $completedSessionsMonth ?? 0 }}
-                    </span>
-                    <span class="text-[10px] text-[#565A66] font-medium">Bulan Ini</span>
-                </div>
+            <div class="p-3">
+                <span class="block text-[9px] font-bold uppercase tracking-wider text-[#565A66]">Selesai</span>
+                <span class="font-poppins text-xl font-extrabold text-[#16151A] tabular-nums block mt-0.5">
+                    {{ $completedSessionsMonth ?? 0 }}
+                </span>
+                <span class="text-[10px] text-[#565A66]">Bulan Ini</span>
             </div>
         </div>
 
-        <!-- 3. Toolbar Pencarian & Filter Status -->
-        <div class="space-y-2">
-            <!-- Form Pencarian -->
+        <!-- 3. Search & Filter Pills -->
+        <div class="space-y-2.5">
             <form method="GET" action="{{ route('mobile.trainer.clients.index') }}" class="relative">
-                @if(request('status') && request('status') !== 'all')
+                @if (request('status') && request('status') !== 'all')
                     <input type="hidden" name="status" value="{{ request('status') }}">
                 @endif
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#565A66]">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                 </div>
                 <input
@@ -101,118 +67,97 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     name="search"
                     value="{{ $search ?? '' }}"
                     placeholder="Cari nama klien, email, atau ID member..."
-                    class="w-full pl-9 pr-8 py-2 rounded-xl bg-white border border-[#E5E7EB] text-xs text-[#16151A] placeholder-[#565A66] focus:outline-none focus:border-[#FF5722] focus:ring-1 focus:ring-[#FF5722] shadow-2xs font-inter"
+                    class="w-full pl-10 pr-8 py-2 rounded-full bg-white border border-[#E5E7EB] text-xs text-[#16151A] placeholder-[#565A66] focus:outline-none focus:border-[#FF5722] focus:ring-2 focus:ring-[#FF5722]/20 shadow-sm font-inter"
                 >
-                @if(!empty($search))
+                @if (!empty($search))
                     <a href="{{ route('mobile.trainer.clients.index', array_merge(request()->except('search'))) }}"
-                       class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 text-xs">
+                       class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#565A66] hover:text-[#FF5722] text-sm font-bold"
+                       aria-label="Hapus pencarian">
                         &times;
                     </a>
                 @endif
             </form>
 
-            <!-- Filter Status Pill Tab (Horizontal Scrollable) -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-4 px-4 sm:mx-0 sm:px-0">
-                <a href="{{ route('mobile.trainer.clients.index', array_merge(request()->except('status'), ['status' => 'all'])) }}"
-                   class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition shrink-0 whitespace-nowrap {{ ($statusFilter ?? 'all') === 'all' ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white border border-[#E5E7EB] text-[#565A66] hover:text-[#16151A]' }}">
-                    Semua
-                </a>
-
-                <a href="{{ route('mobile.trainer.clients.index', array_merge(request()->except('status'), ['status' => 'active_quota'])) }}"
-                   class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition shrink-0 whitespace-nowrap {{ ($statusFilter ?? '') === 'active_quota' ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white border border-[#E5E7EB] text-[#565A66] hover:text-[#16151A]' }}">
-                    Kuota Aktif
-                </a>
-
-                <a href="{{ route('mobile.trainer.clients.index', array_merge(request()->except('status'), ['status' => 'low_quota'])) }}"
-                   class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition shrink-0 whitespace-nowrap {{ ($statusFilter ?? '') === 'low_quota' ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white border border-[#E5E7EB] text-[#565A66] hover:text-[#16151A]' }}">
-                    Menipis (&le; 2)
-                </a>
-
-                <a href="{{ route('mobile.trainer.clients.index', array_merge(request()->except('status'), ['status' => 'empty_quota'])) }}"
-                   class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition shrink-0 whitespace-nowrap {{ ($statusFilter ?? '') === 'empty_quota' ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white border border-[#E5E7EB] text-[#565A66] hover:text-[#16151A]' }}">
-                    Habis / Expired
-                </a>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                @foreach ([
+                    'all' => 'Semua',
+                    'active_quota' => 'Kuota Aktif',
+                    'low_quota' => 'Menipis (≤ 2)',
+                    'empty_quota' => 'Habis / Expired',
+                ] as $key => $label)
+                    <a href="{{ route('mobile.trainer.clients.index', array_merge(request()->except('status'), ['status' => $key])) }}"
+                       class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold transition shrink-0 whitespace-nowrap {{ ($statusFilter ?? 'all') === $key ? 'bg-[#FF5722] text-white shadow-sm' : 'bg-white border border-[#E5E7EB] text-[#565A66] hover:text-[#16151A]' }}">
+                        {{ $label }}
+                    </a>
+                @endforeach
             </div>
         </div>
 
-        <!-- 4. Daftar Klien Card -->
+        <!-- 4. Client List -->
         <div class="space-y-3">
             @forelse ($clients as $client)
                 @php
-                    $cleanPhone = preg_replace('/[^0-9]/', '', (string) ($client->phone ?? ''));
-                    if ($cleanPhone && str_starts_with($cleanPhone, '0')) {
-                        $cleanPhone = '62' . substr($cleanPhone, 1);
-                    }
-                    $activeQuota = $client->ptQuotas->first();
-                    $remainingSessions = (int) ($activeQuota->remaining_sessions ?? 0);
-                    $totalSessions = (int) ($activeQuota->total_sessions ?? 12);
+                    $todayJakarta = \Carbon\Carbon::today('Asia/Jakarta');
+                    $activeQuotas = $client->ptQuotas->filter(function ($q) use ($todayJakarta) {
+                        return $q->status === 'active' && $q->end_date >= $todayJakarta;
+                    });
+                    $primaryQuota = $activeQuotas->first() ?? $client->ptQuotas->first();
+                    $remainingSessions = (int) $activeQuotas->sum('remaining_sessions');
+                    $totalSessions = (int) ($activeQuotas->isNotEmpty()
+                        ? $activeQuotas->sum('total_sessions')
+                        : ($primaryQuota->total_sessions ?? 0));
                     $percentage = $totalSessions > 0 ? min(100, max(0, round(($remainingSessions / $totalSessions) * 100))) : 0;
-                    $memberCode = $client->memberProfile->member_code ?? ('MEM-' . str_pad((string)$client->id, 5, '0', STR_PAD_LEFT));
+                    $memberCode = $client->memberProfile->member_code ?? ('MEM-' . str_pad((string) $client->id, 5, '0', STR_PAD_LEFT));
                     $lastSession = $client->memberSessions->first();
                 @endphp
 
-                <div class="p-4 rounded-2xl bg-white border border-[#E5E7EB] space-y-3 shadow-2xs hover:border-gray-300 transition">
-                    <!-- Row 1: Info Member -->
-                    <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-2xl bg-orange-50 border border-orange-200 text-[#FF5722] flex items-center justify-center font-bold text-xs shrink-0">
-                            {{ strtoupper(substr($client->name ?? 'M', 0, 2)) }}
-                        </div>
+                <div class="p-4 rounded-2xl bg-white border border-[#E5E7EB] space-y-3 shadow-sm">
+                    <!-- Row 1: Identity & Quota Badge -->
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-center gap-3 min-w-0">
+                            @if ($client->avatar_url)
+                                <img src="{{ $client->avatar_url }}" alt="{{ $client->name }}" class="w-10 h-10 rounded-full object-cover border border-[#E5E7EB] shrink-0">
+                            @else
+                                <div class="w-10 h-10 rounded-full bg-orange-50 border border-orange-200 text-[#FF5722] flex items-center justify-center font-bold text-xs shrink-0">
+                                    {{ strtoupper(substr($client->name ?? 'M', 0, 2)) }}
+                                </div>
+                            @endif
 
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <h4 class="text-xs sm:text-sm font-bold text-[#16151A] truncate font-poppins">
+                            <div class="min-w-0">
+                                <h4 class="text-sm font-bold text-[#16151A] truncate font-poppins">
                                     {{ $client->name }}
                                 </h4>
-                                <span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-semibold bg-gray-100 text-[#565A66] border border-[#E5E7EB]">
-                                    {{ $memberCode }}
-                                </span>
+                                <p class="text-[11px] text-[#565A66] truncate">
+                                    {{ $memberCode }} &middot; {{ $primaryQuota?->ptPackage?->name ?? 'Tanpa Paket Aktif' }}
+                                </p>
                             </div>
-                            <p class="text-[11px] text-[#565A66] truncate font-sans">
-                                {{ $client->email }}
-                            </p>
                         </div>
+
+                        @if ($remainingSessions > 2)
+                            <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">
+                                Sisa {{ $remainingSessions }}
+                            </span>
+                        @elseif ($remainingSessions > 0)
+                            <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">
+                                Sisa {{ $remainingSessions }}
+                            </span>
+                        @else
+                            <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-[#565A66] border border-[#E5E7EB]">
+                                Habis
+                            </span>
+                        @endif
                     </div>
 
-                    <!-- Row 2: Paket & Kuota Latihan dengan Progress Bar -->
-                    <div class="p-3 rounded-xl bg-gray-50/70 border border-[#E5E7EB] space-y-2">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-bold text-[#16151A] text-[11px] truncate max-w-[65%]">
-                                {{ $activeQuota->ptPackage->name ?? 'Paket Sesi PT' }}
-                            </span>
-                            @if ($remainingSessions > 2)
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                    Aktif
-                                </span>
-                            @elseif ($remainingSessions > 0)
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                                    Menipis
-                                </span>
-                            @else
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-500 border border-gray-200">
-                                    Habis
-                                </span>
-                            @endif
+                    <!-- Row 2: Hairline Quota Progress -->
+                    <div class="space-y-1.5">
+                        <div class="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-[#FF5722] rounded-full transition-all duration-300" style="width: {{ $percentage }}%"></div>
                         </div>
-
-                        <!-- Progress Sesi -->
-                        <div>
-                            <div class="flex justify-between text-[10px] font-semibold text-[#565A66] mb-1">
-                                <span>Sisa Kuota: <strong class="text-[#FF5722] font-poppins">{{ $remainingSessions }}</strong> / {{ $totalSessions }} Sesi</span>
-                                <span>{{ $percentage }}%</span>
-                            </div>
-                            <div class="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
-                                <div class="h-full bg-[#FF5722] rounded-full transition-all duration-300" style="width: {{ $percentage }}%"></div>
-                            </div>
-                        </div>
-
-                        <!-- Sesi Terakhir -->
-                        <div class="flex items-center justify-between text-[10px] text-[#565A66] pt-1 border-t border-gray-200/50">
-                            <span>Sesi Terakhir:</span>
-                            <span class="font-medium text-[#16151A]">
-                                @if($lastSession)
-                                    {{ \Carbon\Carbon::parse($lastSession->session_date)->translatedFormat('d M Y') }}
+                        <div class="flex items-center justify-between text-[11px] text-[#565A66] tabular-nums">
+                            <span>Kuota: <strong class="text-[#16151A]">{{ $remainingSessions }}</strong> / {{ $totalSessions }} sesi</span>
+                            <span>
+                                @if ($lastSession)
+                                    Terakhir: {{ \Carbon\Carbon::parse($lastSession->session_date)->locale('id')->translatedFormat('d M Y') }}
                                 @else
                                     Belum ada sesi
                                 @endif
@@ -220,35 +165,29 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         </div>
                     </div>
 
-                    <!-- Row 3: Tombol Aksi (Lihat Riwayat & Hubungi) -->
-                    <div class="pt-2 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
-                        <a href="{{ route('trainer.clients.show', $client) }}"
-                           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#E5E7EB] hover:border-[#FF5722] hover:text-[#FF5722] text-[#16151A] text-xs font-semibold shadow-2xs transition">
-                            <svg class="w-3.5 h-3.5 text-[#565A66]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
+                    <!-- Row 3: Actions -->
+                    <div class="pt-2 border-t border-[#F1F2F4] flex items-center justify-between gap-2">
+                        <a href="{{ route('mobile.trainer.clients.show', $client) }}"
+                           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#E5E7EB] hover:border-[#FF5722] hover:text-[#FF5722] text-[#16151A] text-xs font-bold transition">
                             <span>Lihat Riwayat</span>
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
                         </a>
 
                         <x-whatsapp-contact-button
                             :user="$client"
                             label="Hubungi"
-                            size="sm"
+                            size="xs"
                             :message="'Halo ' . $client->name . ', saya Coach ' . $trainer->name . ' dari FitCore Gym'"
                         />
                     </div>
                 </div>
             @empty
-                <div class="p-8 rounded-2xl bg-white border border-dashed border-[#E5E7EB] text-center space-y-2 shadow-2xs">
-                    <div class="w-12 h-12 rounded-2xl bg-gray-100 text-[#565A66] flex items-center justify-center mx-auto mb-1 border border-[#E5E7EB]">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                        </svg>
-                    </div>
+                <div class="p-8 rounded-2xl bg-white border border-dashed border-[#E5E7EB] text-center space-y-1 shadow-sm">
                     <p class="text-xs font-bold text-[#16151A]">Belum Ada Klien</p>
                     <p class="text-[11px] text-[#565A66] max-w-xs mx-auto">
-                        @if(!empty($search) || ($statusFilter ?? 'all') !== 'all')
+                        @if (!empty($search) || ($statusFilter ?? 'all') !== 'all')
                             Tidak ada klien yang cocok dengan filter atau kata kunci pencarian Anda.
                         @else
                             Anda belum memiliki member yang pernah memesan sesi latihan bimbingan.
@@ -257,7 +196,6 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 </div>
             @endforelse
 
-            <!-- Pagination -->
             @if ($clients->hasPages())
                 <div class="pt-2">
                     {{ $clients->links() }}
