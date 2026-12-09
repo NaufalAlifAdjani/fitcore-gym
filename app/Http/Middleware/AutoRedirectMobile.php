@@ -120,6 +120,10 @@ class AutoRedirectMobile
                 return redirect()->route('mobile.trainer.commissions.index');
             }
 
+            if ($request->is('trainer/card')) {
+                return redirect()->route('mobile.trainer.card', $query);
+            }
+
             if ($request->is('trainer/profile')) {
                 return redirect()->route('mobile.trainer.profile.index');
             }
@@ -270,6 +274,10 @@ class AutoRedirectMobile
 
             if ($request->is('m/trainer/commissions') || $request->is('m/trainer/commissions/*')) {
                 return redirect()->route('trainer.commissions.index', $query);
+            }
+
+            if ($request->is('m/trainer/card') || $request->is('m/trainer/card/*')) {
+                return redirect()->route('trainer.card', $query);
             }
 
             if ($request->is('m/trainer/profile') || $request->is('m/trainer/profile/*')) {

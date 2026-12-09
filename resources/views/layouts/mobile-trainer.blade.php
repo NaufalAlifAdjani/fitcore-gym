@@ -18,6 +18,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
     $currentPath = request()->path();
 
     $resolvedTab = match (true) {
+        in_array($tab, ['card', 'kartu', 'qr']) || str_starts_with($currentRoute, 'mobile.trainer.card') || str_starts_with($currentPath, 'm/trainer/card') => 'card',
         in_array($tab, ['sessions', 'jadwal']) || str_starts_with($currentRoute, 'mobile.trainer.sessions') || str_starts_with($currentPath, 'm/trainer/sessions') => 'sessions',
         in_array($tab, ['clients', 'klien']) || str_starts_with($currentRoute, 'mobile.trainer.clients') || str_starts_with($currentPath, 'm/trainer/clients') => 'clients',
         in_array($tab, ['commissions', 'komisi', 'pendapatan']) || str_starts_with($currentRoute, 'mobile.trainer.commissions') || str_starts_with($currentPath, 'm/trainer/commissions') => 'commissions',
@@ -118,16 +119,16 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         {{ $slot }}
     </main>
 
-    <!-- Fixed Bottom Tab Bar (Light Theme Glassmorphism) -->
-    <nav class="fixed bottom-0 inset-x-0 z-50 bg-white/90 backdrop-blur-md border-t border-gray-100 pb-safe shadow-sm"
+    <!-- Fixed Bottom Tab Bar (Prioritas Kartu Trainer di Tengah; Profil berada di Header Atas) -->
+    <nav class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB] pb-safe shadow-sm"
          x-data="{ currentNavTab: '{{ $resolvedTab }}' }">
-        <div class="max-w-md mx-auto px-3 flex items-center justify-between h-16">
+        <div class="max-w-md mx-auto px-2 flex items-center justify-between h-16">
 
             <!-- 1. Dashboard -->
             <a href="{{ route('mobile.trainer.dashboard') }}"
                class="flex flex-col items-center justify-center flex-1 py-1 transition group {{ $resolvedTab === 'dashboard' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]' }}"
                :class="currentNavTab === 'dashboard' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]'">
-                <svg class="w-6 h-6 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <svg class="w-5 h-5 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                 </svg>
                 <span class="text-[10px] font-semibold mt-1 tracking-tight">Dashboard</span>
@@ -137,40 +138,49 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             <a href="{{ route('mobile.trainer.sessions.index') }}"
                class="flex flex-col items-center justify-center flex-1 py-1 transition group {{ $resolvedTab === 'sessions' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]' }}"
                :class="currentNavTab === 'sessions' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]'">
-                <svg class="w-6 h-6 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <svg class="w-5 h-5 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                <span class="text-[10px] font-semibold mt-1 tracking-tight">Jadwal Sesi</span>
+                <span class="text-[10px] font-semibold mt-1 tracking-tight">Jadwal</span>
             </a>
 
-            <!-- 3. Klien Saya -->
+            <!-- 3. Prioritas Utama Tengah: Kartu Trainer (QR Check-in) -->
+            <div class="flex-1 flex flex-col items-center justify-center -mt-6">
+                <a href="{{ route('mobile.trainer.card') }}"
+                   aria-label="Kartu Trainer"
+                   title="Buka Kartu Digital Trainer"
+                   class="group flex flex-col items-center justify-center">
+                    <div class="w-12 h-12 rounded-full flex items-center justify-center border-4 border-white shadow-md transition group-hover:scale-105 active:scale-95 {{ $resolvedTab === 'card' ? 'bg-[#E64A19] ring-2 ring-[#FF5722]/40' : 'bg-[#FF5722] hover:bg-[#E64A19]' }} text-white">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+                            <rect x="7" y="7" width="3.5" height="3.5" rx="0.75" stroke-width="1.8" />
+                            <rect x="13.5" y="7" width="3.5" height="3.5" rx="0.75" stroke-width="1.8" />
+                            <rect x="7" y="13.5" width="3.5" height="3.5" rx="0.75" stroke-width="1.8" />
+                            <rect x="13.5" y="13.5" width="3.5" height="3.5" fill="currentColor" rx="0.75" />
+                        </svg>
+                    </div>
+                    <span class="text-[10px] font-bold mt-0.5 tracking-tight {{ $resolvedTab === 'card' ? 'text-[#FF5722]' : 'text-[#16151A]' }}">Kartu QR</span>
+                </a>
+            </div>
+
+            <!-- 4. Klien Saya -->
             <a href="{{ route('mobile.trainer.clients.index') }}"
                class="flex flex-col items-center justify-center flex-1 py-1 transition group {{ $resolvedTab === 'clients' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]' }}"
                :class="currentNavTab === 'clients' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]'">
-                <svg class="w-6 h-6 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <svg class="w-5 h-5 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
                 <span class="text-[10px] font-semibold mt-1 tracking-tight">Klien</span>
             </a>
 
-            <!-- 4. Pendapatan / Komisi -->
+            <!-- 5. Pendapatan / Komisi -->
             <a href="{{ route('mobile.trainer.commissions.index') }}"
                class="flex flex-col items-center justify-center flex-1 py-1 transition group {{ $resolvedTab === 'commissions' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]' }}"
                :class="currentNavTab === 'commissions' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]'">
-                <svg class="w-6 h-6 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <svg class="w-5 h-5 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span class="text-[10px] font-semibold mt-1 tracking-tight">Komisi</span>
-            </a>
-
-            <!-- 5. Profil -->
-            <a href="{{ route('mobile.trainer.profile.index') }}"
-               class="flex flex-col items-center justify-center flex-1 py-1 transition group {{ $resolvedTab === 'profile' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]' }}"
-               :class="currentNavTab === 'profile' ? 'text-[#FF5722]' : 'text-[#565A66] hover:text-[#16151A]'">
-                <svg class="w-6 h-6 transition group-hover:scale-105 active:scale-95" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                <span class="text-[10px] font-semibold mt-1 tracking-tight">Profil</span>
             </a>
 
         </div>

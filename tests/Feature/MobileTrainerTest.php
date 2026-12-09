@@ -289,6 +289,12 @@ class MobileTrainerTest extends TestCase
         ])->get('/trainer/pendapatan-komisi');
 
         $response->assertRedirect('/m/trainer/commissions');
+
+        // 6. Desktop trainer card -> mobile trainer card
+        $this->actingAs($trainer)->withHeaders([
+            'User-Agent' => self::IPHONE_USER_AGENT,
+        ])->get('/trainer/card')
+            ->assertRedirect('/m/trainer/card');
     }
 
     public function test_trainer_can_access_mobile_commissions_page(): void
@@ -430,5 +436,39 @@ class MobileTrainerTest extends TestCase
             ->withHeaders(['User-Agent' => self::IPHONE_USER_AGENT])
             ->get(route('trainer.clients.show', $member))
             ->assertRedirect(route('mobile.trainer.clients.show', $member));
+    }
+
+    public function test_trainer_can_view_mobile_digital_card_and_prioritized_bottom_nav(): void
+    {
+        $trainer = User::factory()->create([
+            'role' => 'trainer',
+            'name' => 'Coach Raka',
+            'status' => 'active',
+            'shift' => 'pagi',
+        ]);
+
+        TrainerProfile::create([
+            'user_id' => $trainer->id,
+            'specialization' => 'Strength Coach',
+            'experience' => 4,
+            'status' => 'active',
+        ]);
+
+        $response = $this->actingAs($trainer)->get(route('mobile.trainer.card'));
+
+        $response->assertOk()
+            ->assertViewIs('mobile.trainer.card')
+            ->assertSee('Kartu Digital Trainer')
+            ->assertSee($trainer->trainerCode())
+            ->assertSee('Belum Check-in')
+            ->assertSee('Kartu QR')
+            ->assertSee(route('mobile.trainer.card'), false);
+
+        // QR SVG endpoint remains accessible from mobile UA without redirect
+        $token = (string) $this->actingAs($trainer)->postJson(route('trainer.card.qr-token'))->json('token');
+        $this->actingAs($trainer)
+            ->withHeaders(['User-Agent' => self::IPHONE_USER_AGENT])
+            ->get(route('trainer.card.qr-svg', ['token' => $token]))
+            ->assertOk();
     }
 }

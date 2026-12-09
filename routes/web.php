@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\PtSessionStatus;
 use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminManagementController;
@@ -457,6 +456,7 @@ Route::prefix('m/trainer')->name('mobile.trainer.')->middleware(['auth', 'role:t
     Route::get('/clients', [TrainerClientController::class, 'index'])->name('clients.index');
     Route::get('/clients/{member}', [TrainerClientController::class, 'show'])->whereNumber('member')->name('clients.show');
     Route::get('/commissions', [TrainerCommissionController::class, 'index'])->name('commissions.index');
+    Route::get('/card', [TrainerCardController::class, 'show'])->name('card');
     Route::get('/profile', [TrainerDashboardController::class, 'mobileProfileIndex'])->name('profile.index');
 });
 
