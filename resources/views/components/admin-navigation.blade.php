@@ -273,6 +273,19 @@
             @endif
         </nav>
     </div>
+
+    <div class="shrink-0 border-t border-[#E5E7EB] p-4">
+        <button
+            type="button"
+            x-on:click="showLogoutModal = true; sidebarOpen = false"
+            class="flex w-full items-center gap-3 rounded-full px-4 py-3 font-inter text-sm font-medium text-[#565A66] transition duration-200 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+        >
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0-4-4m4 4H7m6 4v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1" />
+            </svg>
+            <span>Keluar dari Akun</span>
+        </button>
+    </div>
 </aside>
 
 <!-- 2. Topbar (Navigasi Atas) -->
