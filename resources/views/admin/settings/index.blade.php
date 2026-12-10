@@ -1,7 +1,7 @@
 <x-app-layout>
     <div
         x-data="{
-            activeTab: 'operational',
+            activeTab: @js(old('_tab', session('active_tab', request('tab', 'operational')))),
             showBankModal: false,
             editBankMode: false,
             bankForm: {
@@ -37,6 +37,7 @@
                 this.showBankModal = true;
             }
         }"
+        x-on:keydown.escape.window="showBankModal = false"
         class="min-h-screen bg-[#F6F6F7] px-4 py-8 text-[#16151A] sm:px-6 lg:px-10"
     >
         <div class="mx-auto max-w-6xl space-y-6">
@@ -125,18 +126,13 @@
             <!-- 3. TAB 1: Aturan Operasional Sesi PT & Dynamic QR -->
             <div x-show="activeTab === 'operational'" x-cloak class="space-y-6">
                 <div class="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] p-6 sm:p-8">
-                    <div class="border-b border-[#E5E7EB] pb-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                        <div>
-                            <h2 class="text-lg font-bold font-poppins text-[#16151A]">
-                                Aturan Booking Sesi PT & Keamanan QR
-                            </h2>
-                            <p class="text-xs text-[#565A66] mt-1">
-                                Kebijakan tenggat waktu booking, pembatalan jadwal, durasi sesi, dan token dynamic QR check-in.
-                            </p>
-                        </div>
-                        <span class="inline-flex items-center px-3 py-1 bg-orange-50 border border-orange-200 text-[#FF5722] text-xs font-bold rounded-full w-fit">
-                            Aturan Aktif
-                        </span>
+                    <div class="border-b border-[#E5E7EB] pb-5 mb-6">
+                        <h2 class="text-lg font-bold font-poppins text-[#16151A]">
+                            Aturan Booking Sesi PT & Keamanan QR
+                        </h2>
+                        <p class="text-xs text-[#565A66] mt-1">
+                            Kebijakan tenggat waktu booking, pembatalan jadwal, durasi sesi, dan token dynamic QR check-in.
+                        </p>
                     </div>
 
                     <form method="POST" action="{{ route('admin.settings.operational.update') }}" class="space-y-6">
@@ -332,6 +328,7 @@
                     <form method="POST" action="{{ route('admin.settings.profile.update') }}" class="space-y-6">
                         @csrf
                         @method('PUT')
+                        <input type="hidden" name="_tab" value="profile">
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
@@ -453,12 +450,7 @@
                                 @forelse ($banks as $bank)
                                     <tr class="hover:bg-gray-50/50 transition">
                                         <td class="py-3.5 px-6 font-bold text-[#16151A]">
-                                            <div class="flex items-center gap-2.5">
-                                                <div class="w-8 h-8 rounded-lg bg-orange-50 border border-orange-200 text-[#FF5722] font-black flex items-center justify-center text-xs">
-                                                    {{ strtoupper(substr($bank->name, 0, 3)) }}
-                                                </div>
-                                                <span>{{ $bank->name }}</span>
-                                            </div>
+                                            {{ $bank->name }}
                                         </td>
                                         <td class="py-3.5 px-6 font-mono font-bold text-[#16151A]">
                                             {{ $bank->account_number }}
@@ -533,6 +525,7 @@
 
                 <form :action="bankForm.actionUrl" method="POST" class="p-6 space-y-4">
                     @csrf
+                    <input type="hidden" name="_tab" value="banks">
                     <template x-if="editBankMode">
                         <input type="hidden" name="_method" value="PUT">
                     </template>

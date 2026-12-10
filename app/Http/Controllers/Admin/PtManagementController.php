@@ -35,8 +35,7 @@ class PtManagementController extends Controller
         $specialization = (string) $request->input('specialization', 'all');
         $shift = (string) $request->input('shift', 'all');
 
-        $query = $this->buildFilteredTrainersQuery($request)
-            ->with(['trainerSessions']);
+        $query = $this->buildFilteredTrainersQuery($request);
 
         // Metrik Ringkasan (Stat Cards)
         $totalTrainers = User::where('role', 'trainer')->count();
@@ -185,13 +184,14 @@ class PtManagementController extends Controller
             ], 'trainer_earnings');
 
         if ($search !== '') {
-            $query->where(function (Builder $q) use ($search): void {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhereHas('trainerProfile', function (Builder $profileQ) use ($search): void {
-                        $profileQ->where('specialization', 'like', "%{$search}%")
-                            ->orWhere('bio', 'like', "%{$search}%");
+            $lowerSearch = mb_strtolower($search);
+            $query->where(function (Builder $q) use ($lowerSearch): void {
+                $q->whereRaw('LOWER(name) LIKE ?', ["%{$lowerSearch}%"])
+                    ->orWhereRaw('LOWER(email) LIKE ?', ["%{$lowerSearch}%"])
+                    ->orWhereRaw('LOWER(COALESCE(phone, \'\')) LIKE ?', ["%{$lowerSearch}%"])
+                    ->orWhereHas('trainerProfile', function (Builder $profileQ) use ($lowerSearch): void {
+                        $profileQ->whereRaw('LOWER(COALESCE(specialization, \'\')) LIKE ?', ["%{$lowerSearch}%"])
+                            ->orWhereRaw('LOWER(COALESCE(bio, \'\')) LIKE ?', ["%{$lowerSearch}%"]);
                     });
             });
         }

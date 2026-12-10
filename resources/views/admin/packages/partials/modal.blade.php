@@ -12,11 +12,8 @@
         x-transition
         class="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[20px] bg-white p-5 shadow-2xl sm:p-8"
     >
-        <div class="mb-6 flex items-start justify-between border-b border-[#E5E7EB] pb-5">
-            <div>
-                <p class="font-inter text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF5722]">Katalog Membership</p>
-                <h2 id="package-modal-title" class="mt-1 font-poppins text-xl font-bold text-[#16151A]" x-text="isEditMode ? 'Edit Paket Membership' : 'Tambah Paket Membership'"></h2>
-            </div>
+        <div class="mb-6 flex items-center justify-between border-b border-[#E5E7EB] pb-4">
+            <h2 id="package-modal-title" class="font-poppins text-xl font-bold text-[#16151A]" x-text="isEditMode ? 'Edit Paket Membership' : 'Tambah Paket Membership'"></h2>
             <button type="button" x-on:click="showModal = false" aria-label="Tutup modal" class="rounded-full p-2 text-[#565A66] hover:bg-[#F6F6F7] hover:text-[#16151A] transition">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -24,7 +21,7 @@
             </button>
         </div>
 
-        <form method="POST" x-bind:action="formAction()" class="space-y-5">
+        <form method="POST" x-bind:action="formAction()" x-on:submit="commitPendingFeature()" class="space-y-5">
             @csrf
             <input type="hidden" name="_method" value="PUT" x-bind:disabled="!isEditMode">
             <input type="hidden" name="package_id" x-bind:value="form.id">
@@ -32,7 +29,7 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <x-input-label for="pkg-name" value="Nama Paket Membership *" class="!mb-1.5 font-inter text-xs text-[#565A66]" />
-                    <x-text-input id="pkg-name" type="text" name="name" x-model="form.name" required maxlength="255" placeholder="FitCore Unlimited Pro Year" class="!bg-white !border-[#E5E7EB] !p-3 font-inter !text-sm focus:!border-[#FF5722] focus:!ring-[#FF5722]" />
+                    <x-text-input id="pkg-name" type="text" name="name" x-model="form.name" required maxlength="255" placeholder="Contoh: Membership Gold 3 Bulan" class="!bg-white !border-[#E5E7EB] !p-3 font-inter !text-sm focus:!border-[#FF5722] focus:!ring-[#FF5722]" />
                     @error('name') <span class="mt-1 block font-inter text-xs text-red-600">{{ $message }}</span> @enderror
                 </div>
                 <div>
@@ -78,8 +75,8 @@
                 <div>
                     <span class="mb-1.5 block font-inter text-xs font-semibold text-[#565A66]">Durasi Masa Aktif *</span>
                     <div class="flex gap-2">
-                        <x-text-input type="number" name="duration_value" x-model="form.duration_value" required min="1" step="1" aria-label="Jumlah durasi" class="!w-1/2 !bg-white !border-[#E5E7EB] !p-3 font-inter !text-sm focus:!border-[#FF5722] focus:!ring-[#FF5722]" />
-                        <x-select-input name="duration_unit" x-model="form.duration_unit" required aria-label="Satuan durasi" class="!w-1/2 !bg-white !border-[#E5E7EB] !p-3 font-inter !text-sm focus:!border-[#FF5722] focus:!ring-[#FF5722]">
+                        <x-text-input type="number" name="duration_value" x-model="form.duration_value" x-on:input="recalculateDurationDays()" required min="1" step="1" aria-label="Jumlah durasi" class="!w-1/2 !bg-white !border-[#E5E7EB] !p-3 font-inter !text-sm focus:!border-[#FF5722] focus:!ring-[#FF5722]" />
+                        <x-select-input name="duration_unit" x-model="form.duration_unit" x-on:change="recalculateDurationDays()" required aria-label="Satuan durasi" class="!w-1/2 !bg-white !border-[#E5E7EB] !p-3 font-inter !text-sm focus:!border-[#FF5722] focus:!ring-[#FF5722]">
                             <option value="Hari">Hari</option>
                             <option value="Bulan">Bulan</option>
                             <option value="Tahun">Tahun</option>

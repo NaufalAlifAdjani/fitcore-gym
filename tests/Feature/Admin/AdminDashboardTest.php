@@ -95,13 +95,15 @@ class AdminDashboardTest extends TestCase
             ->assertSee('TOTAL MEMBER AKTIF')
             ->assertSee('PENDAPATAN MEMBERSHIP')
             ->assertSee('PENDAPATAN SESI PT')
-            ->assertSee('TOTAL CHECKIN')
+            ->assertSee('TOTAL CHECK-IN')
             ->assertSee('Menampilkan data performa periode:')
+            ->assertSee('Hak Bersih Gym:')
+            ->assertSee('Komisi Trainer:')
             ->assertSee('Antrean Menunggu Verifikasi')
             ->assertSee('INV-TEST-002')
-            ->assertSee('Perhatian: Ada 1 pembayaran baru menunggu verifikasi!')
+            ->assertSeeText('Ada 1 pembayaran menunggu verifikasi admin.')
             ->assertSee('adminRevenueChart')
-            ->assertSee('https://cdn.jsdelivr.net/npm/chart.js', false);
+            ->assertDontSee('https://cdn.jsdelivr.net/npm/chart.js', false);
     }
 
     public function test_dashboard_date_filter_filters_revenue_and_metrics(): void

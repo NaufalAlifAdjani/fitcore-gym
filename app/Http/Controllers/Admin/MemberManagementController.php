@@ -145,14 +145,14 @@ class MemberManagementController extends Controller
             ->count();
 
         $favoriteHour = $member->checkIns()->exists()
-            ? Carbon::parse($member->checkIns()->latest('checked_in_at')->value('checked_in_at'))->format('H:i').' WIB'
-            : '18:30 WIB';
+            ? Carbon::parse($member->checkIns()->latest('checked_in_at')->value('checked_in_at'))->timezone('Asia/Jakarta')->format('H:i').' WIB'
+            : '-';
 
         $recentCheckins = $member->checkIns->map(function ($ci) {
             return [
                 'id' => $ci->id,
-                'gate' => 'Sudirman Central Gate 01',
-                'time' => Carbon::parse($ci->checked_in_at)->translatedFormat('d F Y • H:i').' WIB',
+                'gate' => $ci->method === 'qr_code' ? 'QR Code Scanner' : 'Input Manual',
+                'time' => Carbon::parse($ci->checked_in_at)->timezone('Asia/Jakarta')->translatedFormat('d F Y • H:i').' WIB',
                 'status' => 'Sukses',
             ];
         });
@@ -541,13 +541,13 @@ class MemberManagementController extends Controller
             ->with(['memberProfile', 'latestMembership.package']);
 
         if ($request->filled('search')) {
-            $searchTerm = trim((string) $request->input('search'));
+            $searchTerm = mb_strtolower(trim((string) $request->input('search')));
             $query->where(function (Builder $q) use ($searchTerm): void {
-                $q->where('name', 'like', "%{$searchTerm}%")
-                    ->orWhere('email', 'like', "%{$searchTerm}%")
-                    ->orWhere('phone', 'like', "%{$searchTerm}%")
+                $q->whereRaw('LOWER(name) LIKE ?', ["%{$searchTerm}%"])
+                    ->orWhereRaw('LOWER(email) LIKE ?', ["%{$searchTerm}%"])
+                    ->orWhereRaw('LOWER(COALESCE(phone, \'\')) LIKE ?', ["%{$searchTerm}%"])
                     ->orWhereHas('memberProfile', function (Builder $profileQ) use ($searchTerm): void {
-                        $profileQ->where('member_code', 'like', "%{$searchTerm}%");
+                        $profileQ->whereRaw('LOWER(member_code) LIKE ?', ["%{$searchTerm}%"]);
                     });
             });
         }

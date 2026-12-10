@@ -4,11 +4,6 @@
             <!-- 1. Editorial Header -->
             <div class="flex flex-col gap-4 border-b border-[#E5E7EB] pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <nav class="mb-1.5 flex items-center gap-2 text-xs font-medium text-[#565A66]">
-                        <a href="{{ route('admin.dashboard') }}" class="transition hover:text-[#FF5722]">Owner</a>
-                        <span>/</span>
-                        <span class="font-semibold text-[#16151A]">Log Aktivitas Admin</span>
-                    </nav>
                     <h1 class="font-poppins text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16151A]">
                         Log Aktivitas &amp; Shift Jaga Admin
                     </h1>
@@ -28,36 +23,75 @@
                 </a>
             </div>
 
-            <!-- 2. Unified Hairline Tabular Metrics Strip -->
-            <div class="grid grid-cols-1 divide-y divide-[#E5E7EB] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-                <div class="p-6 flex flex-col justify-between sm:border-r lg:border-r-0 sm:border-b lg:border-b-0 border-[#E5E7EB]">
-                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Petugas Sedang Jaga</span>
-                    <div class="mt-2 flex items-baseline gap-2 tabular-nums">
-                        <span class="font-poppins text-3xl font-extrabold text-[#16151A]">{{ number_format($onDutyCount) }}</span>
-                        <span class="text-xs font-semibold text-emerald-600">{{ \Carbon\Carbon::parse($selectedDate)->locale('id')->translatedFormat('d M Y') }}</span>
+            <!-- 2. Separated Metric Cards (4 Columns) -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Petugas Sedang Jaga</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="mt-3 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">{{ number_format($onDutyCount) }}</div>
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        {{ \Carbon\Carbon::parse($selectedDate)->locale('id')->translatedFormat('d M Y') }}
                     </div>
                 </div>
 
-                <div class="p-6 flex flex-col justify-between sm:border-b lg:border-b-0 border-[#E5E7EB]">
-                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Total Aktivitas Tercatat</span>
-                    <div class="mt-2 flex items-baseline gap-2 tabular-nums">
-                        <span class="font-poppins text-3xl font-extrabold text-[#16151A]">{{ number_format($totalDayLogs) }}</span>
-                        <span class="text-xs font-medium text-[#565A66]">aksi operasional</span>
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Total Aktivitas Tercatat</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="mt-3 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">{{ number_format($totalDayLogs) }}</div>
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Log aksi operasional
                     </div>
                 </div>
 
-                <div class="p-6 flex flex-col justify-between sm:border-r lg:border-r-0 border-[#E5E7EB]">
-                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Verifikasi Pembayaran</span>
-                    <div class="mt-2 flex items-baseline gap-2 tabular-nums">
-                        <span class="font-poppins text-3xl font-extrabold text-[#16151A]">{{ number_format($totalDayVerifications) }}</span>
-                        <span class="text-xs font-medium text-[#565A66]">approve / reject</span>
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Verifikasi Pembayaran</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="mt-3 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">{{ number_format($totalDayVerifications) }}</div>
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Approve & reject transaksi
                     </div>
                 </div>
 
-                <div class="p-6 flex flex-col justify-between">
-                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Kas Tunai Walk-In</span>
-                    <div class="mt-2 font-poppins text-2xl sm:text-3xl font-extrabold text-[#FF5722] tabular-nums">
-                        Rp {{ number_format($totalDayWalkInCash, 0, ',', '.') }}
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Kas Tunai Walk-In</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#FF5722]/20 bg-[#FF5722]/10 text-[#FF5722]">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="mt-3 font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tabular-nums">
+                            Rp {{ number_format($totalDayWalkInCash, 0, ',', '.') }}
+                        </div>
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Setoran tunai tanggal dipilih
                     </div>
                 </div>
             </div>
@@ -112,8 +146,8 @@
                                             </span>
                                         @endif
                                         <p class="mt-1.5 text-[11px] text-[#565A66] tabular-nums">
-                                            Login: <strong class="text-[#16151A]">{{ $row['first_login']?->format('H:i') ?? '-' }}</strong>
-                                            &bull; Logout: <strong class="text-[#16151A]">{{ $row['last_logout']?->format('H:i') ?? '-' }}</strong>
+                                            Login: <strong class="text-[#16151A]">{{ $row['first_login']?->timezone('Asia/Jakarta')->format('H:i') ?? '-' }}</strong>
+                                            &bull; Logout: <strong class="text-[#16151A]">{{ $row['last_logout']?->timezone('Asia/Jakarta')->format('H:i') ?? '-' }}</strong>
                                         </p>
                                     </td>
                                     <td class="px-6 py-4 text-center font-poppins text-sm font-bold text-[#16151A] tabular-nums">
@@ -158,6 +192,7 @@
                         >
                         <select
                             name="scope"
+                            onchange="this.form.submit()"
                             class="rounded-full border border-[#E5E7EB] bg-[#F6F6F7] px-4 py-2 text-xs font-semibold text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none cursor-pointer"
                         >
                             <option value="day" @selected(request('scope', 'day') !== 'all')>Hanya Tanggal Dipilih</option>
@@ -165,6 +200,7 @@
                         </select>
                         <select
                             name="admin_id"
+                            onchange="this.form.submit()"
                             class="rounded-full border border-[#E5E7EB] bg-[#F6F6F7] px-4 py-2 text-xs font-semibold text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none cursor-pointer"
                         >
                             <option value="">Semua Petugas</option>
@@ -176,6 +212,7 @@
                         </select>
                         <select
                             name="category"
+                            onchange="this.form.submit()"
                             class="rounded-full border border-[#E5E7EB] bg-[#F6F6F7] px-4 py-2 text-xs font-semibold text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none cursor-pointer"
                         >
                             <option value="">Semua Kategori</option>
@@ -220,7 +257,7 @@
                             @forelse ($logs as $log)
                                 <tr class="transition hover:bg-[#FAFAFA]">
                                     <td class="whitespace-nowrap px-6 py-3.5 font-mono text-[#565A66] tabular-nums">
-                                        <p class="font-bold text-[#16151A]">{{ $log->logged_at?->format('H:i:s') }} WIB</p>
+                                        <p class="font-bold text-[#16151A]">{{ $log->logged_at?->timezone('Asia/Jakarta')->format('H:i:s') }} WIB</p>
                                         <p class="text-[11px]">{{ $log->activity_date?->format('d/m/Y') }}</p>
                                     </td>
                                     <td class="px-6 py-3.5">

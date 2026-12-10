@@ -131,13 +131,12 @@ class AdminDashboardReportService
     ): array {
         $activeMembers = Membership::query()
             ->where('status', 'active')
-            ->when($hasExplicitStartDate || ($period !== '' && $period !== 'this_month'), function (Builder $q) use ($startDate, $endDate): void {
-                $q->where(function (Builder $sub) use ($startDate, $endDate): void {
-                    $sub->whereDate('start_date', '<=', $endDate->toDateString())
-                        ->whereDate('end_date', '>=', $startDate->toDateString());
-                });
+            ->where(function (Builder $sub) use ($startDate, $endDate): void {
+                $sub->whereDate('start_date', '<=', $endDate->toDateString())
+                    ->whereDate('end_date', '>=', $startDate->toDateString());
             })
-            ->count();
+            ->distinct('member_id')
+            ->count('member_id');
 
         $totalActiveTrainers = User::query()
             ->where('role', 'trainer')

@@ -1,7 +1,9 @@
 import flatpickr from "flatpickr";
 import { Indonesian } from "flatpickr/dist/l10n/id.js";
 import 'flatpickr/dist/flatpickr.min.css';
+import Chart from 'chart.js/auto';
 
+window.Chart = Chart;
 flatpickr.localize(Indonesian);
 window.flatpickr = flatpickr;
 

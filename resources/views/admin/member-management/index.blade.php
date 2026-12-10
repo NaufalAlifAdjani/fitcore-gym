@@ -85,6 +85,12 @@
                         @if(request('search'))
                             <input type="hidden" name="search" value="{{ request('search') }}">
                         @endif
+                        @if(request('package') && request('package') !== 'all')
+                            <input type="hidden" name="package" value="{{ request('package') }}">
+                        @endif
+                        @if(request('sort') && request('sort') !== 'latest')
+                            <input type="hidden" name="sort" value="{{ request('sort') }}">
+                        @endif
                         <select
                             name="status"
                             onchange="this.form.submit()"
@@ -111,41 +117,81 @@
                 </div>
             </header>
 
-            <!-- 2. Unified Hairline Tabular Metrics Strip (No Fake Ratios / Churn / Pastel Boxes) -->
-            <div class="grid grid-cols-1 divide-y divide-[#E5E7EB] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm sm:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-y-0">
-                <div class="p-5 sm:p-6 flex flex-col justify-between sm:border-r xl:border-r-0 sm:border-b xl:border-b-0 border-[#E5E7EB]">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
-                        Total Member
-                    </span>
-                    <div class="mt-2 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">
+            <!-- 2. Separated Metric Cards (4 Columns) -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
+                            Total Member
+                        </span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-3 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">
                         {{ number_format($totalMembers, 0, ',', '.') }}
                     </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Seluruh akun terdaftar
+                    </div>
                 </div>
 
-                <div class="p-5 sm:p-6 flex flex-col justify-between sm:border-b xl:border-b-0 border-[#E5E7EB]">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
-                        Member Aktif
-                    </span>
-                    <div class="mt-2 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
+                            Member Aktif
+                        </span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-3 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">
                         {{ number_format($activeMembers, 0, ',', '.') }}
                     </div>
-                </div>
-
-                <div class="p-5 sm:p-6 flex flex-col justify-between sm:border-r xl:border-r-0 border-[#E5E7EB]">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
-                        Akan Berakhir (&lt;7 Hari)
-                    </span>
-                    <div class="mt-2 font-poppins text-3xl font-extrabold {{ $expiringMembers > 0 ? 'text-[#FF5722]' : 'text-[#16151A]' }} tabular-nums">
-                        {{ number_format($expiringMembers, 0, ',', '.') }}
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Keanggotaan masih berlaku
                     </div>
                 </div>
 
-                <div class="p-5 sm:p-6 flex flex-col justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
-                        Nonaktif / Expired
-                    </span>
-                    <div class="mt-2 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
+                            Akan Berakhir (&lt;7 Hari)
+                        </span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border {{ $expiringMembers > 0 ? 'border-[#FF5722]/20 bg-[#FF5722]/10 text-[#FF5722]' : 'border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]' }}">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-3 font-poppins text-3xl font-extrabold {{ $expiringMembers > 0 ? 'text-[#FF5722]' : 'text-[#16151A]' }} tabular-nums">
+                        {{ number_format($expiringMembers, 0, ',', '.') }}
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Perlu pengingat perpanjangan
+                    </div>
+                </div>
+
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
+                            Nonaktif / Expired
+                        </span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-3 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">
                         {{ number_format($inactiveMembers, 0, ',', '.') }}
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Belum aktif atau kedaluwarsa
                     </div>
                 </div>
             </div>
@@ -163,21 +209,21 @@
                     </a>
 
                     <a
-                        href="{{ route('admin.members.index', array_filter(['status' => 'active', 'search' => request('search')])) }}"
+                        href="{{ route('admin.members.index', array_filter(['status' => 'active', 'search' => request('search'), 'package' => request('package') !== 'all' ? request('package') : null, 'sort' => request('sort') !== 'latest' ? request('sort') : null])) }}"
                         class="rounded-full px-4 py-2 text-xs font-semibold transition tabular-nums {{ $statusFilter === 'active' ? 'bg-[#FF5722] text-white shadow-sm' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:bg-gray-50' }}"
                     >
                         Aktif ({{ number_format($activeMembers, 0, ',', '.') }})
                     </a>
 
                     <a
-                        href="{{ route('admin.members.index', array_filter(['status' => 'expiring', 'search' => request('search')])) }}"
+                        href="{{ route('admin.members.index', array_filter(['status' => 'expiring', 'search' => request('search'), 'package' => request('package') !== 'all' ? request('package') : null, 'sort' => request('sort') !== 'latest' ? request('sort') : null])) }}"
                         class="rounded-full px-4 py-2 text-xs font-semibold transition tabular-nums {{ $statusFilter === 'expiring' ? 'bg-[#FF5722] text-white shadow-sm' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:bg-gray-50' }}"
                     >
                         Akan Berakhir ({{ number_format($expiringMembers, 0, ',', '.') }})
                     </a>
 
                     <a
-                        href="{{ route('admin.members.index', array_filter(['status' => 'inactive', 'search' => request('search')])) }}"
+                        href="{{ route('admin.members.index', array_filter(['status' => 'inactive', 'search' => request('search'), 'package' => request('package') !== 'all' ? request('package') : null, 'sort' => request('sort') !== 'latest' ? request('sort') : null])) }}"
                         class="rounded-full px-4 py-2 text-xs font-semibold transition tabular-nums {{ $statusFilter === 'inactive' ? 'bg-[#FF5722] text-white shadow-sm' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:bg-gray-50' }}"
                     >
                         Nonaktif ({{ number_format($inactiveMembers, 0, ',', '.') }})
@@ -224,7 +270,7 @@
                         @if(request('search') || (request('package') && request('package') !== 'all') || (request('status') && request('status') !== 'all') || (request('sort') && request('sort') !== 'latest'))
                             <a
                                 href="{{ route('admin.members.index') }}"
-                                class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition shadow-sm"
+                                class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#565A66] hover:bg-[#F6F6F7] hover:text-[#16151A] transition shadow-sm"
                                 title="Kembalikan semua filter ke tampilan awal"
                             >
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -569,7 +615,7 @@
                     x-transition:leave="ease-in duration-200"
                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                    class="relative w-full max-w-xl rounded-2xl bg-white text-left shadow-2xl transition-all border border-[#E5E7EB] border-t-4 border-t-[#FF5722] overflow-hidden"
+                    class="relative w-full max-w-xl rounded-2xl bg-white text-left shadow-2xl transition-all border border-[#E5E7EB] overflow-hidden"
                 >
                     <!-- Detail Header -->
                     <div class="p-6 border-b border-[#E5E7EB]">
@@ -760,7 +806,11 @@
                                         </div>
                                         <div class="mt-2 flex items-center justify-between pt-2 border-t border-gray-100">
                                             <span class="text-[10px] text-[#565A66]" x-text="'Metode: ' + trx.method"></span>
-                                            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-600 border border-emerald-200" x-text="trx.status"></span>
+                                            <span
+                                                class="rounded-full px-2 py-0.5 text-[10px] font-bold border"
+                                                :class="(trx.status || '').toLowerCase() === 'verified' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : ((trx.status || '').toLowerCase() === 'rejected' ? 'bg-rose-50 text-rose-600 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200')"
+                                                x-text="trx.status"
+                                            ></span>
                                         </div>
                                     </div>
                                 </template>

@@ -23,9 +23,14 @@
             <tbody class="divide-y divide-[#E5E7EB]">
                 @forelse ($payments as $payment)
                     @php
-                        $packageName = $payment->package_type === 'membership'
+                        $isMembershipPayment = $payment->package_type === 'membership'
+                            || $payment->payment_type === 'membership'
+                            || ($payment->membership_id !== null && $payment->pt_package_id === null);
+                        $packageName = $isMembershipPayment
                             ? $payment->membershipPackage?->name
                             : $payment->ptPackage?->name;
+                        $proofPath = $payment->proof_image_path ?: $payment->proof_image;
+                        $proofUrl = $payment->proof_image_url ?? ($proofPath ? Storage::url($proofPath) : null);
                     @endphp
                     <tr class="transition hover:bg-[#F6F6F7]/60">
                         {{-- INVOICE ID --}}
@@ -43,7 +48,7 @@
                         <td class="px-5 py-4">
                             <p class="font-inter font-bold text-sm text-[#16151A]">{{ $packageName ?? 'Paket tidak tersedia' }}</p>
                             <p class="mt-0.5 font-inter text-xs uppercase tracking-wide text-[#565A66]">
-                                {{ $payment->package_type === 'membership' ? 'Membership' : 'Sesi PT' }}
+                                {{ $isMembershipPayment ? 'Membership' : 'Sesi PT' }}
                             </p>
                         </td>
 
@@ -61,7 +66,7 @@
                         {{-- TANGGAL UPLOAD --}}
                         <td class="whitespace-nowrap px-5 py-4 font-inter text-xs text-[#16151A]">
                             <div>{{ $payment->transfer_date?->timezone(config('app.timezone'))->format('d M Y, H:i') ?? '-' }}</div>
-                            @if ($payment->proof_image_path || $payment->proof_image || $payment->proof_image_url)
+                            @if ($proofUrl)
                                 <!-- Modal Pratinjau Bukti Transfer (Lightbox) Terisolasi per Baris -->
                                 <div x-data="{ open: false }" class="mt-1.5 inline-block">
                                     <button
@@ -91,16 +96,13 @@
                                     >
                                         <div class="relative max-w-2xl w-full rounded-[16px] bg-white p-6 shadow-2xl text-left" x-on:click.stop>
                                             <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-3 mb-4">
-                                                <div>
-                                                    <p class="font-inter text-[10px] font-bold uppercase tracking-wider text-[#FF5722]">Bukti Transfer Member</p>
-                                                    <h3 class="font-poppins text-base font-bold text-[#16151A]">{{ $payment->invoice_id }} - {{ $payment->member?->name }}</h3>
-                                                </div>
+                                                <h3 class="font-poppins text-base font-bold text-[#16151A]">{{ $payment->invoice_id }} — {{ $payment->member?->name ?? 'Member FitCore' }}</h3>
                                                 <button type="button" x-on:click="open = false" class="rounded-full p-1.5 text-[#565A66] hover:bg-[#F6F6F7] hover:text-[#16151A]" aria-label="Tutup">
                                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                                                 </button>
                                             </div>
                                             <div class="max-h-[65vh] overflow-auto rounded-xl bg-[#F6F6F7] p-2 flex items-center justify-center">
-                                                <img src="{{ Storage::url($payment->proof_image_path ?? $payment->proof_image) }}" 
+                                                <img src="{{ $proofUrl }}" 
                                                      alt="Bukti transfer {{ $payment->invoice_id }}"
                                                      class="w-full h-auto rounded-lg object-contain bg-white border border-[#E5E7EB]">
                                             </div>
@@ -145,7 +147,7 @@
                                             aria-modal="true"
                                             aria-labelledby="reject-row-title-{{ $payment->id }}"
                                         >
-                                            <div class="w-full max-w-lg rounded-2xl border border-[#E5E7EB] border-t-4 border-t-rose-600 bg-white p-6 shadow-2xl sm:p-8 text-left" x-on:click.stop>
+                                            <div class="w-full max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl sm:p-8 text-left" x-on:click.stop>
                                                 <h2 id="reject-row-title-{{ $payment->id }}" class="font-poppins text-lg font-extrabold text-[#16151A]">
                                                     Tolak Pembayaran ({{ $payment->invoice_id }})
                                                 </h2>

@@ -57,15 +57,10 @@
     >
         <div class="mx-auto max-w-[1600px] space-y-8">
             
-            <!-- Breadcrumb & Top Bar -->
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <!-- Header & Top Bar -->
+            <div class="flex flex-col gap-4 border-b border-[#E5E7EB] pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <nav class="flex items-center gap-2 text-xs font-medium text-[#565A66] mb-1">
-                        <a href="{{ route('admin.dashboard') }}" class="hover:text-[#FF5722] transition">Admin</a>
-                        <span>/</span>
-                        <span class="text-[#16151A] font-semibold">Manajemen Trainer</span>
-                    </nav>
-                    <h1 class="text-3xl font-extrabold font-poppins text-[#16151A] tracking-tight">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold font-poppins text-[#16151A] tracking-tight">
                         Manajemen Data Personal Trainer
                     </h1>
                     <p class="mt-1 font-inter text-sm text-[#565A66]">
@@ -152,66 +147,73 @@
                 </div>
             @endif
 
-            <!-- 1. Stat Cards Row (Sesuai Layout Gambar Dashboard/Member) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <!-- Card 1: Total Trainer -->
-                <div class="rounded-[20px] bg-white p-5 border border-[#E5E7EB] shadow-[0px_1px_3px_rgba(0,0,0,0.05)] flex items-center justify-between">
+            <!-- 1. Separated Metric Cards (4 Columns) -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
                     <div>
-                        <p class="text-xs font-bold text-[#565A66] uppercase tracking-wider font-inter">Total Trainer</p>
-                        <h3 class="text-3xl font-extrabold font-poppins text-[#16151A] mt-1">{{ number_format($totalTrainers) }}</h3>
-                        <p class="text-xs font-medium text-[#10B981] mt-1 flex items-center gap-1">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
-                            <span>Terdaftar di sistem</span>
-                        </p>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="text-[11px] font-bold text-[#565A66] uppercase tracking-wider font-inter">Total Trainer</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="text-3xl font-extrabold font-poppins text-[#16151A] mt-3 tabular-nums">{{ number_format($totalTrainers) }}</div>
                     </div>
-                    <div class="h-12 w-12 rounded-2xl bg-[#FF5722]/10 flex items-center justify-center text-[#FF5722]">
-                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                        </svg>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Pelatih terdaftar
                     </div>
                 </div>
 
-                <!-- Card 2: Trainer Aktif -->
-                <div class="rounded-[20px] bg-white p-5 border border-[#E5E7EB] shadow-[0px_1px_3px_rgba(0,0,0,0.05)] flex items-center justify-between">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
                     <div>
-                        <p class="text-xs font-bold text-[#565A66] uppercase tracking-wider font-inter">Trainer Aktif</p>
-                        <h3 class="text-3xl font-extrabold font-poppins text-[#16151A] mt-1">{{ number_format($activeTrainers) }}</h3>
-                        <p class="text-xs font-medium text-[#10B981] mt-1">
-                            <span>{{ $totalTrainers > 0 ? round(($activeTrainers / $totalTrainers) * 100) : 0 }}% rasio aktif</span>
-                        </p>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="text-[11px] font-bold text-[#565A66] uppercase tracking-wider font-inter">Trainer Aktif</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="text-3xl font-extrabold font-poppins text-[#16151A] mt-3 tabular-nums">{{ number_format($activeTrainers) }}</div>
                     </div>
-                    <div class="h-12 w-12 rounded-2xl bg-[#DCFCE7] flex items-center justify-center text-[#16A34A]">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Siap menerima sesi PT
                     </div>
                 </div>
 
-                <!-- Card 3: Total Komisi Pelatih -->
-                <div class="rounded-[20px] bg-white p-5 border border-[#E5E7EB] shadow-[0px_1px_3px_rgba(0,0,0,0.05)] flex items-center justify-between">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
                     <div>
-                        <p class="text-xs font-bold text-[#565A66] uppercase tracking-wider font-inter">Total Komisi Pelatih</p>
-                        <h3 class="text-2xl font-extrabold font-poppins text-[#10B981] mt-1">Rp {{ number_format($totalCommissionsPaid, 0, ',', '.') }}</h3>
-                        <p class="text-xs font-medium text-[#565A66] mt-1">Akumulasi sesi selesai</p>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="text-[11px] font-bold text-[#565A66] uppercase tracking-wider font-inter">Total Komisi Pelatih</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#FF5722]/20 bg-[#FF5722]/10 text-[#FF5722]">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-extrabold font-poppins text-[#16151A] mt-3 tabular-nums">Rp {{ number_format($totalCommissionsPaid, 0, ',', '.') }}</div>
                     </div>
-                    <div class="h-12 w-12 rounded-2xl bg-[#DCFCE7] flex items-center justify-center text-[#16A34A]">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Akumulasi sesi selesai
                     </div>
                 </div>
 
-                <!-- Card 4: Total Sesi Dilatih -->
-                <div class="rounded-[20px] bg-white p-5 border border-[#E5E7EB] shadow-[0px_1px_3px_rgba(0,0,0,0.05)] flex items-center justify-between">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
                     <div>
-                        <p class="text-xs font-bold text-[#565A66] uppercase tracking-wider font-inter">Total Sesi Dilatih</p>
-                        <h3 class="text-3xl font-extrabold font-poppins text-[#16151A] mt-1">{{ number_format($totalSessionsHandled) }}</h3>
-                        <p class="text-xs font-medium text-[#3B82F6] mt-1">Sesi PT selesai & berjalan</p>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="text-[11px] font-bold text-[#565A66] uppercase tracking-wider font-inter">Total Sesi Dilatih</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="text-3xl font-extrabold font-poppins text-[#16151A] mt-3 tabular-nums">{{ number_format($totalSessionsHandled) }}</div>
                     </div>
-                    <div class="h-12 w-12 rounded-2xl bg-[#DBEAFE] flex items-center justify-center text-[#2563EB]">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Seluruh riwayat & jadwal PT
                     </div>
                 </div>
             </div>
@@ -222,19 +224,19 @@
                     <!-- Tab Kategori Status -->
                     <div class="flex items-center gap-1.5 p-1 bg-[#F6F6F7] rounded-full self-start sm:self-auto overflow-x-auto w-full lg:w-auto">
                         <a 
-                            href="{{ route('admin.trainers.index', ['status' => 'all', 'search' => $currentSearch, 'specialization' => $currentSpecialization]) }}"
+                            href="{{ route('admin.trainers.index', ['status' => 'all', 'search' => $currentSearch, 'specialization' => $currentSpecialization, 'shift' => $currentShift ?? 'all']) }}"
                             class="px-4 py-1.5 rounded-full text-xs font-bold transition {{ $currentStatus === 'all' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
                             Semua ({{ $totalTrainers }})
                         </a>
                         <a 
-                            href="{{ route('admin.trainers.index', ['status' => 'active', 'search' => $currentSearch, 'specialization' => $currentSpecialization]) }}"
+                            href="{{ route('admin.trainers.index', ['status' => 'active', 'search' => $currentSearch, 'specialization' => $currentSpecialization, 'shift' => $currentShift ?? 'all']) }}"
                             class="px-4 py-1.5 rounded-full text-xs font-bold transition {{ $currentStatus === 'active' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
                             Aktif ({{ $activeTrainers }})
                         </a>
                         <a 
-                            href="{{ route('admin.trainers.index', ['status' => 'inactive', 'search' => $currentSearch, 'specialization' => $currentSpecialization]) }}"
+                            href="{{ route('admin.trainers.index', ['status' => 'inactive', 'search' => $currentSearch, 'specialization' => $currentSpecialization, 'shift' => $currentShift ?? 'all']) }}"
                             class="px-4 py-1.5 rounded-full text-xs font-bold transition {{ $currentStatus === 'inactive' ? 'bg-[#FF5722] text-white shadow-xs' : 'text-[#565A66] hover:text-[#16151A]' }}"
                         >
                             Nonaktif ({{ $inactiveTrainers }})
@@ -320,8 +322,8 @@
                                     <!-- Kolom Trainer (Avatar, Nama, Email, Phone) -->
                                     <td class="py-4 px-6">
                                         <div class="flex items-center gap-3">
-                                            @if ($trainer->avatar)
-                                                <img src="{{ $trainer->avatar }}" alt="{{ $trainer->name }}" class="h-10 w-10 rounded-full object-cover border border-[#E5E7EB] shrink-0">
+                                            @if ($trainer->avatar_url)
+                                                <img src="{{ $trainer->avatar_url }}" alt="{{ $trainer->name }}" class="h-10 w-10 rounded-full object-cover border border-[#E5E7EB] shrink-0">
                                             @else
                                                 <div class="h-10 w-10 rounded-full bg-[#FF5722]/10 text-[#FF5722] font-poppins font-black flex items-center justify-center shrink-0 border border-[#FF5722]/20">
                                                     {{ strtoupper(substr($trainer->name, 0, 2)) }}
@@ -404,7 +406,7 @@
                                                 'shift_hours_text' => $trainer->shift_hours_text,
                                                 'commission_rate' => $trainer->trainerProfile?->commission_rate ?? config('pt_booking.default_commission_rate', 60000),
                                                 'total_earnings' => $trainer->total_earnings ?? 0,
-                                                'avatar' => $trainer->avatar,
+                                                'avatar' => $trainer->avatar_url,
                                                 'specialization' => $trainer->trainerProfile?->specialization ?? 'Umum',
                                                 'experience' => $trainer->trainerProfile?->experience ?? 0,
                                                 'bio' => $trainer->trainerProfile?->bio ?? '',

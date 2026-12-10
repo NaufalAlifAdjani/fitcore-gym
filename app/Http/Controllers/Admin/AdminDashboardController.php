@@ -54,10 +54,14 @@ class AdminDashboardController extends Controller
         $totalRevenue = $summary['totalRevenue'];
         $formattedRevenue = $reportService->formatCompactRupiah($totalRevenue);
 
+        $netGymRevenue = $summary['netGymRevenue'];
+        $formattedNetGymRevenue = $reportService->formatCompactRupiah($netGymRevenue);
+
+        $totalTrainerCommission = $summary['totalTrainerCommission'];
+        $formattedTrainerCommission = $reportService->formatCompactRupiah($totalTrainerCommission);
+
         $totalCheckIns = $summary['totalCheckIns'];
         $formattedTotalCheckIns = number_format($totalCheckIns, 0, ',', '.');
-        $todayCheckIns = $totalCheckIns;
-        $formattedTodayCheckIns = $formattedTotalCheckIns;
 
         // Antrean pembayaran menunggu verifikasi (paginate 5)
         $pendingPayments = Payment::query()
@@ -66,11 +70,7 @@ class AdminDashboardController extends Controller
             ->latest()
             ->paginate(5);
 
-        $recentActivities = $pendingPayments;
         $pendingVerificationsCount = $summary['pendingVerificationsCount'];
-        $pendingPaymentsCount = $pendingVerificationsCount;
-
-        $dateRangeText = now()->startOfMonth()->format('j F').' - '.now()->endOfMonth()->format('j F Y');
 
         return view('admin.dashboard.admin_dashboard', [
             'activeMembers' => $activeMembers,
@@ -84,10 +84,12 @@ class AdminDashboardController extends Controller
             'walkInCount' => $walkInCount,
             'totalRevenue' => $totalRevenue,
             'formattedRevenue' => $formattedRevenue,
+            'netGymRevenue' => $netGymRevenue,
+            'formattedNetGymRevenue' => $formattedNetGymRevenue,
+            'totalTrainerCommission' => $totalTrainerCommission,
+            'formattedTrainerCommission' => $formattedTrainerCommission,
             'totalCheckIns' => $totalCheckIns,
             'formattedTotalCheckIns' => $formattedTotalCheckIns,
-            'todayCheckIns' => $todayCheckIns,
-            'formattedTodayCheckIns' => $formattedTodayCheckIns,
             'filterStartDate' => $filterStartDate->format('Y-m-d'),
             'filterEndDate' => $filterEndDate->format('Y-m-d'),
             'filterPeriod' => $filterPeriod,
@@ -97,10 +99,8 @@ class AdminDashboardController extends Controller
             'chartTitle' => $chart['title'],
             'currentRange' => $filterPeriod,
             'pendingPayments' => $pendingPayments,
-            'recentActivities' => $recentActivities,
+            'recentActivities' => $pendingPayments,
             'pendingVerificationsCount' => $pendingVerificationsCount,
-            'pendingPaymentsCount' => $pendingPaymentsCount,
-            'dateRangeText' => $dateRangeText,
         ]);
     }
 }
