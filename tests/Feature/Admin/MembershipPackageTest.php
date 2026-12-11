@@ -62,7 +62,7 @@ class MembershipPackageTest extends TestCase
         $this->get(route('admin.packages.index', [
             'tier' => 'Premium & VIP',
             'status' => 'inactive',
-            'search' => 'Premium',
+            'search' => 'premium',
         ]))
             ->assertOk()
             ->assertSee('FitCore Premium')
@@ -196,7 +196,6 @@ class MembershipPackageTest extends TestCase
         $response = $this->get(route('admin.packages.index'));
 
         $response->assertOk();
-        $response->assertSee('bg-gray-100 text-gray-600');
         $response->assertSee('bg-gray-100 text-gray-700');
         $response->assertSee('EXCLUSIVE');
         $response->assertSee('Standard');

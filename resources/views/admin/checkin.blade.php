@@ -28,15 +28,11 @@
                 class="bg-white rounded-2xl shadow-sm border border-[#E5E7EB] p-6 sm:p-8 space-y-6">
                 <!-- Hardware Scanner (USB/Wireless Gun) & Manual Input Section -->
                 <div class="rounded-2xl bg-[#FAFAFA] border border-[#E5E7EB] p-4 sm:p-5 space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
                         <label for="hardware-scanner-input"
                             class="font-poppins text-xs font-bold uppercase tracking-wider text-[#16151A]">
                             Alat Scanner Fisik (USB / Wireless) &amp; Input Manual
                         </label>
-                        <span
-                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold font-inter bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
-                            Siap Terima Scanner / Input Manual
-                        </span>
                     </div>
 
                     <form id="hardware-scanner-form" class="flex flex-col sm:flex-row gap-2.5">
@@ -62,7 +58,7 @@
                         </button>
                     </form>
                     <p class="text-[11px] font-inter text-[#565A66]">
-                        Untuk scanner fisik, arahkan ke QR Code member. Untuk check-in manual, masukkan <strong>ID Member</strong> (misal <code class="font-mono bg-white px-1 py-0.5 rounded border border-[#E5E7EB]">MEM123456</code>), <strong>Email Member</strong>, atau token QR lalu tekan <strong>Enter</strong> / klik <strong>Verifikasi</strong>.
+                        Untuk scanner fisik, arahkan ke QR Code member/trainer. Untuk check-in manual, masukkan <strong>ID Member / Trainer</strong> (misal <code class="font-mono bg-white px-1 py-0.5 rounded border border-[#E5E7EB]">MEM123456</code>), <strong>Email</strong>, atau token QR lalu tekan <strong>Enter</strong>. Check-in ulang akun yang sama memiliki jeda minimal 10 menit.
                     </p>
                 </div>
 
@@ -144,7 +140,7 @@
                     class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-[#E5E7EB]">
                     <div>
                         <h2 class="font-poppins text-base font-bold text-[#16151A]">
-                            Daftar Kehadiran Member Hari Ini
+                            Daftar Kehadiran Hari Ini
                         </h2>
                         <p class="font-inter text-xs text-[#565A66] mt-0.5">
                             Data presensi masuk gym per tanggal
@@ -156,7 +152,7 @@
                         <span
                             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold font-inter bg-[#F6F6F7] text-[#565A66] border border-[#E5E7EB] tabular-nums">
                             Total Hadir: <strong id="today-checkin-count"
-                                class="text-[#FF5722] ml-1">{{ $todayCheckIns->count() }}</strong> Member
+                                class="text-[#FF5722] ml-1">{{ $todayCheckIns->count() }}</strong>
                         </span>
                     </div>
                 </div>
@@ -180,7 +176,7 @@
                             @forelse($todayCheckIns as $checkIn)
                                 <tr class="hover:bg-slate-50/80 transition-colors">
                                     <td class="py-3.5 px-4 font-mono font-semibold text-slate-700 whitespace-nowrap">
-                                        {{ $checkIn->checked_in_at ? $checkIn->checked_in_at->locale('id')->format('H:i') : '-' }}
+                                        {{ $checkIn->checked_in_at ? $checkIn->checked_in_at->timezone('Asia/Jakarta')->locale('id')->format('H:i') : '-' }}
                                         WIB
                                     </td>
                                     <td class="py-3.5 px-4">
@@ -246,50 +242,13 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                                     d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                                             </svg>
-                                            <span>Belum ada member yang melakukan check-in hari ini.</span>
+                                            <span>Belum ada kehadiran check-in hari ini.</span>
                                         </div>
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
-                </div>
-            </div>
-
-            <!-- Panduan Penggunaan Scanner Card (Hairline Grid) -->
-            <div
-                class="bg-white rounded-2xl shadow-sm border border-[#E5E7EB] overflow-hidden">
-                <div class="px-6 py-4 border-b border-[#E5E7EB]">
-                    <h2 class="font-poppins text-base font-bold text-[#16151A]">
-                        Panduan SOP Scanner Check-in
-                    </h2>
-                </div>
-
-                <div class="grid sm:grid-cols-2 divide-y sm:divide-y-0 border-[#E5E7EB] text-xs font-inter text-[#565A66]">
-                    <div class="flex items-start gap-3 p-5 sm:border-r sm:border-b border-[#E5E7EB]">
-                        <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F6F6F7] border border-[#E5E7EB] font-bold text-[#FF5722] text-[10px] tabular-nums">1</span>
-                        <span><strong class="text-[#16151A]">Alat Scanner Fisik (Rekomendasi):</strong> Tancapkan scanner USB/Wireless, arahkan
-                            laser scanner ke layar HP member.</span>
-                    </div>
-                    <div class="flex items-start gap-3 p-5 sm:border-b border-[#E5E7EB]">
-                        <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F6F6F7] border border-[#E5E7EB] font-bold text-[#FF5722] text-[10px] tabular-nums">2</span>
-                        <span><strong class="text-[#16151A]">Kamera Webcam:</strong> Berikan izin kamera browser, klik <strong>Mulai
-                                Scanner</strong>, lalu posisikan QR Code di layar.</span>
-                    </div>
-                    <div class="flex items-start gap-3 p-5 sm:border-r border-[#E5E7EB]">
-                        <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F6F6F7] border border-[#E5E7EB] font-bold text-[#FF5722] text-[10px] tabular-nums">3</span>
-                        <span>Sistem otomatis memverifikasi masa aktif membership dan status verifikasi bayar tanpa
-                            intervensi manual.</span>
-                    </div>
-                    <div class="flex items-start gap-3 p-5">
-                        <span
-                            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F6F6F7] border border-[#E5E7EB] font-bold text-[#FF5722] text-[10px] tabular-nums">4</span>
-                        <span>Check-in berlaku maksimal 1x per hari per member. Data langsung masuk ke tabel kehadiran
-                            hari ini secara real-time.</span>
-                    </div>
                 </div>
             </div>
         </div>

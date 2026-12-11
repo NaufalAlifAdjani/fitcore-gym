@@ -58,38 +58,76 @@
                 </div>
             @endif
 
-            <!-- 2. Unified Hairline Tabular Metrics Strip -->
-            <div class="grid grid-cols-1 divide-y divide-[#E5E7EB] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-                <div class="p-6 flex flex-col justify-between sm:border-r lg:border-r-0 sm:border-b lg:border-b-0 border-[#E5E7EB]">
-                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Tamu Hari Ini</span>
-                    <div class="mt-2 flex items-baseline gap-2 tabular-nums">
+            <!-- 2. Separated Metric Cards (4 Columns) -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Tamu Hari Ini</span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2 tabular-nums">
                         <span class="font-poppins text-3xl font-extrabold text-[#16151A]">{{ number_format($todayCount) }}</span>
                         <span class="text-xs font-medium text-[#565A66]">kunjungan</span>
                     </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Presensi walk-in hari ini
+                    </div>
                 </div>
 
-                <div class="p-6 flex flex-col justify-between sm:border-b lg:border-b-0 border-[#E5E7EB]">
-                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Pendapatan Hari Ini</span>
-                    <div class="mt-2 font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tabular-nums">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Pendapatan Hari Ini</span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#FF5722]/20 bg-[#FF5722]/10 text-[#FF5722]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 9v1m9-5a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-3 font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tabular-nums">
                         Rp {{ number_format($todayRevenue, 0, ',', '.') }}
                     </div>
-                    <span class="mt-0.5 text-[11px] text-[#565A66]">Pembayaran di kasir</span>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Pembayaran di kasir hari ini
+                    </div>
                 </div>
 
-                <div class="p-6 flex flex-col justify-between sm:border-r lg:border-r-0 border-[#E5E7EB]">
-                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Tamu Bulan Ini</span>
-                    <div class="mt-2 flex items-baseline gap-2 tabular-nums">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Tamu Bulan Ini</span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2 tabular-nums">
                         <span class="font-poppins text-3xl font-extrabold text-[#16151A]">{{ number_format($monthCount) }}</span>
                         <span class="text-xs font-medium text-[#565A66]">pengunjung</span>
                     </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Akumulasi bulan berjalan
+                    </div>
                 </div>
 
-                <div class="p-6 flex flex-col justify-between">
-                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Pendapatan Bulan Ini</span>
-                    <div class="mt-2 font-poppins text-2xl sm:text-3xl font-extrabold text-[#FF5722] tabular-nums">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Pendapatan Bulan Ini</span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="mt-3 font-poppins text-2xl sm:text-3xl font-extrabold text-[#16151A] tabular-nums">
                         Rp {{ number_format($monthRevenue, 0, ',', '.') }}
                     </div>
-                    <span class="mt-0.5 text-[11px] text-[#565A66] tabular-nums">Tarif default: Rp {{ number_format($defaultPrice, 0, ',', '.') }}</span>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66] tabular-nums">
+                        Tarif default: Rp {{ number_format($defaultPrice, 0, ',', '.') }}
+                    </div>
                 </div>
             </div>
 
@@ -97,7 +135,7 @@
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
                 <!-- Quick Entry Form -->
                 <div class="xl:col-span-4">
-                    <div class="rounded-2xl border border-[#E5E7EB] border-t-4 border-t-[#FF5722] bg-white p-6 shadow-sm">
+                    <div class="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
                         <div class="mb-5 border-b border-[#E5E7EB] pb-4">
                             <h2 class="font-poppins text-base font-bold text-[#16151A]">Catat Tamu Harian</h2>
                             <p class="mt-0.5 text-xs text-[#565A66]">Input cepat pengunjung sekali datang (tanpa akun website).</p>
@@ -212,6 +250,7 @@
                                 >
                                 <select
                                     name="payment_method"
+                                    onchange="this.form.submit()"
                                     class="rounded-full border border-[#E5E7EB] bg-[#F6F6F7] px-4 py-2 text-xs font-semibold text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none cursor-pointer"
                                 >
                                     <option value="">Semua Metode</option>
@@ -265,7 +304,7 @@
                                             <td class="px-6 py-4">
                                                 <p class="font-mono text-xs font-bold text-[#16151A]">{{ $visit->invoice_code }}</p>
                                                 <p class="mt-0.5 text-xs text-[#565A66] tabular-nums">
-                                                    {{ $visit->visit_date?->translatedFormat('d M Y') }} &bull; {{ $visit->checked_in_at?->format('H:i') }} WIB
+                                                    {{ $visit->visit_date?->translatedFormat('d M Y') }} &bull; {{ $visit->checked_in_at?->timezone('Asia/Jakarta')->format('H:i') }} WIB
                                                 </p>
                                             </td>
                                             <td class="px-5 py-4">
@@ -329,7 +368,7 @@
         @can('delete-walk-in')
             <!-- Modal Konfirmasi Hapus Walk-In -->
             <div x-cloak x-show="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#16151A]/50 p-4 backdrop-blur-sm">
-                <div @click.outside="showDeleteModal = false" class="w-full max-w-md rounded-2xl border border-[#E5E7EB] border-t-4 border-t-rose-600 bg-white p-6 shadow-2xl">
+                <div @click.outside="showDeleteModal = false" class="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl">
                     <h2 class="font-poppins text-lg font-extrabold text-[#16151A]">Hapus Catatan Tamu Harian?</h2>
                     <p class="mt-2 text-sm leading-relaxed text-[#565A66]">
                         Anda akan menghapus transaksi <span class="font-mono font-bold text-[#16151A]" x-text="selectedVisit?.invoice_code"></span> atas nama <span class="font-bold text-[#16151A]" x-text="selectedVisit?.guest_name"></span>.

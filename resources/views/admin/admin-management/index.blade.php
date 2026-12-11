@@ -30,17 +30,13 @@
                 this.showDeleteModal = true;
             }
         }"
+        x-on:keydown.escape.window="showAddModal = false; showEditModal = false; showDeleteModal = false"
         class="min-h-screen bg-[#F6F6F7] px-4 py-8 text-[#16151A] sm:px-6 lg:px-10"
     >
         <div class="mx-auto max-w-[1600px] space-y-6">
             <!-- 1. Editorial Header -->
             <div class="flex flex-col gap-4 border-b border-[#E5E7EB] pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <nav class="mb-1.5 flex items-center gap-2 text-xs font-medium text-[#565A66]">
-                        <a href="{{ route('admin.dashboard') }}" class="transition hover:text-[#FF5722]">Owner</a>
-                        <span>/</span>
-                        <span class="font-semibold text-[#16151A]">Manajemen Admin</span>
-                    </nav>
                     <h1 class="font-poppins text-2xl sm:text-3xl font-extrabold tracking-tight text-[#16151A]">
                         Manajemen Akun Admin
                     </h1>
@@ -73,29 +69,56 @@
                 </div>
             @endif
 
-            <!-- 2. Unified Hairline Tabular Metrics Strip -->
-            <div class="grid grid-cols-1 divide-y divide-[#E5E7EB] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                <div class="p-6 flex flex-col justify-between">
-                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Total Akun Admin</span>
-                    <div class="mt-2 flex items-baseline gap-2 tabular-nums">
-                        <span class="font-poppins text-3xl font-extrabold text-[#16151A]">{{ number_format($totalAdmins) }}</span>
-                        <span class="text-xs font-medium text-[#565A66]">staf terdaftar</span>
+            <!-- 2. Separated Metric Cards (3 Columns) -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Total Akun Admin</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="mt-3 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">{{ number_format($totalAdmins) }}</div>
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Staf operasional terdaftar
                     </div>
                 </div>
 
-                <div class="p-6 flex flex-col justify-between">
-                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Admin Aktif</span>
-                    <div class="mt-2 flex items-baseline gap-2 tabular-nums">
-                        <span class="font-poppins text-3xl font-extrabold text-[#16151A]">{{ number_format($activeAdmins) }}</span>
-                        <span class="text-xs font-semibold text-emerald-600">Dapat login</span>
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Admin Aktif</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="mt-3 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">{{ number_format($activeAdmins) }}</div>
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Memiliki akses login
                     </div>
                 </div>
 
-                <div class="p-6 flex flex-col justify-between">
-                    <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Admin Nonaktif</span>
-                    <div class="mt-2 flex items-baseline gap-2 tabular-nums">
-                        <span class="font-poppins text-3xl font-extrabold {{ $inactiveAdmins > 0 ? 'text-[#FF5722]' : 'text-[#16151A]' }}">{{ number_format($inactiveAdmins) }}</span>
-                        <span class="text-xs font-medium text-[#565A66]">Akses ditangguhkan</span>
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">Admin Nonaktif</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="mt-3 font-poppins text-3xl font-extrabold text-[#16151A] tabular-nums">{{ number_format($inactiveAdmins) }}</div>
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Akses ditangguhkan
                     </div>
                 </div>
             </div>
@@ -119,6 +142,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <select
                                 name="status"
+                                onchange="this.form.submit()"
                                 class="rounded-full border border-[#E5E7EB] bg-[#F6F6F7] px-4 py-2 text-xs font-semibold text-[#16151A] focus:border-[#FF5722] focus:bg-white focus:outline-none cursor-pointer"
                             >
                                 <option value="">Semua Status</option>
@@ -185,7 +209,7 @@
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 text-xs text-[#565A66] tabular-nums">
-                                        {{ $admin->created_at?->translatedFormat('d M Y, H:i') }} WIB
+                                        {{ $admin->created_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                                     </td>
                                     <td class="px-6 py-4 text-right">
                                         <div class="inline-flex items-center justify-end gap-2">
@@ -251,7 +275,7 @@
 
         <!-- Modal Tambah Admin -->
         <div x-cloak x-show="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#16151A]/50 p-4 backdrop-blur-sm">
-            <div @click.outside="showAddModal = false" class="w-full max-w-lg rounded-2xl border border-[#E5E7EB] border-t-4 border-t-[#FF5722] bg-white p-6 shadow-2xl">
+            <div @click.outside="showAddModal = false" class="w-full max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl">
                 <div class="mb-5 flex items-center justify-between border-b border-[#E5E7EB] pb-3.5">
                     <h2 class="font-poppins text-lg font-extrabold text-[#16151A]">Tambah Akun Admin Baru</h2>
                     <button type="button" @click="showAddModal = false" aria-label="Tutup modal" class="cursor-pointer rounded-full p-1.5 text-[#565A66] hover:bg-gray-100 hover:text-[#16151A] transition">
@@ -314,7 +338,7 @@
 
         <!-- Modal Edit Admin -->
         <div x-cloak x-show="showEditModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#16151A]/50 p-4 backdrop-blur-sm">
-            <div @click.outside="showEditModal = false" class="w-full max-w-lg rounded-2xl border border-[#E5E7EB] border-t-4 border-t-[#FF5722] bg-white p-6 shadow-2xl">
+            <div @click.outside="showEditModal = false" class="w-full max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl">
                 <div class="mb-5 flex items-center justify-between border-b border-[#E5E7EB] pb-3.5">
                     <h2 class="font-poppins text-lg font-extrabold text-[#16151A]">Edit Akun Admin</h2>
                     <button type="button" @click="showEditModal = false" aria-label="Tutup modal" class="cursor-pointer rounded-full p-1.5 text-[#565A66] hover:bg-gray-100 hover:text-[#16151A] transition">
@@ -382,7 +406,7 @@
 
         <!-- Modal Hapus Admin -->
         <div x-cloak x-show="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#16151A]/50 p-4 backdrop-blur-sm">
-            <div @click.outside="showDeleteModal = false" class="w-full max-w-md rounded-2xl border border-[#E5E7EB] border-t-4 border-t-rose-600 bg-white p-6 shadow-2xl">
+            <div @click.outside="showDeleteModal = false" class="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl">
                 <h2 class="font-poppins text-lg font-extrabold text-[#16151A]">Hapus Akun Admin?</h2>
                 <p class="mt-2 text-sm leading-relaxed text-[#565A66]">
                     Anda akan menghapus akun admin <span class="font-bold text-[#16151A]" x-text="selectedAdmin?.name"></span> (<span x-text="selectedAdmin?.email"></span>). Tindakan ini tidak dapat dibatalkan.

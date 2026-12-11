@@ -1,3 +1,13 @@
+function normalizeIntegerField(value) {
+    if (value === null || value === undefined || value === '') {
+        return '';
+    }
+
+    const parsed = Number(value);
+
+    return Number.isFinite(parsed) ? Math.round(parsed) : '';
+}
+
 function emptyPackageForm() {
     return {
         id: null,
@@ -59,9 +69,25 @@ export function membershipPackages({
             this.form = {
                 ...emptyPackageForm(),
                 ...packageData,
+                price: normalizeIntegerField(packageData.price),
+                promo_price: normalizeIntegerField(packageData.promo_price),
                 facilities: Array.isArray(packageData.facilities) ? [...packageData.facilities] : [],
             };
             this.showModal = true;
+        },
+
+        recalculateDurationDays() {
+            const value = Math.max(1, parseInt(this.form.duration_value, 10) || 1);
+            const multiplier = this.form.duration_unit === 'Tahun'
+                ? 365
+                : (this.form.duration_unit === 'Bulan' ? 30 : 1);
+            this.form.duration_in_days = value * multiplier;
+        },
+
+        commitPendingFeature() {
+            if (this.newFeature.trim() !== '') {
+                this.addFeature();
+            }
         },
 
         addFeature() {
