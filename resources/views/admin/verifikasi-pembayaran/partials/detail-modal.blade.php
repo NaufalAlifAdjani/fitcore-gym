@@ -19,7 +19,9 @@
             </x-button>
         </header>
 
-        <div x-show="isLoadingDetail" class="p-12 text-center font-inter text-sm font-semibold text-[#565A66]">Memuat detail pembayaran...</div>
+        <div x-show="isLoadingDetail && !selectedPayment">
+            <x-skeleton.modal-detail variant="payment" />
+        </div>
 
         <template x-if="selectedPayment">
             <div class="grid gap-7 p-5 sm:p-7 lg:grid-cols-[1.05fr_0.95fr]">

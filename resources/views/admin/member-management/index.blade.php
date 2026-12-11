@@ -362,6 +362,7 @@
             @endif
 
             <!-- 4. Tabel Daftar Member -->
+            <x-skeleton.results-zone type="table" :rows="6" :cols="6">
             <div class="rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden shadow-sm">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left font-inter text-sm">
@@ -580,6 +581,7 @@
                     </div>
                 @endif
             </div>
+            </x-skeleton.results-zone>
         </div>
 
         <!-- ========================================== -->
@@ -688,7 +690,11 @@
 
                     <!-- Detail Body -->
                     <div class="p-6 space-y-6 max-h-[60vh] overflow-y-auto">
+                        <div x-show="detailLoading" x-cloak>
+                            <x-skeleton.modal-detail variant="member" />
+                        </div>
 
+                        <div x-show="!detailLoading" class="space-y-6">
                         <!-- SECTION 1: PAKET & MASA BERLAKU -->
                         <div class="rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] p-4">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
@@ -817,6 +823,7 @@
                             </div>
                         </div>
 
+                        </div>
                     </div>
 
                     <!-- Detail Modal Footer Actions -->

@@ -5,11 +5,15 @@ use App\Http\Middleware\EnsureProfileIsComplete;
 use App\Http\Middleware\EnsureTrainerIsActive;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Services\ImageUploadService;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -56,5 +60,48 @@ return Application::configure(basePath: dirname(__DIR__))
             return redirect($fallbackUrl)
                 ->withErrors([$errorField => $message])
                 ->with('error', $message);
+        });
+
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if ($e instanceof ValidationException || $e instanceof AuthenticationException || $e instanceof HttpResponseException) {
+                return null;
+            }
+
+            $isJson = $request->is('api/*') || $request->expectsJson() || $request->hasHeader('X-Livewire');
+
+            if ($e instanceof HttpExceptionInterface) {
+                $status = $e->getStatusCode();
+
+                if ($isJson) {
+                    $neutralMessage = match ($status) {
+                        401 => 'Autentikasi diperlukan.',
+                        403, 419 => 'Ditolak.',
+                        404 => 'Not Found.',
+                        429 => 'Terlalu banyak permintaan.',
+                        default => $status >= 500 ? 'Terjadi gangguan pada layanan.' : 'Permintaan tidak dapat diproses.',
+                    };
+
+                    return response()->json(['message' => $neutralMessage], $status, $e->getHeaders());
+                }
+
+                if (view()->exists("errors.{$status}")) {
+                    return response()->view("errors.{$status}", [], $status, $e->getHeaders());
+                }
+
+                return response()->view('errors.generic', [
+                    'code' => (string) $status,
+                    'label' => $status >= 500 ? 'Gangguan Layanan' : ($status === 404 ? 'Not Found' : 'Ditolak'),
+                    'heading' => $status >= 500 ? 'Terjadi Gangguan' : ($status === 404 ? 'Not Found' : 'Ditolak'),
+                    'description' => $status >= 500
+                        ? 'Permintaan belum dapat diselesaikan saat ini. Silakan coba kembali beberapa saat lagi.'
+                        : 'Permintaan tidak dapat diproses.',
+                ], $status, $e->getHeaders());
+            }
+
+            if ($isJson) {
+                return response()->json(['message' => 'Terjadi gangguan pada layanan.'], 500);
+            }
+
+            return response()->view('errors.500', [], 500);
         });
     })->create();

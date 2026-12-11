@@ -135,6 +135,7 @@
         </div>
 
         <!-- 3. Daftar Transaksi Dikelompokkan Per Bulan -->
+        <x-skeleton.results-zone type="mobile-list" :rows="3">
         <div class="space-y-6">
             @forelse ($groupedPayments as $period => $payments)
                 <div class="space-y-3">
@@ -374,6 +375,7 @@
                 </div>
             @endforelse
         </div>
+        </x-skeleton.results-zone>
 
         <!-- 4. Modal Rincian Detail Transaksi (Alpine.js) -->
         <div

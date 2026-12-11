@@ -116,12 +116,8 @@
                         <!-- White Card Container for High-Contrast QR Scanning -->
                         <div class="relative rounded-2xl bg-white p-3 shadow-xl border border-white/60 w-44 h-44 flex items-center justify-center transition duration-300">
                             <!-- Loading state -->
-                            <div id="qr-loading-mobile" class="w-full h-full flex flex-col items-center justify-center text-gray-400 gap-2">
-                                <svg class="w-10 h-10 text-orange-400 animate-spin" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
-                                </svg>
-                                <span class="text-[10px] font-semibold text-slate-500 font-inter">Memuat QR Pass...</span>
+                            <div id="qr-loading-mobile" class="w-full h-full">
+                                <x-skeleton.qr-box :mobile="true" />
                             </div>
                             <!-- QR image -->
                             <img id="qr-image-mobile" src="" alt="QR Code Check-in"

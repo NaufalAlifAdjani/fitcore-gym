@@ -100,12 +100,8 @@
                      data-generate-url="{{ $qrGenerateUrl }}"
                      data-svg-url="{{ $qrSvgUrl }}">
                     <div class="relative rounded-2xl bg-white p-3 shadow-xl border border-white/60 w-44 h-44 flex items-center justify-center">
-                        <div id="trainer-mobile-qr-loading" class="w-full h-full flex flex-col items-center justify-center text-gray-400 gap-2">
-                            <svg class="w-9 h-9 text-[#FF5722] animate-spin" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
-                            </svg>
-                            <span class="text-[10px] font-semibold text-slate-500 font-inter">Memuat QR Pass...</span>
+                        <div id="trainer-mobile-qr-loading" class="w-full h-full">
+                            <x-skeleton.qr-box :mobile="true" />
                         </div>
                         <img id="trainer-mobile-qr-image" src="" alt="QR Code Check-in Trainer" class="hidden w-full h-full object-contain" />
                         <div id="trainer-mobile-qr-error" class="hidden w-full h-full flex flex-col items-center justify-center text-center gap-1">

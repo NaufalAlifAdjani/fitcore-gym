@@ -85,6 +85,7 @@
                 </h3>
             </div>
 
+            <x-skeleton.results-zone type="mobile-divided" :rows="4">
             @if ($monthlySessions->isEmpty())
                 <div class="p-8 rounded-2xl bg-white border border-dashed border-[#E5E7EB] text-center space-y-1 shadow-sm">
                     <p class="text-xs font-bold text-[#16151A]">Tidak Ada Sesi di Bulan Ini</p>
@@ -133,6 +134,7 @@
                     </div>
                 @endif
             @endif
+            </x-skeleton.results-zone>
         </div>
 
     </div>

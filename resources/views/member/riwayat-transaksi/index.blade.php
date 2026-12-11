@@ -42,6 +42,7 @@
             @include('member.riwayat-transaksi.partials.filter-bar')
 
             <!-- List Riwayat Berdasarkan Grup Bulan & Tahun -->
+            <x-skeleton.results-zone type="mobile-list" :rows="4">
             @forelse ($groupedPayments as $monthYear => $payments)
                 <section class="space-y-4 mb-10">
                     <!-- Header Grup Tanggal dengan aksen border merah di kiri dan badge count di kanan -->
@@ -67,6 +68,7 @@
                 <!-- Empty State jika tidak ada data -->
                 @include('member.riwayat-transaksi.partials.empty-state')
             @endforelse
+            </x-skeleton.results-zone>
         </div>
 
         <!-- MODAL 1: Detail Rincian Transaksi -->

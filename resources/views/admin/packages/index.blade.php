@@ -133,6 +133,7 @@
                 </div>
 
                 <!-- Tabel Paket Membership -->
+                <x-skeleton.results-zone type="table" :rows="6" :cols="6" :show-header="false">
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[1050px] border-collapse text-left">
                         <thead class="border-b border-[#E5E7EB] bg-[#F6F6F7]/50 font-inter text-[11px] font-bold text-[#565A66] uppercase tracking-wider">
@@ -291,6 +292,7 @@
                         </nav>
                     </footer>
                 @endif
+                </x-skeleton.results-zone>
             </div>
         </div>
 

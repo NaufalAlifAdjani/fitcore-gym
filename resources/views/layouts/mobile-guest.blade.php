@@ -51,6 +51,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-full bg-[#F6F6F7] text-[#16151A] font-sans antialiased selection:bg-[#FF5722] selection:text-white flex flex-col justify-between {{ $isAuth ? 'py-6 px-4 sm:px-6 pt-safe pb-safe' : 'pt-safe' }}">
+    <x-skeleton.top-bar />
 
     @if ($isAuth)
         <!-- Konten Auth Khusus Login & Register -->
@@ -116,7 +117,12 @@
 
         <!-- 2. KONTEN UTAMA HALAMAN GUEST -->
         <main class="flex-1 w-full max-w-md mx-auto">
-            {{ $slot }}
+            <div id="fc-page-slot">
+                {{ $slot }}
+            </div>
+            <div id="fc-page-skeleton" class="hidden px-4 py-5">
+                <x-skeleton.page-shell layout="mobile-guest" />
+            </div>
         </main>
 
         <!-- 3. FOOTER MOBILE GUEST -->

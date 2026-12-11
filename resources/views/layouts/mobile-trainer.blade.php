@@ -54,6 +54,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
     @livewireStyles
 </head>
 <body class="h-full bg-[#F6F6F7] text-[#16151A] font-sans antialiased selection:bg-[#FF5722] selection:text-white flex flex-col overscroll-y-none">
+    <x-skeleton.top-bar />
 
     <!-- Sticky Mobile Top Bar (Clean Light Background with subtle border) -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB] pt-safe px-4 py-2.5 sm:py-3 flex items-center justify-between shadow-sm">
@@ -116,7 +117,12 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
     <!-- Scrollable Main Content Area with pb-28 -->
     <main class="flex-1 w-full {{ ($wide ?? false) ? 'max-w-5xl' : 'max-w-md' }} mx-auto px-3 sm:px-4 py-4 sm:py-5 overflow-y-auto pb-28">
-        {{ $slot }}
+        <div id="fc-page-slot">
+            {{ $slot }}
+        </div>
+        <div id="fc-page-skeleton" class="hidden">
+            <x-skeleton.page-shell layout="mobile-trainer" />
+        </div>
     </main>
 
     <!-- Fixed Bottom Tab Bar (Prioritas Kartu Trainer di Tengah; Profil berada di Header Atas) -->

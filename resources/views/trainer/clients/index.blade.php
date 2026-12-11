@@ -100,6 +100,7 @@
         </div>
 
         <!-- 4. Client List / Cards (Clean Structured Table-Like Rows) -->
+        <x-skeleton.results-zone type="table" :rows="5" :cols="4" :show-header="false">
         @if ($clients->isEmpty())
             <div class="rounded-2xl bg-white border border-dashed border-[#E5E7EB] p-12 text-center shadow-sm">
                 <h3 class="font-poppins text-base font-bold text-[#16151A]">
@@ -226,5 +227,6 @@
                 </div>
             @endif
         @endif
+        </x-skeleton.results-zone>
     </div>
 </x-trainer-layout>

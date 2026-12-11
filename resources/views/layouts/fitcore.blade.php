@@ -30,13 +30,19 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#F6F6F7] font-sans text-[#16151A] antialiased selection:bg-[#FF5722] selection:text-white">
+    <x-skeleton.top-bar />
 
     <!-- NAVBAR -->
     <x-member-navbar :active="$active ?? $activeNav" />
 
     <!-- CONTENT WRAPPER -->
     <main class="flex-1 w-full">
-        {{ $slot }}
+        <div id="fc-page-slot">
+            {{ $slot }}
+        </div>
+        <div id="fc-page-skeleton" class="hidden">
+            <x-skeleton.page-shell layout="member" />
+        </div>
     </main>
 
     <!-- SHARED MEMBER FOOTER -->

@@ -50,6 +50,16 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                     </svg>
                 </button>
+
+                <span
+                    wire:loading.delay.short
+                    wire:target="goToToday,previousPeriod,nextPeriod,setView,setMode,setTaskStatusFilter,goToDate"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F6F6F7] px-2.5 py-0.5 text-[11px] font-semibold text-[#565A66]"
+                    aria-live="polite"
+                >
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#FF5722] animate-pulse"></span>
+                    <span class="hidden sm:inline">Memuat…</span>
+                </span>
             </div>
 
             <!-- Right: View Dropdown, View Switcher -->
@@ -133,6 +143,16 @@
             </div>
         </div>
 
+        <!-- Skeleton Screen Saat Memuat Periode / Filter / Mode -->
+        <div
+            wire:loading.delay.short
+            wire:target="goToToday,previousPeriod,nextPeriod,setView,setMode,setTaskStatusFilter,goToDate"
+            class="w-full pt-2"
+        >
+            <x-skeleton.calendar :mode="$mode" :view="$view" />
+        </div>
+
+        <div wire:loading.delay.short.remove wire:target="goToToday,previousPeriod,nextPeriod,setView,setMode,setTaskStatusFilter,goToDate">
         @if($mode === 'tasks')
             <!-- Tampilan Tasks (Daftar Sesi Latihan) -->
             <div wire:key="view-mode-tasks" class="pt-2 space-y-5">
@@ -778,6 +798,7 @@
             @endif
             </div>
         @endif
+        </div>
     </div>
 
     <!-- Cancellation Confirmation Modal -->

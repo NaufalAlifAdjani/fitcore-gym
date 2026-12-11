@@ -94,6 +94,7 @@
         </div>
 
         <!-- 4. Client List -->
+        <x-skeleton.results-zone type="mobile-list" :rows="3">
         <div class="space-y-3">
             @forelse ($clients as $client)
                 @php
@@ -202,6 +203,7 @@
                 </div>
             @endif
         </div>
+        </x-skeleton.results-zone>
 
     </div>
 </x-layouts.mobile-trainer>
