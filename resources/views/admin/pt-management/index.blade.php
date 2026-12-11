@@ -302,6 +302,7 @@
             </div>
 
             <!-- 3. Tabel Daftar Personal Trainer -->
+            <x-skeleton.results-zone type="table" :rows="6" :cols="6">
             <div class="rounded-[20px] bg-white border border-[#E5E7EB] shadow-[0px_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -461,6 +462,7 @@
                     </div>
                 @endif
             </div>
+            </x-skeleton.results-zone>
 
         </div>
 

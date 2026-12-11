@@ -76,6 +76,7 @@
                 </form>
             </div>
 
+            <x-skeleton.results-zone type="table" :rows="5" :cols="5" :show-header="false">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -144,6 +145,7 @@
                     {{ $monthlySessions->links() }}
                 </div>
             @endif
+            </x-skeleton.results-zone>
         </div>
     </div>
 </x-trainer-layout>

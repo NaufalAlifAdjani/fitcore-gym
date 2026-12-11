@@ -12,8 +12,11 @@ import { membershipPackageStatus, membershipPackages } from './admin/membership-
 import paymentVerification from './admin/payment-verification.js';
 import { ptPackageStatus, ptPackages } from './admin/pt-packages.js';
 import imageUploader from './avatar-upload.js';
+import { initNavigationSkeleton } from './navigation-skeleton.js';
 
 import './push-notifications.js';
+
+initNavigationSkeleton();
 
 window.Alpine = Alpine;
 

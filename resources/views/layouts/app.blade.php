@@ -36,6 +36,7 @@
         $isTrainer = request()->routeIs('trainer.*') || (auth()->check() && auth()->user()->role === 'trainer' && !request()->routeIs('pt-sessions.*'));
     @endphp
     <body class="bg-[#F6F6F7] text-[#16151A] antialiased min-h-screen selection:bg-[#FF5722] selection:text-white flex flex-col font-sans">
+        <x-skeleton.top-bar />
         <div
             x-data="{ sidebarOpen: false, profileOpen: false, showLogoutModal: false }"
             x-on:keydown.escape.window="showLogoutModal = false"
@@ -45,12 +46,17 @@
                 <x-admin-navigation />
 
                 <main class="min-h-screen pt-16 lg:pl-72 flex-1">
-                    @isset($header)
-                        <header class="bg-white px-4 py-5 shadow-sm sm:px-6 lg:px-8">
-                            {{ $header }}
-                        </header>
-                    @endisset
-                    {{ $slot }}
+                    <div id="fc-page-slot">
+                        @isset($header)
+                            <header class="bg-white px-4 py-5 shadow-sm sm:px-6 lg:px-8">
+                                {{ $header }}
+                            </header>
+                        @endisset
+                        {{ $slot }}
+                    </div>
+                    <div id="fc-page-skeleton" class="hidden">
+                        <x-skeleton.page-shell layout="admin" />
+                    </div>
                 </main>
             @elseif($isTrainer)
                 <!-- Top Navbar for Trainer Portal -->
@@ -91,7 +97,12 @@
                     <!-- Main Content Area & Footer -->
                     <div class="flex-1 min-w-0 flex flex-col">
                         <main class="flex-1">
-                            {{ $slot }}
+                            <div id="fc-page-slot">
+                                {{ $slot }}
+                            </div>
+                            <div id="fc-page-skeleton" class="hidden px-6 py-8 sm:px-10 max-w-7xl w-full mx-auto">
+                                <x-skeleton.page-shell layout="trainer" />
+                            </div>
                         </main>
 
                         <!-- Trainer Footer -->
@@ -122,7 +133,12 @@
 
                 <!-- Page Content -->
                 <main class="flex-1">
-                    {{ $slot }}
+                    <div id="fc-page-slot">
+                        {{ $slot }}
+                    </div>
+                    <div id="fc-page-skeleton" class="hidden">
+                        <x-skeleton.page-shell layout="member" />
+                    </div>
                 </main>
 
                 <!-- Member Footer -->

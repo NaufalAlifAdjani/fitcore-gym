@@ -80,6 +80,15 @@
                         {{ $parsedDate->copy()->locale('id')->translatedFormat('F Y') }}
                     @endif
                 </h2>
+
+                <span
+                    wire:loading.delay.short
+                    wire:target="goToToday,previousPeriod,nextPeriod,setView,setMode,setTaskStatusFilter,goToDate"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F6F6F7] px-2.5 py-0.5 text-[11px] font-semibold text-[#565A66]"
+                    aria-live="polite">
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#FF5722] animate-pulse"></span>
+                    <span>Memuat…</span>
+                </span>
             </div>
 
             <!-- Right: View Dropdown & Segmented Mode Switcher -->
@@ -138,6 +147,16 @@
             </div>
         </div>
 
+        <!-- Skeleton Screen Saat Memuat Periode / Filter / Mode -->
+        <div
+            wire:loading.delay.short
+            wire:target="goToToday,previousPeriod,nextPeriod,setView,setMode,setTaskStatusFilter,goToDate"
+            class="w-full"
+        >
+            <x-skeleton.calendar :mode="$mode" :view="$view" />
+        </div>
+
+        <div wire:loading.delay.short.remove wire:target="goToToday,previousPeriod,nextPeriod,setView,setMode,setTaskStatusFilter,goToDate">
         @if ($mode === 'tasks')
             <!-- ==================== MODE: DAFTAR SESI (TASKS) ==================== -->
             <div class="space-y-5">
@@ -813,5 +832,6 @@
                 </div>
             @endif
         @endif
+        </div>
     </div>
 </div>

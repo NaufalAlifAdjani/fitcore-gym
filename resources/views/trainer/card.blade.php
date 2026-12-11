@@ -89,11 +89,8 @@
                          data-generate-url="{{ $qrGenerateUrl }}"
                          data-svg-url="{{ $qrSvgUrl }}">
                         <div class="relative rounded-2xl bg-white p-3 shadow-xl border border-white/60 w-36 h-36 flex items-center justify-center">
-                            <div id="trainer-qr-loading" class="flex flex-col items-center justify-center w-full h-full">
-                                <svg class="w-8 h-8 text-[#FF5722] animate-spin" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
-                                </svg>
+                            <div id="trainer-qr-loading" class="w-full h-full">
+                                <x-skeleton.qr-box :mobile="false" />
                             </div>
                             <img id="trainer-qr-image" src="" alt="QR Code Check-in Trainer" class="hidden w-full h-full object-contain" />
                             <div id="trainer-qr-error" class="hidden flex flex-col items-center justify-center text-center w-full h-full gap-1.5">

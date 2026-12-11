@@ -133,8 +133,11 @@
                                         </div>
 
                                         <!-- Slot Availability Indicator -->
-                                        <div class="mt-1 flex items-center justify-center">
-                                            <template x-if="!day.isPast && availabilityMap[day.date] === true">
+                                        <div class="mt-1 flex items-center justify-center min-h-[16px]">
+                                            <template x-if="!day.isPast && isLoadingAvailability">
+                                                <span class="h-3.5 w-11 animate-pulse rounded-full bg-[#E5E7EB]/85"></span>
+                                            </template>
+                                            <template x-if="!day.isPast && !isLoadingAvailability && availabilityMap[day.date] === true">
                                                 <span
                                                     class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold"
                                                     :class="selectedDate === day.date ? 'bg-[#FF5722] text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'">
@@ -143,7 +146,7 @@
                                                     <span class="hidden sm:inline">Ada slot</span>
                                                 </span>
                                             </template>
-                                            <template x-if="!day.isPast && availabilityMap[day.date] === false">
+                                            <template x-if="!day.isPast && !isLoadingAvailability && availabilityMap[day.date] === false">
                                                 <span class="text-[9px] text-zinc-400 font-medium">Penuh</span>
                                             </template>
                                         </div>
@@ -180,12 +183,9 @@
                                 sesi dimulai.</span>
                         </div>
 
-                        <!-- Loading Slots Indicator -->
-                        <div x-show="isLoadingSlots" class="py-12 text-center space-y-3">
-                            <div
-                                class="inline-block w-8 h-8 border-4 border-[#FF5722] border-t-transparent rounded-full animate-spin">
-                            </div>
-                            <p class="text-xs text-[#565A66]">Memeriksa ketersediaan jam latihan...</p>
+                        <!-- Loading Slots Skeleton -->
+                        <div x-show="isLoadingSlots" x-cloak>
+                            <x-skeleton.slots :mobile="false" />
                         </div>
 
                         <!-- Slots Grid -->
@@ -436,6 +436,7 @@
                 durationMinutes: Number(config.durationMinutes || 60),
                 selectedSlot: '',
                 isLoadingSlots: false,
+                isLoadingAvailability: true,
                 calendarView: 'month',
                 currentViewDate: parseLocalDate(config.initialDate),
                 monthDays: [],
@@ -493,7 +494,11 @@
                 },
 
                 async fetchMonthAvailability() {
-                    if (!this.monthDays.length || !this.trainerId) return;
+                    if (!this.monthDays.length || !this.trainerId) {
+                        this.isLoadingAvailability = false;
+                        return;
+                    }
+                    this.isLoadingAvailability = true;
                     const startDateStr = this.monthDays[0].date;
                     try {
                         const url = `${config.availabilityUrl}?trainer_id=${this.trainerId}&start_date=${startDateStr}&days=42`;
@@ -508,6 +513,8 @@
                         }
                     } catch (e) {
                         console.error('Failed fetching month availability', e);
+                    } finally {
+                        this.isLoadingAvailability = false;
                     }
                 },
 

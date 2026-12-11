@@ -16,7 +16,9 @@
             </header>
 
             @include('admin.verifikasi-pembayaran.partials.filter-bar')
-            @include('admin.verifikasi-pembayaran.partials.payment-table')
+            <x-skeleton.results-zone type="table" :rows="7" :cols="6">
+                @include('admin.verifikasi-pembayaran.partials.payment-table')
+            </x-skeleton.results-zone>
         </div>
 
         @include('admin.verifikasi-pembayaran.partials.detail-modal')

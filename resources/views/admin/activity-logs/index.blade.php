@@ -242,6 +242,7 @@
                     </form>
                 </div>
 
+                <x-skeleton.results-zone type="table" :rows="6" :cols="5" :show-header="false">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-[#E5E7EB] text-left text-xs">
                         <thead class="bg-[#FAFAFA] text-[11px] font-bold uppercase tracking-wider text-[#565A66] font-inter">
@@ -302,6 +303,7 @@
                         {{ $logs->links() }}
                     </div>
                 @endif
+                </x-skeleton.results-zone>
             </div>
         </div>
     </div>

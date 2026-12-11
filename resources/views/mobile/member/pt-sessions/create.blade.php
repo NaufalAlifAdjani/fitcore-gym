@@ -253,8 +253,11 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                             </div>
 
                             <!-- Indikator Status Slot Kalender: Ada Slot / Penuh (Sesuai Website Desktop) -->
-                            <div class="mt-0.5 flex items-center justify-center">
-                                <template x-if="!day.isPast && availabilityMap[day.date] === true">
+                            <div class="mt-0.5 flex items-center justify-center min-h-[14px]">
+                                <template x-if="!day.isPast && isLoadingAvailability">
+                                    <span class="h-2 w-7 animate-pulse rounded-full bg-[#E5E7EB]/85"></span>
+                                </template>
+                                <template x-if="!day.isPast && !isLoadingAvailability && availabilityMap[day.date] === true">
                                     <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] font-bold"
                                           :class="selectedDate === day.date ? 'bg-[#FF5722] text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'">
                                         <span class="w-1.5 h-1.5 rounded-full"
@@ -262,7 +265,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                         <span class="hidden sm:inline">Ada slot</span>
                                     </span>
                                 </template>
-                                <template x-if="!day.isPast && availabilityMap[day.date] === false">
+                                <template x-if="!day.isPast && !isLoadingAvailability && availabilityMap[day.date] === false">
                                     <span class="text-[8px] text-zinc-400 font-medium">Penuh</span>
                                 </template>
                             </div>
@@ -296,10 +299,9 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 </span>
             </div>
 
-            <!-- Loader Slots -->
-            <div x-show="isLoadingSlots" class="py-8 text-center space-y-2">
-                <div class="inline-block w-6 h-6 border-3 border-[#FF5722] border-t-transparent rounded-full animate-spin"></div>
-                <p class="text-xs text-[#565A66]">Memeriksa ketersediaan jam latihan...</p>
+            <!-- Skeleton Slots -->
+            <div x-show="isLoadingSlots" x-cloak>
+                <x-skeleton.slots :mobile="true" />
             </div>
 
             <!-- Daftar Slot Jam (Pagi, Siang & Sore, Malam) -->
@@ -538,6 +540,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 selectedSlot: '',
                 endSlotTime: '',
                 isLoadingSlots: false,
+                isLoadingAvailability: true,
                 currentViewDate: parseLocalDate(config.initialDate),
                 monthDays: [],
                 availabilityMap: {},
@@ -588,7 +591,11 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 },
 
                 async fetchMonthAvailability() {
-                    if (!this.monthDays.length || !this.trainerId) return;
+                    if (!this.monthDays.length || !this.trainerId) {
+                        this.isLoadingAvailability = false;
+                        return;
+                    }
+                    this.isLoadingAvailability = true;
                     const startDateStr = this.monthDays[0].date;
                     try {
                         const url = `${config.availabilityUrl}?trainer_id=${this.trainerId}&start_date=${startDateStr}&days=42`;
@@ -603,6 +610,8 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         }
                     } catch (e) {
                         console.error('Gagal mengambil ketersediaan bulan', e);
+                    } finally {
+                        this.isLoadingAvailability = false;
                     }
                 },
 

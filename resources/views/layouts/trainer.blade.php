@@ -31,6 +31,7 @@
 </head>
 
 <body class="font-sans antialiased bg-[#F6F6F7] text-[#16151A]">
+    <x-skeleton.top-bar />
     <div x-data="{ sidebarOpen: false, showLogoutModal: false }" x-on:keydown.escape.window="showLogoutModal = false"
         class="min-h-screen flex">
         <!-- Mobile Backdrop Overlay -->
@@ -209,7 +210,12 @@
 
             <!-- Page Body -->
             <main class="flex-1 px-6 py-8 sm:px-10 max-w-7xl w-full mx-auto">
-                {{ $slot }}
+                <div id="fc-page-slot">
+                    {{ $slot }}
+                </div>
+                <div id="fc-page-skeleton" class="hidden">
+                    <x-skeleton.page-shell layout="trainer" />
+                </div>
             </main>
 
             <!-- PT Bottom Footer -->

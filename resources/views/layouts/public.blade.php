@@ -37,13 +37,19 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen flex flex-col bg-[#F6F6F7] text-[#16151A] font-sans antialiased selection:bg-[#FF5722] selection:text-white">
+    <x-skeleton.top-bar />
 
     <!-- 1. STICKY TOP NAVBAR DESKTOP -->
     <x-navbar :active-tab="$activeTab" />
 
     <!-- 2. MAIN CONTENT -->
     <main class="flex-1 w-full">
-        {{ $slot }}
+        <div id="fc-page-slot">
+            {{ $slot }}
+        </div>
+        <div id="fc-page-skeleton" class="hidden">
+            <x-skeleton.page-shell layout="public" />
+        </div>
     </main>
 
     <!-- 3. FOOTER DESKTOP (Single Source of Truth) -->

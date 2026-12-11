@@ -31,11 +31,17 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-[#F6F6F7] font-sans antialiased text-[#16151A] selection:bg-[#FF5722] selection:text-white flex flex-col min-h-screen">
+        <x-skeleton.top-bar />
         <div class="min-h-screen flex flex-col justify-between bg-[#F6F6F7]">
             <x-member-navbar :active="$activeNav" />
 
             <main class="flex-1">
-                {{ $slot }}
+                <div id="fc-page-slot">
+                    {{ $slot }}
+                </div>
+                <div id="fc-page-skeleton" class="hidden">
+                    <x-skeleton.page-shell layout="member" />
+                </div>
             </main>
 
             <!-- Member Footer -->
