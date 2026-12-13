@@ -31,8 +31,8 @@ class AppServiceProvider extends ServiceProvider
         Blade::component('public-layout', PublicLayout::class);
 
         // Hydrate operational settings from database if available
-        if (Schema::hasTable('settings')) {
-            try {
+        try {
+            if (Schema::hasTable('settings')) {
                 $settings = Setting::all()->pluck('value', 'key');
                 if ($settings->has('change_deadline_hours')) {
                     config(['pt_booking.change_deadline_hours' => (int) $settings->get('change_deadline_hours')]);
@@ -46,9 +46,9 @@ class AppServiceProvider extends ServiceProvider
                 if ($settings->has('auto_cancel_pending_hours_before')) {
                     config(['pt_booking.auto_cancel_pending_hours_before' => (int) $settings->get('auto_cancel_pending_hours_before')]);
                 }
-            } catch (\Throwable) {
-                // Ignore during pre-migration bootstrapping
             }
+        } catch (\Throwable) {
+            // Ignore during pre-migration bootstrapping or when database is unavailable
         }
 
         // Pure Laravel Native Authorization (Gates) - No third-party / Spatie

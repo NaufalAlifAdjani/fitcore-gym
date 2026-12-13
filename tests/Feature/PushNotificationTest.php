@@ -135,7 +135,7 @@ class PushNotificationTest extends TestCase
         $newSessionNotif = new NewSessionRequestedNotification($session);
         $this->assertContains(WebPushChannel::class, $newSessionNotif->via($trainer));
         $pushData3 = $newSessionNotif->toWebPush($trainer)->toArray()['data'];
-        $this->assertEquals(route('trainer.sessions.index', ['status' => 'pending']), $pushData3['url']);
+        $this->assertEquals(route('trainer.sessions.index', ['m' => 'tasks', 'status' => 'pending']), $pushData3['url']);
 
         // 4. AdminNewPaymentNotification
         $adminPaymentNotif = new AdminNewPaymentNotification($payment);
