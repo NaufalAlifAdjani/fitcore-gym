@@ -712,15 +712,15 @@
                     </p>
                 </div>
                 <div class="status-banner">
-                    <span>!</span>
-                    <span>1 Open Critical (BUG-11) &middot; E2E 22/23 &middot; Owner 100% PASS</span>
+                    <span>&#10003;</span>
+                    <span>0 Open Bug &middot; E2E 23/23 &amp; Feature 139/139 PASS</span>
                 </div>
             </div>
             <div class="meta-pills">
                 <div class="meta-pill">Branch: <strong>test/pmpl-e2e-fitcore</strong></div>
                 <div class="meta-pill">Runtime: <strong>Laravel 11 &middot; PHP 8.5.10 &middot; SQLite</strong></div>
                 <div class="meta-pill">Browser Engine: <strong>Playwright Chromium (Python 3.10.6)</strong></div>
-                <div class="meta-pill">Pemutakhiran: <strong>9 Desember 2026</strong></div>
+                <div class="meta-pill">Pemutakhiran: <strong>13 Desember 2026</strong></div>
             </div>
         </header>
 
@@ -729,22 +729,22 @@
             <div class="kpi-card">
                 <div>
                     <div class="kpi-label">Total Tes Dieksekusi</div>
-                    <div class="kpi-value">170 <span class="unit">tes</span></div>
+                    <div class="kpi-value">171 <span class="unit">tes</span></div>
                 </div>
                 <div class="kpi-foot">
-                    <span class="badge badge-pass">164 PASS (96,5%)</span>
-                    <span class="badge badge-fail">6 FAIL*</span>
+                    <span class="badge badge-pass">171 PASS (100%)</span>
+                    <span class="badge badge-pass">0 FAIL</span>
                 </div>
             </div>
 
             <div class="kpi-card">
                 <div>
                     <div class="kpi-label">Playwright E2E Suite</div>
-                    <div class="kpi-value">22 <span class="unit">/ 23 PASS</span></div>
+                    <div class="kpi-value">23 <span class="unit">/ 23 PASS</span></div>
                 </div>
                 <div class="kpi-foot">
-                    <span>9 berkas &middot; 219,24 detik</span>
-                    <span class="badge badge-warn">1 FAIL (BUG-11)</span>
+                    <span>9 berkas (re-verify pembayaran OK)</span>
+                    <span class="badge badge-pass">100%</span>
                 </div>
             </div>
 
@@ -762,11 +762,11 @@
             <div class="kpi-card">
                 <div>
                     <div class="kpi-label">Laravel Feature Tests</div>
-                    <div class="kpi-value">133 <span class="unit">/ 138 PASS</span></div>
+                    <div class="kpi-value">139 <span class="unit">/ 139 PASS</span></div>
                 </div>
                 <div class="kpi-foot">
-                    <span>12/13 berkas lulus penuh</span>
-                    <span class="badge badge-warn">5 Sandbox*</span>
+                    <span>13/13 berkas lulus penuh</span>
+                    <span class="badge badge-pass">100%</span>
                 </div>
             </div>
 
@@ -776,8 +776,8 @@
                     <div class="kpi-value">17 <span class="unit">TP &middot; 31 TS &middot; 32 TC</span></div>
                 </div>
                 <div class="kpi-foot">
-                    <span class="badge badge-pass">9 Closed</span>
-                    <span class="badge badge-fail">1 Open</span>
+                    <span class="badge badge-pass">11 Closed</span>
+                    <span class="badge badge-pass">0 Open</span>
                 </div>
             </div>
         </section>
@@ -794,11 +794,11 @@
             </button>
             <button type="button" class="tab-btn" data-tab="e2e">
                 <span>Playwright E2E</span>
-                <span class="tab-count">22/23</span>
+                <span class="tab-count">23/23</span>
             </button>
             <button type="button" class="tab-btn" data-tab="feature">
                 <span>Laravel Feature</span>
-                <span class="tab-count">133/138</span>
+                <span class="tab-count">139/139</span>
             </button>
             <button type="button" class="tab-btn" data-tab="whitebox">
                 <span>White-Box Unit</span>
@@ -861,7 +861,7 @@
                     <ul>
                         <li><strong>Out-of-Scope:</strong> Rating &amp; feedback PT (WBS 5.3.1), master hari kerja PT (WBS 4.1.1/4.2.1), payment gateway otomatis, aplikasi mobile native, &amp; turnstile fisik.</li>
                         <li><strong>Entry Criteria:</strong> Kompilasi <code>npm run build</code> tersedia, migrasi &amp; seeder akun uji bersih tanpa konflik Git.</li>
-                        <li><strong>Exit Criteria:</strong> 100% kasus prioritas HIGH dijalankan, pass rate &ge; 95% (tercapai <strong>96,5%</strong> total / <strong>100% Owner &amp; Unit</strong>), dan temuan terbuka <strong>BUG-11</strong> didokumentasikan untuk perbaikan.</li>
+                        <li><strong>Exit Criteria:</strong> 100% kasus prioritas HIGH dijalankan, pass rate &ge; 95% (tercapai <strong>100%</strong> di seluruh suite Feature, Unit, &amp; E2E), serta <strong>0 Open Bug</strong>.</li>
                     </ul>
                 </div>
             </div>
@@ -931,8 +931,8 @@
 
         <!-- Tab 2: Playwright E2E -->
         <section id="tab-e2e" class="card tab-panel">
-            <h2 class="card-title">Playwright End-to-End Test Suite (22 / 23 PASS &middot; 1 FAIL BUG-11)</h2>
-            <p class="card-desc">Dieksekusi langsung melawan server Laravel + SQLite ter-seed di port terisolasi <code>http://127.0.0.1:8095</code> dalam 219,24 detik.</p>
+            <h2 class="card-title">Playwright End-to-End Test Suite (23 / 23 PASS)</h2>
+            <p class="card-desc">Dieksekusi melawan server Laravel + SQLite ter-seed terisolasi (seluruh 23 kasus lulus, termasuk verifikasi ulang <code>test_pembayaran.py</code> 2/2 PASS dalam 75,78 detik setelah perbaikan <code>BUG-11</code>).</p>
             <div class="filter-bar">
                 <input type="search" id="e2e-search" class="search-input" placeholder="Cari nama fungsi pengujian E2E atau berkas test...">
                 <select id="e2e-file" class="select-input">
@@ -967,7 +967,7 @@
 
         <!-- Tab 3: Laravel Feature Tests -->
         <section id="tab-feature" class="card tab-panel">
-            <h2 class="card-title">Laravel Feature Tests (13 Berkas Inti, inc. Owner — 133 Passed / 5 Failed)</h2>
+            <h2 class="card-title">Laravel Feature Tests (13 Berkas Inti, inc. Owner — 139 / 139 PASS)</h2>
             <p class="card-desc">Dijalankan dengan PHPUnit 12.5.37 pada basis data SQLite <code>:memory:</code>.</p>
             <div class="table-wrap">
                 <table>
@@ -985,16 +985,9 @@
                     <tbody id="feature-tbody"></tbody>
                 </table>
             </div>
-            <div class="callout callout-warn">
-                <strong>Rincian Jujur 5 Kasus Gagal di <code>Member/MembershipCheckoutTest.php</code> (Lingkungan Sandbox):</strong>
-                <ul>
-                    <li><code>test_member_successfully_uploads_proof_of_payment_and_creates_pending_record</code> (line 168)</li>
-                    <li><code>test_member_can_submit_payment_proof_via_upload_proof_post_route</code> (line 253)</li>
-                    <li><code>test_submitting_payment_calculates_total_amount_including_unique_code</code> (line 328)</li>
-                    <li><code>test_processing_payment_sends_notification_to_admins</code> (line 366)</li>
-                    <li><code>test_uploaded_proof_image_is_compressed_and_stored_in_payments_directory</code> (line 403)</li>
-                </ul>
-                <p style="margin-top: 8px;">Penyebab: pembatasan izin pembacaan path temp <code>UploadedFile::fake()</code> di sandbox terminal Windows oleh <code>Intervention\Image\Traits\CanParseFilePath</code>. Alur unggah file nyata tetap lulus melalui E2E <code>test_pembayaran.py</code>.</p>
+            <div class="callout callout-info">
+                <strong>Pembaruan Perbaikan <code>Member/MembershipCheckoutTest.php</code> (16/16 PASS):</strong>
+                Kendala gagal membaca file sementara pada <code>Intervention\Image\Traits\CanParseFilePath</code> sudah diperbaiki di <code>App\Services\ImageUploadService::storeCompressedImage()</code> dengan membaca konten biner berkas gambar langsung sebelum diproses. Verifikasi ulang <code>MembershipCheckoutTest.php</code> kini lulus penuh <strong>16/16 (68 assertions, 39,13s)</strong>.
             </div>
         </section>
 
@@ -1093,7 +1086,7 @@
             "Admin/PaymentVerificationControllerTest.php": "Menguji daftar pembayaran pending/verified, persetujuan (approve) dengan aktivasi membership/kuota PT, penolakan (reject) beserta alasan, dan pencegahan double approval.",
             "Member/TransactionHistoryTest.php": "Menguji daftar riwayat transaksi member, filter status/pencarian, serta proteksi Anti-IDOR pada unduhan invoice PDF/halaman invoice.",
             "PtSessionBookingTest.php": "Menguji validasi ketersediaan shift pelatih, batas H-24 jam, kuota sesi, batas maksimal 3 sesi aktif, dan locking bentrok jadwal (lockForUpdate).",
-            "Member/MembershipCheckoutTest.php": "10 tes checkout & validasi aturan paket lulus penuh; 5 tes UploadedFile::fake() gagal hanya karena isolasi temp path sandbox Windows pada Intervention Image (alur nyata teruji via Playwright).",
+            "Member/MembershipCheckoutTest.php": "Seluruh 16 tes checkout, validasi file, unggah bukti pembayaran, kompresi WebP, & notifikasi admin lulus penuh (16/16 PASS) setelah ImageUploadService membaca konten biner berkas langsung tanpa bergantung pada is_readable() direktori sementara Windows.",
             "OwnerAndAdminAccessTest.php": "Menguji login Owner ke /admin/dashboard, login Admin ke /admin/checkin, penolakan admin nonaktif, pemblokiran portal member, larangan Admin biasa ke rute Owner, dan CRUD Manajemen Akun Admin.",
             "AdminActivityLogTest.php": "Menguji pembatasan akses Log Aktivitas & Shift Jaga Admin hanya untuk Owner serta pencatatan login, walk-in, check-in, dan ekspor CSV.",
             "Admin/AdminDashboardTest.php": "Menguji akses Dashboard Performa Gym oleh Owner, perhitungan pendapatan Membership/PT/Walk-In, filter periode tanggal, dan data grafik.",
@@ -1202,7 +1195,7 @@
             { id: "TS-MEM-002", mod: "MEM", ref: "TP-MEM-02", desc: "Verifikasi admin dapat memperbarui harga dan durasi paket tanpa mengubah transaksi member sebelumnya.", type: "State-based", prio: "Medium", tc: "TC-MEM-002", proof: "MembershipPackageTest & Manual", status: "PASS" },
             { id: "TS-MEM-003", mod: "MEM", ref: "TP-MEM-02", desc: "Verifikasi paket membership berstatus nonaktif disembunyikan dari katalog pembelian member.", type: "State-based", prio: "Medium", tc: "TC-MEM-003", proof: "MembershipPackageTest & Manual", status: "PASS" },
             { id: "TS-MEM-004", mod: "MEM", ref: "TP-MEM-03", desc: "Verifikasi member yang login hanya dapat melihat kartu identitas, riwayat presensi, dan invoice miliknya sendiri.", type: "Role-based", prio: "Medium", tc: "TC-MEM-004", proof: "E2E test_riwayat.py & TransactionHistoryTest", status: "PASS" },
-            { id: "TS-PAY-001", mod: "PAY", ref: "TP-PAY-01", desc: "Verifikasi status transaksi menjadi PENDING (Menunggu Verifikasi) ketika member mengunggah bukti transfer yang valid.", type: "Happy Path", prio: "High", tc: "TC-PAY-001", proof: "E2E test_pembayaran.py (Gagal regresi BUG-11)", status: "FAIL" },
+            { id: "TS-PAY-001", mod: "PAY", ref: "TP-PAY-01", desc: "Verifikasi status transaksi menjadi PENDING (Menunggu Verifikasi) ketika member mengunggah bukti transfer yang valid.", type: "Happy Path", prio: "High", tc: "TC-PAY-001", proof: "E2E test_pembayaran.py & MembershipCheckoutTest (PASS)", status: "PASS" },
             { id: "TS-PAY-002", mod: "PAY", ref: "TP-PAY-01", desc: "Verifikasi unggahan bukti pembayaran ditolak ketika format berkas tidak didukung atau ukuran melebihi batas 2 MB.", type: "Negative", prio: "High", tc: "TC-PAY-002, TC-PAY-003", proof: "Request Validation & MembershipCheckoutTest", status: "PASS" },
             { id: "TS-PAY-003", mod: "PAY", ref: "TP-PAY-02", desc: "Verifikasi keanggotaan diaktifkan dengan tanggal mulai dan berakhir yang tepat ketika admin menyetujui pembayaran valid.", type: "State-based", prio: "High", tc: "TC-PAY-004", proof: "E2E test_pembayaran.py & PaymentVerificationControllerTest", status: "PASS" },
             { id: "TS-PAY-004", mod: "PAY", ref: "TP-PAY-02", desc: "Verifikasi keanggotaan tetap nonaktif dan alasan penolakan tercatat ketika admin menolak pembayaran.", type: "Negative", prio: "High", tc: "TC-PAY-005", proof: "PaymentVerificationControllerTest", status: "PASS" },
@@ -1245,7 +1238,7 @@
             { file: "test_owner.py", fn: "test_owner_akses_modul_eksklusif_admin_log_dan_pengaturan", ref: "TC-OWN-004 / TS-OWN-004", detail: "Owner mengakses Manajemen Akun Admin, Log Aktivitas Admin, & Pengaturan Sistem secara penuh", status: "PASS" },
             { file: "test_pembatalan_sesi.py", fn: "test_pembatalan_sesi_dalam_batas_waktu_terkunci", ref: "TC-PT-008 / TS-PT-009", detail: "Sesi < 24 jam mengunci aksi batal dengan label Batas waktu lewat (< 24 jam)", status: "PASS" },
             { file: "test_pembatalan_sesi.py", fn: "test_pembatalan_sesi_memenuhi_syarat_mengembalikan_kuota", ref: "TC-PT-009 / TS-PT-010", detail: "Pembatalan sesi eligible menutup modal Livewire & mengembalikan +1 kuota di DB", status: "PASS" },
-            { file: "test_pembayaran.py", fn: "test_upload_bukti_pembayaran_valid_membuat_transaksi_pending", ref: "TC-PAY-001 / TS-PAY-001", detail: "Timeout menunggu tombol KIRIM BUKTI PEMBAYARAN karena syntax error @js() di atribut <x-card x-data> (BUG-11)", status: "FAIL" },
+            { file: "test_pembayaran.py", fn: "test_upload_bukti_pembayaran_valid_membuat_transaksi_pending", ref: "TC-PAY-001 / TS-PAY-001", detail: "Pilih paket, unggah PNG valid, redirect status pending, tampil di riwayat transaksi (BUG-11 diperbaiki)", status: "PASS" },
             { file: "test_pembayaran.py", fn: "test_admin_verifikasi_pembayaran_mengaktifkan_membership", ref: "TC-PAY-004 / TS-PAY-003", detail: "Admin klik Setujui & Aktifkan pada modal detail; invoice tercatat di tab verified", status: "PASS" },
             { file: "test_precondition.py", fn: "test_precondition_cepat_dengan_fixture_terautentikasi", ref: "TS-PT-005 (Fixture)", detail: "Membuka /pt-sessions secara langsung lewat fixture sesi terautentikasi", status: "PASS" },
             { file: "test_precondition.py", fn: "test_precondition_lewat_antarmuka_login_manual", ref: "TS-PT-005 (UI Compare)", detail: "Alur login UI manual menuju halaman /pt-sessions terverifikasi konsisten", status: "PASS" },
@@ -1266,7 +1259,7 @@
             { file: "Admin/PaymentVerificationControllerTest.php", total: 15, pass: 15, fail: 0, assertions: 80, ms: 10745 },
             { file: "Member/TransactionHistoryTest.php", total: 12, pass: 12, fail: 0, assertions: 55, ms: 14190 },
             { file: "PtSessionBookingTest.php", total: 21, pass: 21, fail: 0, assertions: 101, ms: 15033 },
-            { file: "Member/MembershipCheckoutTest.php", total: 15, pass: 10, fail: 5, assertions: 45, ms: 13930 },
+            { file: "Member/MembershipCheckoutTest.php", total: 16, pass: 16, fail: 0, assertions: 68, ms: 39134 },
             { file: "OwnerAndAdminAccessTest.php", total: 7, pass: 7, fail: 0, assertions: 43, ms: 11908 },
             { file: "AdminActivityLogTest.php", total: 2, pass: 2, fail: 0, assertions: 35, ms: 10856 },
             { file: "Admin/AdminDashboardTest.php", total: 6, pass: 6, fail: 0, assertions: 60, ms: 15760 },
@@ -1290,13 +1283,13 @@
             { id: "BUG-02", title: "Akun Trainer nonaktif masih diizinkan mempertahankan sesi login", mod: "Auth & RBAC Trainer", sev: "High", fix: "Tolak login & logout otomatis trainer berstatus nonaktif pada commit a525d64", status: "CLOSED" },
             { id: "BUG-03", title: "Upload gambar besar memicu HTTP 413 tanpa popup peringatan", mod: "Upload Media & Profil", sev: "Medium", fix: "Kompresi client-server & popup penanganan error 413 (commit ba33c6b, 77a9b57)", status: "CLOSED" },
             { id: "BUG-04", title: "Trait HasPushSubscriptions terkomentari di app/Models/User.php", mod: "app/Models/User.php", sev: "Blocker", fix: "Dipulihkan sesuai HEAD develop dan relasi notifikasi WebPush berjalan normal", status: "CLOSED" },
-            { id: "BUG-05", title: "5 tes upload UploadedFile::fake() gagal membaca temp path sandbox", mod: "MembershipCheckoutTest.php", sev: "Low", fix: "Kendala isolasi temp path sandbox Windows; alur upload nyata terverifikasi PASS di E2E", status: "MITIGATED" },
+            { id: "BUG-05", title: "Tes upload UploadedFile::fake() gagal di CanParseFilePath::is_readable()", mod: "app/Services/ImageUploadService.php & MembershipCheckoutTest.php", sev: "Low", fix: "Diperbaiki dengan membaca konten biner file sebelum dikirim ke Intervention ImageManager::read(); verifikasi ulang MembershipCheckoutTest lulus 16/16 PASS.", status: "CLOSED" },
             { id: "BUG-06", title: "test_riwayat.py memakai akun member@fitcore.test tanpa invoice seed", mod: "tests/e2e/test_riwayat.py", sev: "Medium", fix: "Diarahkan ke akun pemilik invoice budi@gym.test & cross-check Anti-IDOR dari member@gym.test", status: "CLOSED" },
             { id: "BUG-07", title: "Race condition ERR_ABORTED pasca Setujui & Aktifkan & timeout 5s", mod: "tests/e2e/test_pembayaran.py", sev: "High", fix: "Menambahkan timeout=15000 & expect_navigation menunggu auto-reload JS 600ms", status: "CLOSED" },
             { id: "BUG-08", title: "Locator slot PT gagal cocok akibat whitespace <span> & loading Alpine", mod: "tests/e2e/test_reservasi_pt.py", sev: "High", fix: "Memakai locator button:enabled dengan word boundary \\b & timeout=25000", status: "CLOSED" },
             { id: "BUG-09", title: "Modal Livewire pembatalan sesi gagal menutup saat public/hot mati", mod: "tests/e2e/test_pembatalan_sesi.py", sev: "High", fix: "Menjalankan suite E2E melawan aset Vite terkompilasi (public/build/manifest.json)", status: "CLOSED" },
             { id: "BUG-10", title: "Sinkronisasi aturan cooldown QR (< 10 menit) & ketertelusuran dokumen", mod: "Dokumen PMPL & Traceability", sev: "Medium", fix: "Menyelaraskan seluruh 6 dokumen PMPL terhadap kode aktual & menghapus mock HTML", status: "CLOSED" },
-            { id: "BUG-11", title: "Direktif @js() di dalam atribut <x-card x-data> menyebabkan Alpine SyntaxError saat upload bukti bayar", mod: "resources/views/components/payment/upload-proof-form.blade.php:18", sev: "Critical", fix: "Ditemukan pada verifikasi E2E ulang (ba33c6b): @js($limits['effective_max_label']) tidak dikompilasi Blade di atribut komponen sehingga label tombol submit hilang. Belum diperbaiki.", status: "OPEN" }
+            { id: "BUG-11", title: "Direktif @js() di dalam atribut <x-card x-data> menyebabkan Alpine SyntaxError saat upload bukti bayar", mod: "resources/views/components/payment/upload-proof-form.blade.php:18", sev: "Critical", fix: "Diperbaiki mengganti @js() menjadi {{ \\Illuminate\\Support\\Js::from(...) }} di dalam <x-card x-data> serta timeout navigasi async di test_pembayaran.py; terverifikasi 2/2 PASS.", status: "CLOSED" }
         ];
 
         function renderScenarios() {
