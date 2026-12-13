@@ -177,7 +177,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                   action="{{ route('profile.update') }}"
                   enctype="multipart/form-data"
                   class="space-y-4"
-                  x-data="avatarUploader({ maxBytes: {{ $limits['effective_max_bytes'] }}, maxLabel: @js($limits['effective_max_label']) })"
+                  x-data="avatarUploader({ maxBytes: {{ $limits['effective_max_bytes'] }}, maxLabel: @js($limits['effective_max_label']), existingAvatarUrl: @js($user->avatar_url) })"
                   x-on:submit="submitForm($event, $refs.mobilePhoto)">
                 @csrf
                 @method('patch')
@@ -194,7 +194,12 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         <!-- Current / Preview -->
                         <div x-show="!photoPreview" class="shrink-0">
                             @if ($user->avatar_url)
-                                <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-14 h-14 rounded-2xl object-cover border-2 border-orange-200 shadow-xs">
+                                <button type="button"
+                                        x-on:click="openPreviewModal()"
+                                        title="Lihat preview foto profil"
+                                        class="block rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#FF5722]/40 cursor-pointer">
+                                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-14 h-14 rounded-2xl object-cover border-2 border-orange-200 shadow-sm">
+                                </button>
                             @else
                                 <div class="w-14 h-14 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-bold text-sm shadow-inner">
                                     {{ strtoupper(substr($user->name, 0, 2)) }}
@@ -203,14 +208,17 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                         </div>
 
                         <template x-if="photoPreview">
-                            <div class="relative shrink-0">
+                            <button type="button"
+                                    x-on:click="openPreviewModal()"
+                                    title="Perbesar preview foto"
+                                    class="relative shrink-0 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#FF5722]/40 cursor-pointer">
                                 <img :src="photoPreview"
                                      alt="Preview Foto Profil"
                                      class="w-14 h-14 rounded-2xl object-cover border-2 border-[#FF5722] shadow-sm">
-                                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#FF5722] text-white text-[9px] font-bold leading-none shadow-xs">
+                                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#FF5722] text-white text-[9px] font-bold leading-none shadow-sm">
                                     Baru
                                 </span>
-                            </div>
+                            </button>
                         </template>
 
                         <div class="flex-1 min-w-0">
@@ -220,12 +228,20 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" x-on:click="$refs.mobilePhoto.click()" x-bind:disabled="isCompressing || isSubmitting"
-                                        class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] hover:bg-white text-xs font-semibold text-[#16151A] transition shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
+                                        class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] hover:bg-white text-xs font-semibold text-[#16151A] transition shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
                                     <svg class="w-3.5 h-3.5 text-[#565A66]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                                     </svg>
-                                    <span x-text="isCompressing ? 'Mengompres...' : @js($user->avatar_url ? 'Ganti Foto' : 'Unggah Foto')"></span>
+                                    <span x-text="isCompressing ? 'Mengompres...' : @js($user->avatar_url ? 'Ganti Foto' : 'Unggah Foto')">{{ $user->avatar_url ? 'Ganti Foto' : 'Unggah Foto' }}</span>
+                                </button>
+
+                                <button type="button"
+                                        x-show="previewModalSrc"
+                                        x-cloak
+                                        x-on:click="openPreviewModal()"
+                                        class="px-2.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-white text-[11px] font-semibold text-[#16151A] hover:bg-gray-50 cursor-pointer transition">
+                                    Preview
                                 </button>
 
                                 <button type="button"
@@ -241,6 +257,50 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                             <p x-show="errorMessage" x-text="errorMessage" style="display: none;" class="text-[10px] font-semibold text-red-600 mt-1"></p>
                         </div>
                     </div>
+
+                    <!-- Preview Foto Baru Mobile Member -->
+                    <div x-show="photoPreview" x-cloak class="mt-2.5 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-2.5 flex items-center gap-3">
+                        <button type="button" x-on:click="openPreviewModal()" class="shrink-0 rounded-xl overflow-hidden border border-orange-200 bg-white cursor-pointer">
+                            <img :src="photoPreview" alt="Preview Foto Baru" class="w-16 h-16 object-cover">
+                        </button>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-bold text-[#16151A]">Preview Foto Baru</span>
+                                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-orange-50 text-[#FF5722] border border-orange-200">Siap Disimpan</span>
+                            </div>
+                            <p x-text="photoName || 'Foto terpilih'" class="text-[11px] text-[#565A66] truncate mt-0.5"></p>
+                            <button type="button" x-on:click="openPreviewModal()" class="text-[11px] font-semibold text-[#FF5722] mt-1 cursor-pointer">
+                                Perbesar Foto
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Modal Preview Foto Mobile Member -->
+                    <div x-show="previewModalOpen"
+                         x-cloak
+                         x-on:keydown.escape.window="closePreviewModal()"
+                         class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+                         role="dialog"
+                         aria-modal="true"
+                         aria-label="Preview Foto Profil">
+                        <div x-on:click.outside="closePreviewModal()" class="relative w-full max-w-sm rounded-2xl bg-white p-3.5 shadow-xl border border-[#E5E7EB]">
+                            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E5E7EB]">
+                                <div>
+                                    <h3 class="text-xs font-bold text-[#16151A]">Preview Foto Profil</h3>
+                                    <p class="text-[10px] text-[#565A66]" x-text="photoPreview ? 'Foto baru yang akan diunggah' : 'Foto profil saat ini'"></p>
+                                </div>
+                                <button type="button" x-on:click="closePreviewModal()" class="p-1 rounded-lg text-[#565A66] hover:text-[#16151A] hover:bg-gray-100 cursor-pointer" aria-label="Tutup preview">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="mt-3 flex items-center justify-center rounded-xl bg-[#F6F6F7] p-2.5">
+                                <img :src="previewModalSrc" alt="Preview Ukuran Penuh Foto Profil" class="max-h-[65vh] w-auto rounded-xl object-contain">
+                            </div>
+                        </div>
+                    </div>
+
                     @error('avatar')
                         <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -306,9 +366,10 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                                type="text"
                                required
                                value="{{ old('phone', $user->phone) }}"
-                               placeholder="Contoh: 081234567890"
+                               placeholder="Contoh: 081234567890 atau 6281234567890"
                                class="w-full pl-9 pr-3.5 py-2.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#16151A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20 focus:border-[#FF5722] transition">
                     </div>
+                    <p class="text-[10px] text-[#565A66] mt-0.5">Nomor dengan awalan 0 atau 8 otomatis disimpan dalam format 628...</p>
                     @error('phone')
                         <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
                     @enderror

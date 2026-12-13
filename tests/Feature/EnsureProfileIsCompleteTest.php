@@ -98,7 +98,7 @@ class EnsureProfileIsCompleteTest extends TestCase
 
         $member->refresh();
 
-        $this->assertSame('081234567890', $member->phone);
+        $this->assertSame('6281234567890', $member->phone);
         $this->assertSame('Jl. Sudirman No. 45, Jakarta Pusat', $member->memberProfile->address);
         $this->assertSame('male', $member->memberProfile->gender);
         $this->assertTrue($member->isProfileComplete());

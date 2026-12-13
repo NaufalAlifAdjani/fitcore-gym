@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Support\PhoneNumberHelper;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -176,23 +178,21 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Menormalisasi nomor telepon menjadi format 628... saat disimpan ke database.
+     */
+    protected function phone(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value): ?string => PhoneNumberHelper::normalize($value),
+        );
+    }
+
+    /**
      * Mendapatkan nomor WhatsApp terformat internasional (62xxx) dari kolom phone.
      */
     public function getWhatsappNumber(): ?string
     {
-        $cleanPhone = preg_replace('/[^0-9]/', '', (string) ($this->phone ?? ''));
-
-        if ($cleanPhone === null || $cleanPhone === '') {
-            return null;
-        }
-
-        if (str_starts_with($cleanPhone, '0')) {
-            $cleanPhone = '62'.substr($cleanPhone, 1);
-        } elseif (str_starts_with($cleanPhone, '8')) {
-            $cleanPhone = '62'.$cleanPhone;
-        }
-
-        return $cleanPhone;
+        return PhoneNumberHelper::normalize($this->phone);
     }
 
     /**

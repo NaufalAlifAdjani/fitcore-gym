@@ -217,6 +217,7 @@ class MemberManagementTest extends TestCase
         $this->assertDatabaseHas('users', [
             'name' => 'Farhan Maulana',
             'email' => 'farhan@test.com',
+            'phone' => '6281277778888',
             'role' => 'member',
             'status' => 'active',
         ]);
@@ -263,6 +264,7 @@ class MemberManagementTest extends TestCase
             'id' => $member->id,
             'name' => 'Updated Name',
             'email' => 'updated@test.com',
+            'phone' => '6281299998888',
         ]);
     }
 
