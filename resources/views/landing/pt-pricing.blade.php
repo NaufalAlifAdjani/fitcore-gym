@@ -104,40 +104,6 @@
                                     / Sesi
                                 </div>
                             </div>
-
-                            <!-- Accordion Interaktif Layanan Termasuk -->
-                            <div class="mt-5" x-data="{ openBenefits: false }">
-                                <button type="button" @click="openBenefits = !openBenefits" class="w-full flex items-center justify-between py-2 px-3 rounded-xl bg-[#F6F6F7] hover:bg-gray-100 border border-[#E5E7EB] text-xs font-bold text-[#565A66] hover:text-[#16151A] transition">
-                                    <span class="flex items-center gap-1.5">
-                                        <svg class="w-3.5 h-3.5 text-[#FF5722]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        <span>Layanan Termasuk</span>
-                                    </span>
-                                    <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': openBenefits }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                    </svg>
-                                </button>
-
-                                <div x-show="openBenefits" x-collapse x-cloak class="mt-2 space-y-2 text-xs text-[#565A66] bg-[#F6F6F7]/80 p-3.5 rounded-xl border border-[#E5E7EB]">
-                                    <div class="flex items-start gap-2">
-                                        <span class="text-[#FF5722] font-black shrink-0">✓</span>
-                                        <span>Pendampingan 1-on-1 ({{ $sessionDuration }} Menit / Sesi)</span>
-                                    </div>
-                                    <div class="flex items-start gap-2">
-                                        <span class="text-[#FF5722] font-black shrink-0">✓</span>
-                                        <span>Bebas Memilih Pelatih FitCore yang Tersedia</span>
-                                    </div>
-                                    <div class="flex items-start gap-2">
-                                        <span class="text-[#FF5722] font-black shrink-0">✓</span>
-                                        <span>Atur Jadwal Booking Sesi PT Secara Online</span>
-                                    </div>
-                                    <div class="flex items-start gap-2">
-                                        <span class="text-[#FF5722] font-black shrink-0">✓</span>
-                                        <span>Riwayat &amp; Evaluasi Latihan di Portal Member</span>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
 
                         <!-- CTA Button -->

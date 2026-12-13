@@ -314,8 +314,7 @@ class PublicLandingTest extends TestCase
         $response->assertSee('PT 16 Sesi');
         $response->assertSee('3.582.000');
         $response->assertSee('Masa Aktif 60 Hari');
-        $response->assertSee('Layanan Termasuk');
-        $response->assertSee('60 Menit / Sesi');
+        $response->assertDontSee('Layanan Termasuk');
         $response->assertSee('Ketentuan Pembelian');
         $response->assertDontSee('Instruktur Berlisensi CSCS / NASM');
         $response->assertDontSee('Konsultasi Nutrisi');
@@ -328,7 +327,7 @@ class PublicLandingTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('PT 16 Sesi');
         $response->assertSee('3.582.000');
-        $response->assertSee('60 Menit / Sesi');
+        $response->assertDontSee('Layanan Termasuk');
         $response->assertSee('Ketentuan Pembelian');
         $response->assertDontSee('Instruktur CSCS / NASM');
     }
