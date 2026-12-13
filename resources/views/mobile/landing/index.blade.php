@@ -19,8 +19,8 @@
         <div class="overflow-hidden bg-white rounded-2xl text-[#16151A] shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-[#E5E7EB]">
             <div class="aspect-[16/9] bg-[#F6F6F7]">
                 <img
-                    src="{{ asset('images/membership-card/background.jpg') }}"
-                    alt="Studio FitCore SCBD"
+                    src="{{ asset('images/hero/gym-atmosphere.webp') }}"
+                    alt="Suasana Area Latihan FitCore Gym"
                     class="w-full h-full object-cover"
                 >
             </div>
@@ -32,7 +32,7 @@
                 </h1>
 
                 <p class="text-xs text-[#565A66] leading-relaxed font-normal">
-                    Latihan kekuatan terstruktur dengan akses studio 24/7, presensi QR Pass, dan booking sesi PT digital.
+                    Latihan kekuatan terstruktur dengan akses gym 24/7, presensi QR Pass, dan booking sesi PT digital.
                 </p>
 
                 <div class="pt-1 flex flex-col gap-2.5">
@@ -50,7 +50,7 @@
         <div class="grid grid-cols-2 gap-3">
             <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
                 <span class="font-poppins font-extrabold text-2xl text-[#16151A]">24/7</span>
-                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Akses Studio</p>
+                <p class="text-[11px] font-bold text-[#565A66] mt-0.5">Akses Gym</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.06)] text-center">
                 <span class="font-poppins font-extrabold text-2xl text-[#FF5722]">{{ $totalTrainers ?? $trainers->count() }}</span>

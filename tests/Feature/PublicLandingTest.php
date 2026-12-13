@@ -112,7 +112,12 @@ class PublicLandingTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Visi Kami');
         $response->assertSee('Misi Kami');
-        $response->assertSee('SCBD');
+        $response->assertSee('Yang Tersedia di Gym');
+        $response->assertSee('Operasional Gym');
+        $response->assertSee('gym-atmosphere.webp');
+        $response->assertDontSee('Yang Tersedia di Studio');
+        $response->assertDontSee('Operasional Studio');
+        $response->assertDontSee('Kunjungi Studio FitCore SCBD');
     }
 
     public function test_guest_can_access_mobile_landing_page(): void
@@ -172,7 +177,9 @@ class PublicLandingTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Tentang FitCore');
-        $response->assertSee('SCBD');
+        $response->assertSee('Operasional Gym');
+        $response->assertSee('gym-atmosphere.webp');
+        $response->assertDontSee('Operasional Studio SCBD');
     }
 
     public function test_authenticated_member_visiting_root_redirects_to_member_dashboard(): void
@@ -351,6 +358,8 @@ class PublicLandingTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
+            ->assertSee('gym-atmosphere.webp')
+            ->assertDontSee('Akses Studio Nonstop')
             ->assertDontSee('Kapasitas Latihan Real-time')
             ->assertDontSee('42%')
             ->assertDontSee('CSCS')
@@ -361,6 +370,8 @@ class PublicLandingTest extends TestCase
 
         $this->get('/m')
             ->assertOk()
+            ->assertSee('gym-atmosphere.webp')
+            ->assertDontSee('Akses Studio')
             ->assertDontSee('CSCS')
             ->assertDontSee('NASM')
             ->assertDontSee('kejuaraan dunia');

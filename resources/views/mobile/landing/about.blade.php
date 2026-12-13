@@ -3,7 +3,7 @@
 | FitCore Athletic - Mobile UI
 |--------------------------------------------------------------------------
 | ROLE         : GUEST / PUBLIK (Non-Authenticated)
-| MODUL        : Mobile Tentang Kami & Informasi Studio Publik
+| MODUL        : Mobile Tentang Kami & Informasi Gym Publik
 | FILE         : resources/views/mobile/landing/about.blade.php
 | LAYOUT       : layouts/mobile-guest.blade.php
 | AKSES ROUTE  : /m/about
@@ -22,19 +22,19 @@
 
     <div class="px-4 py-5 space-y-5">
 
-        <!-- 1. Header & Foto Studio Bersih -->
+        <!-- 1. Header & Foto Gym Bersih -->
         <div class="space-y-3">
             <div class="space-y-1">
                 <h1 class="font-poppins font-extrabold text-2xl tracking-tight text-[#16151A]">Tentang FitCore</h1>
                 <p class="text-xs text-[#565A66] leading-relaxed">
-                    Studio latihan kekuatan di SCBD dengan akses 24/7, presensi QR Pass, dan booking sesi Personal Trainer digital.
+                    Pusat latihan kekuatan dengan akses gym 24/7, presensi QR Pass, dan booking sesi Personal Trainer digital.
                 </p>
             </div>
 
             <div class="aspect-[16/9] rounded-2xl overflow-hidden border border-[#E5E7EB] bg-white">
                 <img
-                    src="{{ asset('images/membership-card/background.jpg') }}"
-                    alt="Studio {{ $studioName }}"
+                    src="{{ asset('images/hero/gym-atmosphere.webp') }}"
+                    alt="Suasana {{ $studioName }}"
                     class="w-full h-full object-cover"
                 >
             </div>
@@ -67,12 +67,12 @@
             <div class="pl-3 border-l-2 border-[#E5E7EB]">
                 <h2 class="font-poppins font-bold text-sm text-[#16151A]">Misi Kami</h2>
                 <p class="text-xs text-[#565A66] mt-1 leading-relaxed">
-                    Menyediakan studio 24 jam yang terawat serta sistem booking sesi Personal Trainer yang praktis dari web maupun mobile.
+                    Menyediakan fasilitas gym 24 jam yang terawat serta sistem booking sesi Personal Trainer yang praktis dari web maupun mobile.
                 </p>
             </div>
         </div>
 
-        <!-- 3. Fasilitas Studio -->
+        <!-- 3. Fasilitas Gym -->
         <div class="bg-white rounded-2xl p-5 border border-[#E5E7EB] space-y-3">
             <h2 class="font-poppins font-bold text-sm text-[#16151A] uppercase tracking-wider">Fasilitas &amp; Layanan</h2>
             <ul class="divide-y divide-[#E5E7EB] text-xs text-[#16151A]">
@@ -95,9 +95,9 @@
             </ul>
         </div>
 
-        <!-- 4. Operasional & Lokasi SCBD -->
+        <!-- 4. Operasional & Lokasi Gym -->
         <div class="bg-white rounded-2xl p-5 border border-[#E5E7EB] space-y-3">
-            <h3 class="font-poppins font-bold text-sm text-[#16151A] uppercase tracking-wider">Operasional Studio SCBD</h3>
+            <h3 class="font-poppins font-bold text-sm text-[#16151A] uppercase tracking-wider">Operasional Gym</h3>
             <dl class="divide-y divide-[#E5E7EB] text-xs">
                 <div class="py-2 flex items-center justify-between">
                     <dt class="text-[#565A66]">Akses Member Gym</dt>
@@ -136,7 +136,7 @@
         <div class="grid grid-cols-2 gap-2.5 pt-1">
             <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer"
                class="py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center shadow-xs transition">
-                WhatsApp Studio
+                Hubungi WhatsApp
             </a>
             <a href="{{ route('mobile.landing.packages') }}"
                class="py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-xs font-bold text-center shadow-xs transition">
