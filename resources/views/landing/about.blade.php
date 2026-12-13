@@ -3,7 +3,7 @@
 | FitCore Athletic - Web Desktop UI
 |--------------------------------------------------------------------------
 | ROLE         : GUEST / PUBLIK (Non-Authenticated)
-| MODUL        : Tentang Kami & Informasi Studio Publik
+| MODUL        : Tentang Kami & Informasi Gym Publik
 | FILE         : resources/views/landing/about.blade.php
 | LAYOUT       : layouts/public.blade.php
 | AKSES ROUTE  : /about
@@ -23,15 +23,15 @@
     <div class="py-12 sm:py-16 bg-[#F6F6F7]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
-            <!-- 1. PROFIL STUDIO, VISI & MISI (EDITORIAL LAYOUT) -->
+            <!-- 1. PROFIL GYM, VISI & MISI (EDITORIAL LAYOUT) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 <div class="lg:col-span-6 space-y-6">
                     <div class="space-y-3">
                         <h1 class="font-poppins font-extrabold text-3xl sm:text-4xl lg:text-[42px] text-[#16151A] tracking-tight leading-[1.15]">
-                            Studio Latihan Kekuatan &amp; Pendampingan PT di SCBD
+                            Pusat Latihan Kekuatan &amp; Pendampingan Personal Trainer
                         </h1>
                         <p class="text-sm sm:text-base text-[#565A66] leading-relaxed">
-                            {{ $studioName }} menyediakan akses studio 24 jam dengan sistem presensi QR digital, pilihan paket membership fleksibel, serta sesi latihan privat terjadwal bersama Personal Trainer.
+                            {{ $studioName }} menyediakan akses gym 24 jam dengan sistem presensi QR digital, pilihan paket membership fleksibel, serta sesi latihan privat terjadwal bersama Personal Trainer.
                         </p>
                     </div>
 
@@ -55,8 +55,8 @@
                 <div class="lg:col-span-6 space-y-4">
                     <div class="aspect-[16/10] rounded-2xl overflow-hidden border border-[#E5E7EB] bg-white shadow-xs">
                         <img
-                            src="{{ asset('images/membership-card/background.jpg') }}"
-                            alt="Area Latihan {{ $studioName }}"
+                            src="{{ asset('images/hero/gym-atmosphere.webp') }}"
+                            alt="Suasana Area Latihan {{ $studioName }}"
                             class="w-full h-full object-cover"
                         >
                     </div>
@@ -81,11 +81,11 @@
             <!-- 2. FASILITAS & KETENTUAN OPERASIONAL AKTUAL -->
             <div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-xs">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-                    <!-- Kiri: Area & Fasilitas Studio -->
+                    <!-- Kiri: Area & Fasilitas Gym -->
                     <div class="space-y-4">
                         <div>
                             <p class="text-xs font-bold text-[#FF5722] uppercase tracking-wider">Fasilitas &amp; Ekosistem</p>
-                            <h2 class="font-poppins font-extrabold text-2xl sm:text-3xl tracking-tight text-[#16151A] mt-1">Yang Tersedia di Studio</h2>
+                            <h2 class="font-poppins font-extrabold text-2xl sm:text-3xl tracking-tight text-[#16151A] mt-1">Yang Tersedia di Gym</h2>
                         </div>
 
                         <ul class="divide-y divide-[#E5E7EB] text-sm text-[#16151A]">
@@ -120,7 +120,7 @@
                     <div class="space-y-4">
                         <div>
                             <p class="text-xs font-bold text-[#FF5722] uppercase tracking-wider">Aturan &amp; Jam Layanan</p>
-                            <h2 class="font-poppins font-extrabold text-2xl sm:text-3xl tracking-tight text-[#16151A] mt-1">Operasional Studio</h2>
+                            <h2 class="font-poppins font-extrabold text-2xl sm:text-3xl tracking-tight text-[#16151A] mt-1">Operasional Gym</h2>
                         </div>
 
                         <dl class="divide-y divide-[#E5E7EB] text-xs sm:text-sm bg-[#F6F6F7] rounded-2xl border border-[#E5E7EB] px-5">
@@ -153,11 +153,11 @@
                 </div>
             </div>
 
-            <!-- 3. LOKASI & KONTAK STUDIO -->
+            <!-- 3. LOKASI & KONTAK GYM -->
             <div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div class="space-y-2 max-w-xl">
                     <p class="text-xs font-bold text-[#FF5722] uppercase tracking-wider">Lokasi &amp; Bantuan</p>
-                    <h3 class="font-poppins font-extrabold text-xl sm:text-2xl text-[#16151A]">Kunjungi Studio FitCore SCBD</h3>
+                    <h3 class="font-poppins font-extrabold text-xl sm:text-2xl text-[#16151A]">Kunjungi {{ $studioName }}</h3>
                     <p class="text-xs sm:text-sm text-[#565A66]">{{ $studioAddress }}</p>
                     <p class="text-xs text-[#565A66]">
                         WhatsApp: <span class="font-semibold text-[#16151A]">{{ $studioPhone }}</span>
