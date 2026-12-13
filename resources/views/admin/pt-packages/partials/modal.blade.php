@@ -13,11 +13,8 @@
         class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[20px] bg-white p-5 shadow-2xl sm:p-8"
     >
         <!-- Modal Header -->
-        <div class="mb-6 flex items-start justify-between border-b border-[#E5E7EB] pb-5">
-            <div>
-                <p class="font-inter text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF5722]">Personal Trainer FitCore</p>
-                <h2 id="pt-package-modal-title" class="mt-1 font-poppins text-xl font-bold text-[#16151A]" x-text="isEditMode ? 'Edit Paket Sesi PT' : 'Tambah Paket Sesi PT'"></h2>
-            </div>
+        <div class="mb-6 flex items-center justify-between border-b border-[#E5E7EB] pb-4">
+            <h2 id="pt-package-modal-title" class="font-poppins text-xl font-bold text-[#16151A]" x-text="isEditMode ? 'Edit Paket Sesi PT' : 'Tambah Paket Sesi PT'"></h2>
             <button type="button" x-on:click="showModal = false" aria-label="Tutup modal" class="rounded-full p-2 text-[#565A66] hover:bg-[#F6F6F7] hover:text-[#16151A] transition">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -93,15 +90,9 @@
             </div>
 
             <!-- Live Estimasi Harga per Sesi -->
-            <div x-show="perSessionPrice() > 0" x-cloak class="rounded-xl border border-rose-100 bg-rose-50/60 p-3.5 flex items-center justify-between text-xs font-inter text-[#16151A]">
-                <div class="flex items-center gap-2">
-                    <svg class="h-4 w-4 text-[#FF5722]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 6v6l4 2" />
-                    </svg>
-                    <span class="text-[#565A66]">Estimasi tarif per sesi:</span>
-                </div>
-                <span class="font-bold text-[#FF5722] text-sm" x-text="formattedPerSessionPrice() + ' / sesi'"></span>
+            <div x-show="perSessionPrice() > 0" x-cloak class="rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] p-3.5 flex items-center justify-between text-xs font-inter text-[#16151A]">
+                <span class="text-[#565A66]">Estimasi tarif per sesi</span>
+                <span class="font-bold text-[#16151A] text-sm tabular-nums" x-text="formattedPerSessionPrice() + ' / sesi'"></span>
             </div>
 
             <!-- Masa Berlaku Sesi (Otomatis Menjadi Syarat Durasi Membership) -->
@@ -131,6 +122,7 @@
 
             <!-- Checkbox Status Aktif -->
             <div class="pt-2">
+                <input type="hidden" name="is_active" value="0">
                 <label class="inline-flex cursor-pointer items-center gap-3 font-inter text-sm font-semibold text-[#16151A]">
                     <input
                         type="checkbox"

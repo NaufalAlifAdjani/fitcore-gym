@@ -1,45 +1,21 @@
 @php
-    $isPt = $payment->package_type === 'pt_session' || $payment->payment_type === 'pt_package';
-    $packageName = $isPt
-        ? ($payment->ptPackage?->name ?? 'Personal Trainer Session')
-        : ($payment->membershipPackage?->name
-            ?? $payment->activatedMembership?->package?->name
-            ?? $payment->membership?->package?->name
-            ?? 'Paket Keanggotaan FitCore');
+    $isPt = $payment->isPersonalTrainerPayment();
+    $packageName = $payment->resolvedPackageName();
+    $packageCategory = $payment->resolvedPackageCategory();
+    $activePeriodText = $payment->resolvedActivePeriodText('d M Y');
 
-    $packageCategory = $isPt ? 'Personal Trainer' : 'Paket Membership';
+    $date = ($payment->transfer_date ?? $payment->created_at ?? now('Asia/Jakarta'))
+        ->copy()
+        ->timezone('Asia/Jakarta');
+    $formattedDate = $date->locale('id')->translatedFormat('d F Y, H:i').' WIB';
 
-    $date = $payment->transfer_date ?? $payment->created_at ?? now();
-    $formattedDate = $date->copy()->locale('id')->translatedFormat('d F Y, H:i').' WIB';
-
-    // Active period calculation for verified payments
-    $startDate = null;
-    $endDate = null;
-
-    if ($payment->activatedMembership?->start_date && $payment->activatedMembership?->end_date) {
-        $startDate = $payment->activatedMembership->start_date;
-        $endDate = $payment->activatedMembership->end_date;
-    } elseif ($payment->membership?->start_date && $payment->membership?->end_date) {
-        $startDate = $payment->membership->start_date;
-        $endDate = $payment->membership->end_date;
-    } elseif ($payment->status === 'verified') {
-        $startDate = $payment->verified_at ? $payment->verified_at->copy() : $date->copy();
-        $durationDays = $payment->membershipPackage?->duration_in_days
-            ?? $payment->membershipPackage?->duration_days
-            ?? 30;
-        $endDate = $startDate->copy()->addDays((int) $durationDays - 1);
-    }
-
-    $activePeriodText = ($startDate && $endDate)
-        ? $startDate->copy()->locale('id')->translatedFormat('d M Y') . ' - ' . $endDate->copy()->locale('id')->translatedFormat('d M Y')
-        : null;
-
-    $hasProofImage = !empty($payment->proof_image_url) || !empty($payment->proof_image_path);
-    $proofUrl = $payment->proof_image_url ?: ($payment->proof_image_path ? asset('storage/' . $payment->proof_image_path) : null);
-    $packageId = $payment->package_id ?? $payment->membership_id;
-    $resumePaymentUrl = $isPt
-        ? route('member.pt-packages.upload-payment', ['payment' => $payment->id])
-        : ($packageId ? route('member.membership.upload-proof', ['package' => $packageId, 'bank_id' => $payment->bank_id, 'unique_code' => ($payment->amount % 1000 > 0 ? $payment->amount % 1000 : 521), 'payment_id' => $payment->id]) : route('member.membership.packages'));
+    $hasProofImage = ! empty($payment->proof_image_url) || ! empty($payment->proof_image_path);
+    $proofUrl = $payment->proof_image_url ?: ($payment->proof_image_path ? asset('storage/'.$payment->proof_image_path) : null);
+    $invoiceNumber = $payment->invoice_id ?? 'INV-'.$payment->id;
+    $bankDestinationText = $payment->bank_destination
+        ?? ($payment->bank?->name ? $payment->bank->name.' ('.$payment->bank->account_number.' a.n. '.($payment->bank->account_holder ?? 'FitCore Gym').')' : '-');
+    $resumePaymentUrl = $payment->resolvedResumePaymentUrl(false);
+    $repurchaseUrl = $payment->resolvedRepurchaseUrl(false);
 @endphp
 
 <article
@@ -53,12 +29,10 @@
                 @if ($payment->status === 'pending')
                     @if (! $hasProofImage)
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-inter font-semibold bg-amber-50 text-amber-800 border border-amber-300">
-                            <span class="h-2 w-2 rounded-full bg-amber-500"></span>
                             Menunggu Pembayaran
                         </span>
                     @else
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-inter font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                            <span class="h-2 w-2 rounded-full bg-blue-500 animate-pulse"></span>
                             Menunggu Verifikasi
                         </span>
                     @endif
@@ -79,7 +53,7 @@
                 @endif
 
                 <span class="font-mono text-xs font-bold text-[#16151A] bg-[#F6F6F7] px-2.5 py-1 rounded-md">
-                    {{ $payment->invoice_id ?? 'INV-'.$payment->id }}
+                    {{ $invoiceNumber }}
                 </span>
 
                 <span class="text-xs font-inter text-[#565A66] flex items-center gap-1">
@@ -166,7 +140,27 @@
             <div class="flex items-center gap-2.5">
                 @if ($payment->status === 'pending')
                     @if (! $hasProofImage)
-                        <!-- Tombol Lanjutkan Pembayaran -->
+                        <!-- Tombol Rincian & Lanjutkan Pembayaran -->
+                        <button
+                            type="button"
+                            @click="openDetailModal({{ \Illuminate\Support\Js::from([
+                                'invoice_id' => $invoiceNumber,
+                                'package_name' => $packageName,
+                                'package_category' => $packageCategory,
+                                'amount' => number_format((float) $payment->amount, 0, ',', '.'),
+                                'date' => $formattedDate,
+                                'active_period' => '-',
+                                'bank_sender' => $payment->bank_sender ?? '-',
+                                'bank_destination' => $bankDestinationText,
+                                'status' => 'pending',
+                                'invoice_url' => '',
+                                'proof_url' => '',
+                            ]) }})"
+                            class="rounded-full border border-gray-300 text-gray-700 hover:bg-gray-100 px-4 py-2 font-inter text-xs font-semibold transition cursor-pointer"
+                        >
+                            Rincian
+                        </button>
+
                         <a
                             href="{{ $resumePaymentUrl }}"
                             class="rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white px-4 py-2 font-inter text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer"
@@ -180,14 +174,14 @@
                         <!-- Hanya 1 Tombol: Bukti Transfer -->
                         <button
                             type="button"
-                            @click="openReceiptModal({
-                                invoice_id: '{{ $payment->invoice_id }}',
-                                amount: '{{ number_format((float) $payment->amount, 0, ',', '.') }}',
-                                bank_sender: '{{ $payment->bank_sender }}',
-                                transfer_date: '{{ $formattedDate }}',
-                                image_url: '{{ $proofUrl }}'
-                            })"
-                            class="rounded-full border border-[#16151A] text-[#16151A] hover:bg-[#16151A] hover:text-white px-4 py-2 font-inter text-xs font-semibold transition cursor-pointer"
+                            @click="openReceiptModal({{ \Illuminate\Support\Js::from([
+                                'invoice_id' => $invoiceNumber,
+                                'amount' => number_format((float) $payment->amount, 0, ',', '.'),
+                                'bank_sender' => $payment->bank_sender ?? '-',
+                                'transfer_date' => $formattedDate,
+                                'image_url' => $proofUrl,
+                            ]) }})"
+                            class="rounded-full border border-[#FF5722]/40 bg-orange-50/70 text-[#FF5722] hover:bg-[#FF5722] hover:text-white px-4 py-2 font-inter text-xs font-semibold transition cursor-pointer"
                         >
                             Bukti Transfer
                         </button>
@@ -196,20 +190,20 @@
                     <!-- Tombol Rincian (Outline Gelap) -->
                     <button
                         type="button"
-                        @click="openDetailModal({
-                            id: '{{ $payment->id }}',
-                            invoice_id: '{{ $payment->invoice_id }}',
-                            package_name: '{{ addslashes($packageName) }}',
-                            package_category: '{{ $packageCategory }}',
-                            amount: '{{ number_format((float) $payment->amount, 0, ',', '.') }}',
-                            date: '{{ $formattedDate }}',
-                            active_period: '{{ $activePeriodText ?? '-' }}',
-                            bank_sender: '{{ $payment->bank_sender ?? '-' }}',
-                            bank_destination: '{{ addslashes($payment->bank_destination ?? ($payment->bank?->name ?? '-')) }}',
-                            status: 'verified',
-                            invoice_url: '{{ route('member.riwayat-transaksi.invoice', $payment->id) }}',
-                            proof_url: '{{ $proofUrl }}'
-                        })"
+                        @click="openDetailModal({{ \Illuminate\Support\Js::from([
+                            'id' => $payment->id,
+                            'invoice_id' => $invoiceNumber,
+                            'package_name' => $packageName,
+                            'package_category' => $packageCategory,
+                            'amount' => number_format((float) $payment->amount, 0, ',', '.'),
+                            'date' => $formattedDate,
+                            'active_period' => $activePeriodText ?? '-',
+                            'bank_sender' => $payment->bank_sender ?? '-',
+                            'bank_destination' => $bankDestinationText,
+                            'status' => 'verified',
+                            'invoice_url' => route('member.riwayat-transaksi.invoice', $payment->id),
+                            'proof_url' => $proofUrl,
+                        ]) }})"
                         class="rounded-full border border-gray-300 text-gray-700 hover:bg-gray-100 px-4 py-2 font-inter text-xs font-semibold transition cursor-pointer"
                     >
                         Rincian
@@ -227,28 +221,28 @@
                         <span>Invoice</span>
                     </a>
                 @else
-                    <!-- Jika Rejected: Rincian & Bukti -->
+                    <!-- Jika Rejected: Rincian & Beli Ulang -->
                     <button
                         type="button"
-                        @click="openDetailModal({
-                            invoice_id: '{{ $payment->invoice_id }}',
-                            package_name: '{{ addslashes($packageName) }}',
-                            package_category: '{{ $packageCategory }}',
-                            amount: '{{ number_format((float) $payment->amount, 0, ',', '.') }}',
-                            date: '{{ $formattedDate }}',
-                            active_period: '-',
-                            bank_sender: '{{ $payment->bank_sender ?? '-' }}',
-                            bank_destination: '{{ addslashes($payment->bank_destination ?? ($payment->bank?->name ?? '-')) }}',
-                            status: 'rejected',
-                            rejection_reason: '{{ addslashes($payment->rejection_reason ?? '') }}',
-                            proof_url: '{{ $proofUrl }}'
-                        })"
-                        class="rounded-full border border-[#16151A] text-[#16151A] hover:bg-[#16151A] hover:text-white px-4 py-2 font-inter text-xs font-semibold transition cursor-pointer"
+                        @click="openDetailModal({{ \Illuminate\Support\Js::from([
+                            'invoice_id' => $invoiceNumber,
+                            'package_name' => $packageName,
+                            'package_category' => $packageCategory,
+                            'amount' => number_format((float) $payment->amount, 0, ',', '.'),
+                            'date' => $formattedDate,
+                            'active_period' => '-',
+                            'bank_sender' => $payment->bank_sender ?? '-',
+                            'bank_destination' => $bankDestinationText,
+                            'status' => 'rejected',
+                            'rejection_reason' => $payment->rejection_reason ?? '',
+                            'proof_url' => $proofUrl,
+                        ]) }})"
+                        class="rounded-full border border-gray-300 text-gray-700 hover:bg-gray-100 px-4 py-2 font-inter text-xs font-semibold transition cursor-pointer"
                     >
                         Rincian
                     </button>
                     <a
-                        href="{{ route('member.membership.packages') }}"
+                        href="{{ $repurchaseUrl }}"
                         class="rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white px-4 py-2 font-inter text-xs font-semibold shadow-sm transition"
                     >
                         Beli Ulang

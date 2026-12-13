@@ -60,7 +60,6 @@
     <div class="p-4 border-t border-[#E5E7EB] bg-gray-50/50">
         <div class="flex items-center justify-between text-xs text-[#565A66]">
             <span class="flex items-center gap-1.5 font-medium">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 Status: Online
             </span>
             <span class="font-bold text-[#16151A]">Fitcore SCBD</span>

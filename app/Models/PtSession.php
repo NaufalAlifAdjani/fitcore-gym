@@ -120,7 +120,7 @@ class PtSession extends Model
 
         $this->update([
             'status' => PtSessionStatus::Completed,
-            'completed_at' => now(),
+            'completed_at' => now('Asia/Jakarta'),
             'trainer_earnings' => $earnings,
             'trainer_revenue' => $this->trainer_revenue ?? $earnings,
         ]);
@@ -136,11 +136,13 @@ class PtSession extends Model
 
     public function getSessionInfoAttribute(): string
     {
-        if (! $this->quota) {
+        $quota = $this->quota ?? $this->memberPtQuota;
+
+        if (! $quota) {
             return 'Sesi Private Training';
         }
 
-        return $this->quota->ptPackage?->name ?? "Paket {$this->quota->total_sessions} Sesi";
+        return $quota->ptPackage?->name ?? "Paket {$quota->total_sessions} Sesi";
     }
 
     public function getRelativeTimeBadgeAttribute(): string

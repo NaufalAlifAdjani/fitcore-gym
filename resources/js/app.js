@@ -1,7 +1,9 @@
 import flatpickr from "flatpickr";
 import { Indonesian } from "flatpickr/dist/l10n/id.js";
 import 'flatpickr/dist/flatpickr.min.css';
+import Chart from 'chart.js/auto';
 
+window.Chart = Chart;
 flatpickr.localize(Indonesian);
 window.flatpickr = flatpickr;
 
@@ -10,8 +12,11 @@ import { membershipPackageStatus, membershipPackages } from './admin/membership-
 import paymentVerification from './admin/payment-verification.js';
 import { ptPackageStatus, ptPackages } from './admin/pt-packages.js';
 import imageUploader from './avatar-upload.js';
+import { initNavigationSkeleton } from './navigation-skeleton.js';
 
 import './push-notifications.js';
+
+initNavigationSkeleton();
 
 window.Alpine = Alpine;
 

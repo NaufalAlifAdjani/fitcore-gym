@@ -240,9 +240,9 @@ class MemberPtAssignmentAndRetentionTest extends TestCase
         $response = $this->actingAs($this->trainer1)->get(route('mobile.trainer.sessions.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Jadwal Sesi Klien');
-        $response->assertSee('Today');
-        $response->assertSee('Hari sebelumnya');
-        $response->assertSee('Hari berikutnya');
+        $response->assertSee('Jadwal Sesi Personal Trainer');
+        $response->assertSee('Hari Ini');
+        $response->assertSee('Periode sebelumnya');
+        $response->assertSee('Periode berikutnya');
     }
 }

@@ -31,9 +31,10 @@ class ClientController extends Controller
         $search = trim((string) $request->query('search', ''));
         $statusFilter = (string) $request->query('status', 'all'); // 'all', 'active_quota', 'empty_quota'
 
-        $today = Carbon::today()->toDateString();
-        $startOfMonth = Carbon::now()->startOfMonth()->toDateString();
-        $endOfMonth = Carbon::now()->endOfMonth()->toDateString();
+        $now = Carbon::now('Asia/Jakarta');
+        $today = $now->toDateString();
+        $startOfMonth = $now->copy()->startOfMonth()->toDateString();
+        $endOfMonth = $now->copy()->endOfMonth()->toDateString();
 
         // Klien adalah member yang pernah memiliki sesi dengan PT ini (histori lampau tetap ada)
         // ATAU saat ini sedang dibimbing oleh PT ini (kuota aktif atau ditugaskan di profil)
@@ -142,7 +143,11 @@ class ClientController extends Controller
             ->whereBetween('session_date', [$startOfMonth, $endOfMonth])
             ->count();
 
-        return view('trainer.clients.index', [
+        $view = ($request->is('m/*') || $request->is('m') || $request->routeIs('mobile.*'))
+            ? 'mobile.trainer.clients.index'
+            : 'trainer.clients.index';
+
+        return view($view, [
             'trainer' => $trainer,
             'clients' => $clients,
             'search' => $search,
@@ -211,7 +216,7 @@ class ClientController extends Controller
 
         $activeQuotas = $member->ptQuotas
             ->where('status', 'active')
-            ->where('end_date', '>=', Carbon::today());
+            ->where('end_date', '>=', Carbon::today('Asia/Jakarta'));
 
         $activeQuota = $activeQuotas->first();
 
@@ -222,7 +227,11 @@ class ClientController extends Controller
             ? $activeQuotas->sum('total_sessions')
             : $member->ptQuotas->sum('total_sessions'));
 
-        return view('trainer.clients.show', [
+        $view = ($request->is('m/*') || $request->is('m') || $request->routeIs('mobile.*'))
+            ? 'mobile.trainer.clients.show'
+            : 'trainer.clients.show';
+
+        return view($view, [
             'trainer' => $trainer,
             'member' => $member,
             'sessions' => $sessions,

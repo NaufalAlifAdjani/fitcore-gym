@@ -16,7 +16,7 @@
 
             <!-- Header Section -->
             <div class="mb-10">
-                <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#16151A] tracking-tight">
+                <h1 class="font-poppins text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#16151A] tracking-tight">
                     Upload Bukti Pembayaran
                 </h1>
                 <p class="mt-2 text-xs sm:text-sm text-[#565A66] leading-relaxed font-medium">
@@ -49,18 +49,24 @@
                                 <svg class="h-8 w-8 text-[#FF5722]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M6.5 6.5h11M6.5 17.5h11M4 9.5h16M4 14.5h16M8.5 4.5v15M15.5 4.5v15" stroke-linecap="round"/>
                                 </svg>
-                                <span class="absolute bottom-1 right-1.5 text-[8px] font-black text-[#FF5722]">FITCORE</span>
+                                <span class="absolute bottom-1 right-1.5 text-[8px] font-extrabold text-[#FF5722]">FITCORE</span>
                             </div>
 
                             <div class="flex-1 min-w-0">
-                                <span class="inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-orange-100 text-[#FF5722] mb-1">
+                                <span class="inline-block px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-orange-100 text-[#FF5722] mb-1">
                                     PAKET MEMBERSHIP
                                 </span>
-                                <h3 class="font-heading text-lg font-extrabold text-[#16151A] truncate">
+                                <h3 class="font-poppins text-lg font-extrabold text-[#16151A] truncate">
                                     {{ $package->name }}
                                 </h3>
+                                @php
+                                    $durationDays = (int) ($package->duration_days ?? 0);
+                                    $durationLabel = ($package->duration_value && $package->duration_unit)
+                                        ? "{$package->duration_value} {$package->duration_unit}" . ($durationDays > 0 ? " ({$durationDays} Hari)" : '')
+                                        : "{$durationDays} Hari";
+                                @endphp
                                 <p class="text-xs text-[#565A66] font-medium">
-                                    Masa Aktif: {{ $package->duration_value }} {{ $package->duration_unit }} ({{ $package->duration_in_days }} Hari)
+                                    Masa Aktif: {{ $durationLabel }}
                                 </p>
                             </div>
                         </div>
@@ -71,7 +77,7 @@
                                 TOTAL PEMBAYARAN :
                             </span>
                             <div class="mt-1 flex items-baseline justify-between">
-                                <span class="font-heading text-2xl sm:text-3xl font-black text-[#FF5722] tracking-tight">
+                                <span class="font-poppins text-2xl sm:text-3xl font-extrabold text-[#FF5722] tracking-tight">
                                     Rp {{ number_format($totalAmount, 0, ',', '.') }}
                                 </span>
                                 <span class="text-[11px] text-[#FF5722] font-semibold">Termasuk kode unik: +{{ $uniqueCode }}</span>
@@ -90,9 +96,9 @@
                 <div class="lg:col-span-6 space-y-6">
                     <x-payment.upload-proof-form
                         :action="route('member.membership.upload-proof.store', $package->id)"
-                        :default-sender-bank="$selectedBank->name"
+                        :default-sender-bank="$selectedBank?->name ?? ''"
                     >
-                        <input type="hidden" name="bank_id" value="{{ $selectedBank->id }}" />
+                        <input type="hidden" name="bank_id" value="{{ $selectedBank?->id }}" />
                         <input type="hidden" name="unique_code" value="{{ $uniqueCode }}" />
                         <input type="hidden" name="payment_id" value="{{ $payment?->id }}" />
                     </x-payment.upload-proof-form>

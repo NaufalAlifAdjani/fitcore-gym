@@ -18,7 +18,9 @@ export default function paymentVerification({ approveUrlTemplate = '', rejectUrl
         toastTimeout: null,
 
         async openDetails(url) {
+            this.selectedPayment = null;
             this.isLoadingDetail = true;
+            this.showDetailModal = true;
             this.actionError = '';
 
             try {
@@ -37,8 +39,8 @@ export default function paymentVerification({ approveUrlTemplate = '', rejectUrl
                 }
 
                 this.selectedPayment = payload.data;
-                this.showDetailModal = true;
             } catch (error) {
+                this.showDetailModal = false;
                 this.showToast(error.message || 'Rincian pembayaran gagal dimuat.', 'error');
             } finally {
                 this.isLoadingDetail = false;

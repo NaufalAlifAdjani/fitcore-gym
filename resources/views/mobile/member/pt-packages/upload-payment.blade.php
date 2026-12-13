@@ -44,7 +44,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
         <!-- 1. Header & Back Navigation -->
         <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-            <a href="{{ route('mobile.member.pt-packages.checkout', ['package_id' => $payment?->pt_package_id ?? request('package_id'), 'trainer_id' => request('trainer_id', 1)]) }}"
+            <a href="{{ route('mobile.member.pt-packages.checkout', ['package_id' => $payment?->pt_package_id ?? request('package_id'), 'trainer_id' => $payment?->trainer_id ?? request('trainer_id')]) }}"
                class="p-1.5 text-[#565A66] hover:text-[#16151A] transition flex items-center gap-1 cursor-pointer"
                aria-label="Kembali ke Rincian Pesanan">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -68,7 +68,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                 </div>
                 <div>
                     <span class="text-[10px] font-bold text-[#565A66] uppercase tracking-wider block">Batas Waktu Transfer</span>
-                    <span class="font-mono font-black text-base text-[#FF5722]"
+                    <span class="font-mono font-extrabold text-base text-[#FF5722]"
                           x-text="String(hours).padStart(2,'0') + ':' + String(minutes).padStart(2,'0') + ':' + String(seconds).padStart(2,'0')">
                         23:59:59
                     </span>
@@ -84,7 +84,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             <div class="flex justify-between items-start">
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-wider text-[#565A66]">Total Transfer Tepat:</span>
-                    <div class="font-poppins font-black text-2xl text-[#FF5722] tracking-tight mt-0.5">
+                    <div class="font-poppins font-extrabold text-2xl text-[#FF5722] tracking-tight mt-0.5">
                         Rp {{ number_format($totalAmount, 0, ',', '.') }}
                     </div>
                 </div>
@@ -111,11 +111,11 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
             <div class="flex items-center justify-between">
                 <div>
                     <span class="text-[10px] text-[#565A66] block">Nomor Rekening:</span>
-                    <span class="font-mono font-black text-base text-[#16151A]">
+                    <span class="font-mono font-extrabold text-base text-[#16151A]">
                         {{ is_object($bank) ? ($bank->account_number ?? '8271 0812 3456 7890') : '8271 0812 3456 7890' }}
                     </span>
                     <span class="text-[11px] text-[#565A66] block mt-0.5">
-                        a.n. {{ is_object($bank) ? ($bank->account_holder ?? 'PT MAXFIT INDONESIA PERFORMA') : 'PT MAXFIT INDONESIA PERFORMA' }}
+                        a.n. {{ is_object($bank) ? ($bank->account_holder ?? 'FitCore Athletic Indonesia') : 'FitCore Athletic Indonesia' }}
                     </span>
                 </div>
                 <button type="button"
@@ -231,6 +231,13 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         </form>
 
         <!-- 6. Card Bantuan CS WhatsApp -->
+        @php
+            $studioPhone = (string) \App\Models\Setting::get('gym_phone', '+62 811-9988-771');
+            $waDigits = preg_replace('/[^0-9]/', '', $studioPhone) ?: '628119988771';
+            if (str_starts_with($waDigits, '0')) {
+                $waDigits = '62'.substr($waDigits, 1);
+            }
+        @endphp
         <div class="p-3.5 bg-white rounded-2xl border border-[#E5E7EB] shadow-xs flex items-center justify-between text-xs">
             <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs shrink-0">
@@ -243,7 +250,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <span class="text-[10px] text-[#565A66]">Hubungi Admin Customer Service</span>
                 </div>
             </div>
-            <a href="https://wa.me/6281234567890" target="_blank"
+            <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer"
                class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-[11px] transition shadow-xs">
                 Chat CS
             </a>

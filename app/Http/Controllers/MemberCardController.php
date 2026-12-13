@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -22,7 +23,7 @@ class MemberCardController extends Controller
                 ->where('start_date', '<=', now('Asia/Jakarta')->toDateString())
                 ->where('end_date', '>=', now('Asia/Jakarta')->toDateString())
                 ->with('package')
-                ->latest('start_date'),
+                ->latest('end_date'),
         ]);
 
         $profile = $user->memberProfile;
@@ -39,7 +40,8 @@ class MemberCardController extends Controller
         // URLs passed to the view so the Blade template can wire up the JS.
         $qrGenerateUrl = route('member.card.qr-token');
         $qrSvgUrl = route('member.card.qr-svg');
+        $qrTtl = (int) Setting::get('qr_token_ttl', 30);
 
-        return view('member.card', compact('user', 'profile', 'activeMembership', 'maxEndDate', 'qrGenerateUrl', 'qrSvgUrl'));
+        return view('member.card', compact('user', 'profile', 'activeMembership', 'maxEndDate', 'qrGenerateUrl', 'qrSvgUrl', 'qrTtl'));
     }
 }

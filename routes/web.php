@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\PtSessionStatus;
 use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminManagementController;
@@ -32,7 +31,6 @@ use App\Http\Controllers\Trainer\ClientController as TrainerClientController;
 use App\Http\Controllers\Trainer\CommissionController as TrainerCommissionController;
 use App\Http\Controllers\Trainer\DashboardController as TrainerDashboardController;
 use App\Livewire\Trainer\Sessions\Index as TrainerSessionsIndex;
-use App\Models\MemberPtQuota;
 use App\Models\MembershipPackage;
 use App\Models\Payment;
 use App\Models\PtSession;
@@ -288,39 +286,7 @@ Route::middleware(['auth', 'can:access-checkin'])->prefix('admin')->name('admin.
 
 Route::prefix('m')->middleware(['auth', 'role:member'])->group(function () {
     Route::get('/dashboard', function (Request $request) {
-        $today = now('Asia/Jakarta')->toDateString();
-        $user = $request->user()->load([
-            'memberProfile',
-            'memberships' => fn ($q) => $q->where('status', 'active')
-                ->where('start_date', '<=', $today)
-                ->where('end_date', '>=', $today)
-                ->with('package')
-                ->latest('end_date'),
-        ]);
-
-        $activeMembership = $user->memberships->first();
-        $maxEndDate = $user->memberships()
-            ->where('status', 'active')
-            ->where('end_date', '>=', $today)
-            ->max('end_date');
-
-        $quota = MemberPtQuota::with('trainer.trainerProfile')
-            ->where('member_id', $user->id)
-            ->where('status', 'active')
-            ->where('end_date', '>=', now()->toDateString())
-            ->first();
-
-        $currentTrainer = $quota?->trainer ?? $user->getCurrentPtTrainer();
-
-        $upcomingSession = PtSession::with('trainer.trainerProfile')
-            ->where('member_id', $user->id)
-            ->whereIn('status', [PtSessionStatus::Confirmed->value, PtSessionStatus::Pending->value])
-            ->where('session_date', '>=', now()->toDateString())
-            ->orderBy('session_date', 'asc')
-            ->orderBy('start_time', 'asc')
-            ->first();
-
-        return view('mobile.member.dashboard', compact('user', 'activeMembership', 'maxEndDate', 'quota', 'upcomingSession', 'currentTrainer'));
+        return view('mobile.member.dashboard', MemberDashboardController::buildDashboardData($request->user()));
     })->name('mobile.member.dashboard');
 
     Route::get('/card', function (Request $request, MemberCardController $controller) {
@@ -449,6 +415,16 @@ Route::prefix('m')->middleware(['auth', 'role:member'])->group(function () {
         return view('mobile.member.pt-sessions.create', $view->getData());
     })->name('mobile.member.pt-sessions.create');
 
+    Route::get('/pt-sessions/{ptSession}/edit', function (PtSession $ptSession, Request $request, PtSessionController $controller) {
+        $response = $controller->edit($request, $ptSession);
+
+        if ($response instanceof RedirectResponse) {
+            return $response;
+        }
+
+        return view('mobile.member.pt-sessions.edit', $response->getData());
+    })->name('mobile.member.pt-sessions.edit');
+
     Route::get('/pt-sessions/{ptSession}', function (PtSession $ptSession, Request $request) {
         if ($ptSession->member_id !== $request->user()->id && ! $request->user()->isAdminOrOwner()) {
             abort(403, 'Akses ditolak.');
@@ -477,8 +453,10 @@ Route::prefix('m/trainer')->name('mobile.trainer.')->middleware(['auth', 'role:t
     Route::get('/sessions/{ptSession}', [TrainerDashboardController::class, 'mobileSessionShow'])->name('sessions.show');
     Route::post('/sessions/{ptSession}/confirm', [TrainerDashboardController::class, 'confirmSession'])->name('sessions.confirm');
     Route::post('/sessions/{ptSession}/reject', [TrainerDashboardController::class, 'rejectSession'])->name('sessions.reject');
-    Route::get('/clients', [TrainerDashboardController::class, 'mobileClientsIndex'])->name('clients.index');
+    Route::get('/clients', [TrainerClientController::class, 'index'])->name('clients.index');
+    Route::get('/clients/{member}', [TrainerClientController::class, 'show'])->whereNumber('member')->name('clients.show');
     Route::get('/commissions', [TrainerCommissionController::class, 'index'])->name('commissions.index');
+    Route::get('/card', [TrainerCardController::class, 'show'])->name('card');
     Route::get('/profile', [TrainerDashboardController::class, 'mobileProfileIndex'])->name('profile.index');
 });
 

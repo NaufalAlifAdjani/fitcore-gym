@@ -18,7 +18,7 @@ class MobileAuthTest extends TestCase
         $response->assertSee('Kembali ke Beranda');
         $response->assertSee('images/logo/logo.png');
         $response->assertSee('Masuk Akun');
-        $response->assertSee('FITCORE GYM');
+        $response->assertSee('FITCORE ATHLETIC');
         $response->assertSee('Email atau Nomor WhatsApp');
         $response->assertSee('Akun Terdaftar');
         $response->assertSee('Kata Sandi');
@@ -48,7 +48,7 @@ class MobileAuthTest extends TestCase
         $response->assertSee('Kembali ke Beranda');
         $response->assertSee('images/logo/logo.png');
         $response->assertSee('Daftar Membership');
-        $response->assertSee('FITCORE GYM');
+        $response->assertSee('FITCORE ATHLETIC');
         $response->assertSee('Nama Lengkap');
         $response->assertSee('Nomor WhatsApp');
         $response->assertSee('+62');
@@ -90,7 +90,7 @@ class MobileAuthTest extends TestCase
         $response->assertSee('Kembali ke Beranda');
         $response->assertSee('images/logo/logo.png');
         $response->assertSee('Lupa Kata Sandi');
-        $response->assertSee('FITCORE GYM');
+        $response->assertSee('FITCORE ATHLETIC');
         $response->assertSee('Email Akun');
         $response->assertSee('Akun Terdaftar');
         $response->assertSee('Kirim Tautan Reset Password');
@@ -109,7 +109,7 @@ class MobileAuthTest extends TestCase
         $response->assertSee('Kembali ke Halaman Masuk');
         $response->assertSee('images/logo/logo.png');
         $response->assertSee('Atur Ulang Kata Sandi');
-        $response->assertSee('FITCORE GYM');
+        $response->assertSee('FITCORE ATHLETIC');
         $response->assertSee('sample-token-123');
         $response->assertSee('member@fitcore.test');
         $response->assertSee('Kata Sandi Baru');

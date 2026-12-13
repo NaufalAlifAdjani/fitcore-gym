@@ -38,13 +38,13 @@ class PaymentVerificationController extends Controller
             ->when(
                 filled($filters['search'] ?? null),
                 function ($query) use ($filters): void {
-                    $search = trim($filters['search']);
+                    $search = mb_strtolower(trim($filters['search']));
 
                     $query->where(function ($query) use ($search): void {
-                        $query->where('invoice_id', 'like', "%{$search}%")
+                        $query->whereRaw('LOWER(invoice_id) LIKE ?', ["%{$search}%"])
                             ->orWhereHas('member', function ($memberQuery) use ($search): void {
-                                $memberQuery->where('name', 'like', "%{$search}%")
-                                    ->orWhere('email', 'like', "%{$search}%");
+                                $memberQuery->whereRaw('LOWER(name) LIKE ?', ["%{$search}%"])
+                                    ->orWhereRaw('LOWER(email) LIKE ?', ["%{$search}%"]);
                             });
                     });
                 },

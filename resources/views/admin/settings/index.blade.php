@@ -1,7 +1,7 @@
 <x-app-layout>
     <div
         x-data="{
-            activeTab: 'operational',
+            activeTab: @js(old('_tab', session('active_tab', request('tab', 'operational')))),
             showBankModal: false,
             editBankMode: false,
             bankForm: {
@@ -37,6 +37,7 @@
                 this.showBankModal = true;
             }
         }"
+        x-on:keydown.escape.window="showBankModal = false"
         class="min-h-screen bg-[#F6F6F7] px-4 py-8 text-[#16151A] sm:px-6 lg:px-10"
     >
         <div class="mx-auto max-w-6xl space-y-6">
@@ -57,7 +58,7 @@
                     <button
                         type="button"
                         @click="activeTab = 'operational'"
-                        :class="activeTab === 'operational' ? 'bg-white text-[#16151A] shadow-xs' : 'hover:text-[#16151A]'"
+                        :class="activeTab === 'operational' ? 'bg-white text-[#16151A] shadow-sm' : 'hover:text-[#16151A]'"
                         class="px-4 py-2 rounded-xl transition duration-150 cursor-pointer"
                     >
                         Aturan Sesi & QR
@@ -65,7 +66,7 @@
                     <button
                         type="button"
                         @click="activeTab = 'profile'"
-                        :class="activeTab === 'profile' ? 'bg-white text-[#16151A] shadow-xs' : 'hover:text-[#16151A]'"
+                        :class="activeTab === 'profile' ? 'bg-white text-[#16151A] shadow-sm' : 'hover:text-[#16151A]'"
                         class="px-4 py-2 rounded-xl transition duration-150 cursor-pointer"
                     >
                         Profil & Kontak
@@ -73,7 +74,7 @@
                     <button
                         type="button"
                         @click="activeTab = 'banks'"
-                        :class="activeTab === 'banks' ? 'bg-white text-[#16151A] shadow-xs' : 'hover:text-[#16151A]'"
+                        :class="activeTab === 'banks' ? 'bg-white text-[#16151A] shadow-sm' : 'hover:text-[#16151A]'"
                         class="px-4 py-2 rounded-xl transition duration-150 cursor-pointer"
                     >
                         Rekening Bank
@@ -83,7 +84,7 @@
 
             <!-- 2. Flash Notifications -->
             @if (session('success'))
-                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between shadow-xs">
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between shadow-sm">
                     <div class="flex items-center gap-3">
                         <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
@@ -95,7 +96,7 @@
             @endif
 
             @if (session('info'))
-                <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-800 text-sm font-semibold flex items-center justify-between shadow-xs">
+                <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-800 text-sm font-semibold flex items-center justify-between shadow-sm">
                     <div class="flex items-center gap-3">
                         <svg class="w-5 h-5 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
@@ -107,7 +108,7 @@
             @endif
 
             @if ($errors->any())
-                <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm font-semibold flex items-start gap-3 shadow-xs">
+                <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm font-semibold flex items-start gap-3 shadow-sm">
                     <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
                     </svg>
@@ -125,18 +126,13 @@
             <!-- 3. TAB 1: Aturan Operasional Sesi PT & Dynamic QR -->
             <div x-show="activeTab === 'operational'" x-cloak class="space-y-6">
                 <div class="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_12px_rgba(0,0,0,0.04)] p-6 sm:p-8">
-                    <div class="border-b border-[#E5E7EB] pb-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                        <div>
-                            <h2 class="text-lg font-bold font-poppins text-[#16151A]">
-                                Aturan Booking Sesi PT & Keamanan QR
-                            </h2>
-                            <p class="text-xs text-[#565A66] mt-1">
-                                Kebijakan tenggat waktu booking, pembatalan jadwal, durasi sesi, dan token dynamic QR check-in.
-                            </p>
-                        </div>
-                        <span class="inline-flex items-center px-3 py-1 bg-orange-50 border border-orange-200 text-[#FF5722] text-xs font-bold rounded-full w-fit">
-                            Aturan Aktif
-                        </span>
+                    <div class="border-b border-[#E5E7EB] pb-5 mb-6">
+                        <h2 class="text-lg font-bold font-poppins text-[#16151A]">
+                            Aturan Booking Sesi PT & Keamanan QR
+                        </h2>
+                        <p class="text-xs text-[#565A66] mt-1">
+                            Kebijakan tenggat waktu booking, pembatalan jadwal, durasi sesi, dan token dynamic QR check-in.
+                        </p>
                     </div>
 
                     <form method="POST" action="{{ route('admin.settings.operational.update') }}" class="space-y-6">
@@ -150,7 +146,7 @@
                                 <label for="change_deadline_hours" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Batas Reschedule / Batal Sesi (Jam) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="change_deadline_hours"
@@ -175,7 +171,7 @@
                                 <label for="min_booking_notice_hours" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Minimal Waktu Booking di Muka (Jam) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="min_booking_notice_hours"
@@ -200,7 +196,7 @@
                                 <label for="session_duration_minutes" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Durasi Standar Sesi (Menit) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="session_duration_minutes"
@@ -227,7 +223,7 @@
                                 <label for="auto_cancel_pending_hours_before" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Batas Auto-cancel Konfirmasi Trainer (Jam) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="auto_cancel_pending_hours_before"
@@ -252,7 +248,7 @@
                                 <label for="qr_token_ttl" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Durasi Refresh Dynamic QR (Detik) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="qr_token_ttl"
@@ -278,7 +274,7 @@
                                 <label for="walk_in_default_price" class="block text-xs font-bold uppercase tracking-wider text-[#16151A]">
                                     Tarif Default Tamu Harian / Walk-In (Rp) <span class="text-red-500">*</span>
                                 </label>
-                                <div class="relative rounded-xl shadow-xs">
+                                <div class="relative rounded-xl shadow-sm">
                                     <input
                                         type="number"
                                         name="walk_in_default_price"
@@ -332,6 +328,7 @@
                     <form method="POST" action="{{ route('admin.settings.profile.update') }}" class="space-y-6">
                         @csrf
                         @method('PUT')
+                        <input type="hidden" name="_tab" value="profile">
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
@@ -453,12 +450,7 @@
                                 @forelse ($banks as $bank)
                                     <tr class="hover:bg-gray-50/50 transition">
                                         <td class="py-3.5 px-6 font-bold text-[#16151A]">
-                                            <div class="flex items-center gap-2.5">
-                                                <div class="w-8 h-8 rounded-lg bg-orange-50 border border-orange-200 text-[#FF5722] font-black flex items-center justify-center text-xs">
-                                                    {{ strtoupper(substr($bank->name, 0, 3)) }}
-                                                </div>
-                                                <span>{{ $bank->name }}</span>
-                                            </div>
+                                            {{ $bank->name }}
                                         </td>
                                         <td class="py-3.5 px-6 font-mono font-bold text-[#16151A]">
                                             {{ $bank->account_number }}
@@ -533,6 +525,7 @@
 
                 <form :action="bankForm.actionUrl" method="POST" class="p-6 space-y-4">
                     @csrf
+                    <input type="hidden" name="_tab" value="banks">
                     <template x-if="editBankMode">
                         <input type="hidden" name="_method" value="PUT">
                     </template>

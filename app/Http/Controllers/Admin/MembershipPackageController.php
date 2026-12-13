@@ -21,7 +21,8 @@ class MembershipPackageController extends Controller
         }
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%'.trim($request->string('search')->toString()).'%');
+            $search = mb_strtolower(trim($request->string('search')->toString()));
+            $query->whereRaw('LOWER(name) LIKE ?', ["%{$search}%"]);
         }
 
         if ($request->input('status') === 'active') {
@@ -32,17 +33,7 @@ class MembershipPackageController extends Controller
 
         $packages = $query->latest()->paginate(10)->withQueryString();
 
-        $totalPackages = MembershipPackage::count();
-        $activePackages = MembershipPackage::where('is_active', true)->count();
-        $avgPrice = MembershipPackage::where('is_active', true)->avg('price') ?? 0;
-        $formattedAvgPrice = 'Rp '.number_format($avgPrice, 0, ',', '.');
-
-        return view('admin.packages.index', compact(
-            'packages',
-            'totalPackages',
-            'activePackages',
-            'formattedAvgPrice',
-        ));
+        return view('admin.packages.index', compact('packages'));
     }
 
     public function store(StoreMembershipPackageRequest $request): RedirectResponse

@@ -108,11 +108,6 @@ class Payment extends Model
         return $this->hasOne(Membership::class);
     }
 
-    public function ptQuota(): HasOne
-    {
-        return $this->hasOne(MemberPtQuota::class);
-    }
-
     public function membershipPackage(): BelongsTo
     {
         return $this->belongsTo(MembershipPackage::class, 'package_id');
@@ -136,5 +131,132 @@ class Payment extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Menentukan apakah pembayaran ini untuk paket Personal Trainer.
+     */
+    public function isPersonalTrainerPayment(): bool
+    {
+        return $this->package_type === 'pt_session'
+            || $this->payment_type === 'pt_package'
+            || $this->pt_package_id !== null;
+    }
+
+    /**
+     * Mengembalikan label kategori paket transaksi.
+     */
+    public function resolvedPackageCategory(): string
+    {
+        return $this->isPersonalTrainerPayment()
+            ? 'Personal Trainer'
+            : 'Paket Membership';
+    }
+
+    /**
+     * Mengembalikan nama paket dari relasi yang tersedia tanpa memicu query baru.
+     */
+    public function resolvedPackageName(): string
+    {
+        if ($this->isPersonalTrainerPayment()) {
+            return $this->ptPackage?->name ?? 'Paket Sesi Personal Trainer';
+        }
+
+        return $this->membershipPackage?->name
+            ?? $this->activatedMembership?->package?->name
+            ?? $this->membership?->package?->name
+            ?? 'Paket Membership FitCore';
+    }
+
+    /**
+     * Mengembalikan rentang masa berlaku aktif untuk transaksi terverifikasi.
+     */
+    public function resolvedActivePeriodText(string $format = 'd M Y'): ?string
+    {
+        if ($this->isPersonalTrainerPayment()) {
+            if ($this->status !== 'verified') {
+                return null;
+            }
+
+            $baseDate = ($this->verified_at ?? $this->transfer_date ?? $this->created_at ?? now('Asia/Jakarta'))
+                ->copy()
+                ->timezone('Asia/Jakarta');
+            $validityDays = max(1, (int) ($this->ptPackage?->validity_days ?? 30));
+
+            return $baseDate->copy()->locale('id')->translatedFormat($format)
+                .' - '
+                .$baseDate->copy()->addDays($validityDays - 1)->locale('id')->translatedFormat($format);
+        }
+
+        if ($this->activatedMembership?->start_date && $this->activatedMembership?->end_date) {
+            return $this->activatedMembership->start_date->copy()->locale('id')->translatedFormat($format)
+                .' - '
+                .$this->activatedMembership->end_date->copy()->locale('id')->translatedFormat($format);
+        }
+
+        if ($this->membership?->start_date && $this->membership?->end_date) {
+            return $this->membership->start_date->copy()->locale('id')->translatedFormat($format)
+                .' - '
+                .$this->membership->end_date->copy()->locale('id')->translatedFormat($format);
+        }
+
+        if ($this->status !== 'verified') {
+            return null;
+        }
+
+        $baseDate = ($this->verified_at ?? $this->transfer_date ?? $this->created_at ?? now('Asia/Jakarta'))
+            ->copy()
+            ->timezone('Asia/Jakarta');
+        $durationDays = max(1, (int) ($this->membershipPackage?->duration_days ?? 30));
+
+        return $baseDate->copy()->locale('id')->translatedFormat($format)
+            .' - '
+            .$baseDate->copy()->addDays($durationDays - 1)->locale('id')->translatedFormat($format);
+    }
+
+    /**
+     * Mengembalikan URL lanjutan pembayaran untuk transaksi pending tanpa bukti transfer.
+     */
+    public function resolvedResumePaymentUrl(bool $isMobile = false): string
+    {
+        if ($this->isPersonalTrainerPayment()) {
+            return route($isMobile ? 'mobile.member.pt-packages.upload-payment' : 'member.pt-packages.upload-payment', [
+                'payment' => $this->id,
+            ]);
+        }
+
+        if (! $this->package_id) {
+            return route($isMobile ? 'mobile.member.packages' : 'member.membership.packages');
+        }
+
+        if ($isMobile) {
+            return route('mobile.member.packages.checkout', $this->package_id);
+        }
+
+        $basePrice = (int) ($this->membershipPackage?->promo_price && $this->membershipPackage->promo_price < $this->membershipPackage->price
+            ? $this->membershipPackage->promo_price
+            : ($this->membershipPackage?->price ?? 0));
+        $uniqueCode = ($basePrice > 0 && (int) $this->amount > $basePrice)
+            ? ((int) $this->amount - $basePrice)
+            : ((int) $this->amount % 1000);
+
+        return route('member.membership.upload-proof', [
+            'package' => $this->package_id,
+            'bank_id' => $this->bank_id,
+            'unique_code' => $uniqueCode > 0 ? $uniqueCode : 0,
+            'payment_id' => $this->id,
+        ]);
+    }
+
+    /**
+     * Mengembalikan URL pembelian ulang sesuai kategori paket (PT atau Membership).
+     */
+    public function resolvedRepurchaseUrl(bool $isMobile = false): string
+    {
+        if ($this->isPersonalTrainerPayment()) {
+            return route($isMobile ? 'mobile.member.pt-packages.index' : 'member.pt-packages.index');
+        }
+
+        return route($isMobile ? 'mobile.member.packages' : 'member.membership.packages');
     }
 }

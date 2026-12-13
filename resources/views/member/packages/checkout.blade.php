@@ -16,7 +16,7 @@
 
             <!-- Header Section -->
             <div class="mb-10">
-                <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#16151A] tracking-tight">
+                <h1 class="font-poppins text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#16151A] tracking-tight">
                     Detail Pembayaran &amp; Konfirmasi
                 </h1>
                 <p class="mt-2 text-xs sm:text-sm text-[#565A66] leading-relaxed font-medium">
@@ -49,10 +49,15 @@
                         <x-payment.support-card />
                     </div>
 
+                    @php
+                        $durationBadge = ($package->duration_value && $package->duration_unit)
+                            ? ($package->duration_value . ' ' . strtoupper($package->duration_unit))
+                            : (($package->duration_days ?? 30) . ' HARI');
+                    @endphp
                     <!-- Kolom Kanan: Card Ringkasan Langganan -->
                     <div class="lg:col-span-5 space-y-6">
                         <x-payment.order-summary
-                            :badge="$package->duration_value . ' ' . strtoupper($package->duration_unit)"
+                            :badge="$durationBadge"
                             :title="$package->name"
                             :change-url="route('member.membership.packages')"
                             :base-price="$effectivePrice"

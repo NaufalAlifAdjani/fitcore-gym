@@ -9,6 +9,7 @@ use App\Http\Requests\UpdatePtSessionRequest;
 use App\Models\MemberPtQuota;
 use App\Models\Membership;
 use App\Models\PtSession;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\PtSessionService;
 use Carbon\Carbon;
@@ -69,7 +70,7 @@ class PtSessionController extends Controller
         $quota = MemberPtQuota::with('trainer.trainerProfile')
             ->where('member_id', $user->id)
             ->where('status', 'active')
-            ->where('end_date', '>=', now()->toDateString())
+            ->where('end_date', '>=', now('Asia/Jakarta')->toDateString())
             ->where('remaining_sessions', '>', 0)
             ->orderBy('end_date', 'asc')
             ->first();
@@ -112,7 +113,7 @@ class PtSessionController extends Controller
         $quota = MemberPtQuota::with('trainer.trainerProfile')
             ->where('member_id', $user->id)
             ->where('status', 'active')
-            ->where('end_date', '>=', now()->toDateString())
+            ->where('end_date', '>=', now('Asia/Jakarta')->toDateString())
             ->where('remaining_sessions', '>', 0)
             ->orderBy('end_date', 'asc')
             ->first();
@@ -138,12 +139,7 @@ class PtSessionController extends Controller
             $trainer = User::where('role', 'trainer')
                 ->whereHas('trainerProfile')
                 ->with('trainerProfile')
-                ->where('email', 'rama@gym.test')
-                ->first()
-                ?? User::where('role', 'trainer')
-                    ->whereHas('trainerProfile')
-                    ->with('trainerProfile')
-                    ->first();
+                ->first();
         }
 
         $trainers = $isTrainerLocked
@@ -152,7 +148,7 @@ class PtSessionController extends Controller
 
         $activeMembership = Membership::where('member_id', $user->id)
             ->where('status', 'active')
-            ->whereDate('end_date', '>=', now()->toDateString())
+            ->whereDate('end_date', '>=', now('Asia/Jakarta')->toDateString())
             ->latest('end_date')
             ->first();
 
@@ -162,6 +158,7 @@ class PtSessionController extends Controller
             'trainers' => $trainers,
             'isTrainerLocked' => $isTrainerLocked,
             'activeMembership' => $activeMembership,
+            'sessionDuration' => (int) Setting::get('pt_session_duration', config('pt_booking.session_duration_minutes', 60)),
         ]);
     }
 
@@ -176,9 +173,7 @@ class PtSessionController extends Controller
                 $request->validated()
             );
 
-            $isMobile = $request->input('redirect_to') === 'mobile'
-                || $request->filled('from_mobile')
-                || str_contains((string) $request->header('referer'), '/m/');
+            $isMobile = $this->isMobileRequest($request);
 
             $redirectRoute = $isMobile
                 ? 'mobile.member.pt-sessions.index'
@@ -202,13 +197,17 @@ class PtSessionController extends Controller
     /**
      * Form ubah jadwal sesi (reschedule).
      */
-    public function edit(PtSession $ptSession): View|RedirectResponse
+    public function edit(Request $request, PtSession $ptSession): View|RedirectResponse
     {
         Gate::authorize('update', $ptSession);
 
         if (! $ptSession->can_be_changed) {
+            $redirectRoute = $this->isMobileRequest($request)
+                ? 'mobile.member.pt-sessions.index'
+                : 'pt-sessions.index';
+
             return redirect()
-                ->route('pt-sessions.index')
+                ->route($redirectRoute)
                 ->withErrors(['error' => __('pt_booking.deadline_passed')]);
         }
 
@@ -218,6 +217,7 @@ class PtSessionController extends Controller
             'session' => $ptSession,
             'trainer' => $ptSession->trainer,
             'quota' => $ptSession->quota,
+            'sessionDuration' => (int) Setting::get('pt_session_duration', config('pt_booking.session_duration_minutes', 60)),
         ]);
     }
 
@@ -234,8 +234,12 @@ class PtSessionController extends Controller
                 $request->validated()
             );
 
+            $redirectRoute = $this->isMobileRequest($request)
+                ? 'mobile.member.pt-sessions.index'
+                : 'pt-sessions.index';
+
             return redirect()
-                ->route('pt-sessions.index')
+                ->route($redirectRoute)
                 ->with('success', __('pt_booking.reschedule_success'));
         } catch (PtBookingException $e) {
             return back()
@@ -258,12 +262,26 @@ class PtSessionController extends Controller
                 $request->user()
             );
 
+            $redirectRoute = $this->isMobileRequest($request)
+                ? 'mobile.member.pt-sessions.index'
+                : 'pt-sessions.index';
+
             return redirect()
-                ->route('pt-sessions.index')
+                ->route($redirectRoute)
                 ->with('success', __('pt_booking.cancel_success'));
         } catch (PtBookingException $e) {
             return back()
                 ->withErrors(['cancel_error' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Menentukan apakah permintaan berasal dari antarmuka mobile.
+     */
+    protected function isMobileRequest(Request $request): bool
+    {
+        return $request->input('redirect_to') === 'mobile'
+            || $request->filled('from_mobile')
+            || str_contains((string) $request->header('referer'), '/m/');
     }
 }
