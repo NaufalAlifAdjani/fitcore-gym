@@ -9,6 +9,7 @@ use App\Models\PtSession;
 use App\Models\TrainerProfile;
 use App\Models\User;
 use App\Support\CsvExportHelper;
+use App\Support\PhoneNumberHelper;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -258,7 +259,7 @@ class PtManagementController extends Controller
             $trainer = User::create([
                 'name' => $validated['name'],
                 'email' => strtolower(trim($validated['email'])),
-                'phone' => trim($validated['phone']),
+                'phone' => PhoneNumberHelper::normalize($validated['phone']),
                 'password' => Hash::make($plainPassword),
                 'role' => 'trainer',
                 'shift' => $validated['shift'],
@@ -413,7 +414,7 @@ class PtManagementController extends Controller
             $userPayload = [
                 'name' => $validated['name'],
                 'email' => strtolower(trim($validated['email'])),
-                'phone' => trim($validated['phone']),
+                'phone' => PhoneNumberHelper::normalize($validated['phone']),
                 'shift' => $validated['shift'],
                 'status' => $validated['status'],
             ];

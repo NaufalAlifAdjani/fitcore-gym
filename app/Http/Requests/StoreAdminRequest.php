@@ -4,10 +4,23 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Support\PhoneNumberHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreAdminRequest extends FormRequest
 {
+    /**
+     * Siapkan input sebelum validasi agar nomor telepon tersimpan dalam format 628...
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('phone')) {
+            $this->merge([
+                'phone' => PhoneNumberHelper::normalize($this->input('phone')),
+            ]);
+        }
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */

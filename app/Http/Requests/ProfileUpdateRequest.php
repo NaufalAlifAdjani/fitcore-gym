@@ -4,12 +4,25 @@ namespace App\Http\Requests;
 
 use App\Models\User;
 use App\Services\ProfilePhotoService;
+use App\Support\PhoneNumberHelper;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
+    /**
+     * Siapkan input sebelum validasi agar nomor telepon tersimpan dalam format 628...
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('phone')) {
+            $this->merge([
+                'phone' => PhoneNumberHelper::normalize($this->input('phone')),
+            ]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
