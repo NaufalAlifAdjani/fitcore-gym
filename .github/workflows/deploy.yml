@@ -40,14 +40,67 @@ jobs:
       - name: Run PHPUnit test suite
         run: php artisan test --compact
 
+      - name: Upload built Vite assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: vite-build
+          path: public/build
+          retention-days: 1
+
   deploy:
     needs: test
     runs-on: ubuntu-latest
     steps:
+      - name: Download built Vite assets
+        uses: actions/download-artifact@v4
+        with:
+          name: vite-build
+          path: vite-build
+
+      - name: Package Vite assets archive
+        run: tar -czf vite-build.tar.gz -C vite-build .
+
+      - name: Upload Vite assets to EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: vite-build.tar.gz
+          target: "~"
+
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          script: ~/deploy.sh
+          script: |
+            set -e
+            ~/deploy.sh
+
+            APP_DIR=$(awk '/^[[:space:]]*cd[[:space:]]+/{print $2; exit}' ~/deploy.sh | tr -d '"\047;\r')
+            APP_DIR="${APP_DIR/#\~/$HOME}"
+
+            if [ -z "$APP_DIR" ] || [ ! -f "$APP_DIR/artisan" ]; then
+              for candidate in /var/www/fitcore-gym /var/www/fitcore /var/www/html/fitcore-gym /var/www/html/fitcore /var/www/html "$HOME/fitcore-gym" "$HOME/fitcore"; do
+                if [ -f "$candidate/artisan" ]; then
+                  APP_DIR="$candidate"
+                  break
+                fi
+              done
+            fi
+
+            if [ -z "$APP_DIR" ] || [ ! -f "$APP_DIR/artisan" ]; then
+              echo "❌ Could not detect Laravel app directory from ~/deploy.sh"
+              exit 1
+            fi
+
+            echo "📦 Syncing Vite assets to $APP_DIR/public/build..."
+            rm -rf "$APP_DIR/public/build"
+            mkdir -p "$APP_DIR/public/build"
+            tar -xzf ~/vite-build.tar.gz -C "$APP_DIR/public/build"
+            rm -f ~/vite-build.tar.gz
+            cd "$APP_DIR"
+            php artisan view:cache
+            echo "✅ Vite assets updated!"

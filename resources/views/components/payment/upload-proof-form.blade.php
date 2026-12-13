@@ -8,15 +8,7 @@
     $limits = \App\Services\ImageUploadService::getUploadLimits();
 @endphp
 
-<x-card :padding="false" {{ $attributes->merge(['class' => '!rounded-3xl border border-[#E5E7EB] p-6 sm:p-8 shadow-[0_4px_12px_rgba(0,0,0,0.04)] bg-white']) }} x-data="imageUploader({
-    fieldName: 'proof_image',
-    requireFile: true,
-    subjectLabel: 'bukti transfer',
-    titlePrefix: 'Bukti Pembayaran',
-    dimensionSteps: [1440, 1200, 960, 720, 540],
-    maxBytes: {{ $limits['effective_max_bytes'] }},
-    maxLabel: @js($limits['effective_max_label'])
-})">
+<x-card :padding="false" {{ $attributes->merge(['class' => '!rounded-3xl border border-[#E5E7EB] p-6 sm:p-8 shadow-[0_4px_12px_rgba(0,0,0,0.04)] bg-white']) }}>
     <h2 class="font-poppins text-lg font-extrabold text-[#16151A] border-b border-[#E5E7EB] pb-4 mb-6">
         Formulir Bukti Transfer
     </h2>
@@ -25,6 +17,15 @@
           method="POST"
           enctype="multipart/form-data"
           class="space-y-6"
+          x-data="imageUploader({
+              fieldName: 'proof_image',
+              requireFile: true,
+              subjectLabel: 'bukti transfer',
+              titlePrefix: 'Bukti Pembayaran',
+              dimensionSteps: [1440, 1200, 960, 720, 540],
+              maxBytes: {{ $limits['effective_max_bytes'] }},
+              maxLabel: @js($limits['effective_max_label'])
+          })"
           x-on:submit="submitForm($event, $refs.fileInput)">
         @csrf
 
