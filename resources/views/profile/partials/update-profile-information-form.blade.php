@@ -32,7 +32,7 @@
           action="{{ route('profile.update') }}"
           enctype="multipart/form-data"
           class="mt-6 space-y-6"
-          x-data="avatarUploader({ maxBytes: {{ $limits['effective_max_bytes'] }}, maxLabel: @js($limits['effective_max_label']) })"
+          x-data="avatarUploader({ maxBytes: {{ $limits['effective_max_bytes'] }}, maxLabel: @js($limits['effective_max_label']), existingAvatarUrl: @js($user->avatar_url) })"
           x-on:submit="submitForm($event, $refs.photo)">
         @csrf
         @method('patch')
@@ -45,7 +45,12 @@
                 <!-- Current Avatar or Initial -->
                 <div x-show="!photoPreview" class="relative shrink-0">
                     @if ($user->avatar_url)
-                        <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="h-16 w-16 rounded-full object-cover border-2 border-orange-200 shadow-xs">
+                        <button type="button"
+                                x-on:click="openPreviewModal()"
+                                title="Klik untuk melihat preview foto profil"
+                                class="group relative block rounded-full focus:outline-none focus:ring-2 focus:ring-[#FF5722]/40 cursor-pointer">
+                            <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="h-16 w-16 rounded-full object-cover border-2 border-orange-200 shadow-sm group-hover:brightness-95 transition">
+                        </button>
                     @else
                         <div class="h-16 w-16 rounded-full bg-orange-100 text-[#FF5722] font-poppins font-bold flex items-center justify-center text-lg border-2 border-orange-200">
                             {{ strtoupper(substr($user->name, 0, 2)) }}
@@ -53,30 +58,45 @@
                     @endif
                 </div>
 
-                <!-- Live Preview -->
+                <!-- Live Preview Avatar -->
                 <template x-if="photoPreview">
-                    <div class="relative shrink-0">
+                    <button type="button"
+                            x-on:click="openPreviewModal()"
+                            title="Klik untuk memperbesar preview foto"
+                            class="relative shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-[#FF5722]/40 cursor-pointer">
                         <img :src="photoPreview"
                              alt="Preview Foto Profil"
                              class="h-16 w-16 rounded-full object-cover border-2 border-[#FF5722] shadow-sm">
-                        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#FF5722] text-white text-[9px] font-bold leading-none shadow-xs">
+                        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#FF5722] text-white text-[9px] font-bold leading-none shadow-sm">
                             Baru
                         </span>
-                    </div>
+                    </button>
                 </template>
 
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                     <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"
                            x-ref="photo"
                            x-on:change="handleFileChange($event)" />
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" x-on:click="$refs.photo.click()" x-bind:disabled="isCompressing || isSubmitting" class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#16151A] hover:bg-slate-50 shadow-xs cursor-pointer transition disabled:opacity-60">
+                        <button type="button" x-on:click="$refs.photo.click()" x-bind:disabled="isCompressing || isSubmitting" class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-[#E5E7EB] rounded-xl text-xs font-semibold text-[#16151A] hover:bg-slate-50 shadow-sm cursor-pointer transition disabled:opacity-60">
                             <svg class="w-4 h-4 text-[#565A66]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
-                            <span x-text="isCompressing ? 'Mengompres foto...' : @js($user->avatar_url ? __('Ganti Foto') : __('Pilih Foto Profil'))"></span>
+                            <span x-text="isCompressing ? 'Mengompres foto...' : @js($user->avatar_url ? __('Ganti Foto') : __('Pilih Foto Profil'))">{{ $user->avatar_url ? __('Ganti Foto') : __('Pilih Foto Profil') }}</span>
+                        </button>
+
+                        <button type="button"
+                                x-show="previewModalSrc"
+                                x-cloak
+                                x-on:click="openPreviewModal()"
+                                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-gray-100 text-xs font-semibold text-[#16151A] cursor-pointer transition">
+                            <svg class="w-3.5 h-3.5 text-[#565A66]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <span>Lihat Preview</span>
                         </button>
 
                         <button type="button"
@@ -97,6 +117,48 @@
                     <p x-show="errorMessage" x-text="errorMessage" style="display: none;" class="text-[11px] font-semibold text-rose-600 mt-1"></p>
                 </div>
             </div>
+
+            <!-- Panel Preview Foto Baru -->
+            <div x-show="photoPreview" x-cloak class="mt-3 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-3 flex items-center gap-3.5">
+                <button type="button" x-on:click="openPreviewModal()" class="shrink-0 rounded-xl overflow-hidden border border-orange-200 bg-white cursor-pointer hover:opacity-95 transition">
+                    <img :src="photoPreview" alt="Preview Foto Baru" class="w-20 h-20 object-cover">
+                </button>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-[#16151A]">Preview Foto Profil Baru</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-50 text-[#FF5722] border border-orange-200">Siap Diunggah</span>
+                    </div>
+                    <p x-text="photoName || 'Foto terpilih'" class="text-xs text-[#565A66] truncate mt-0.5"></p>
+                    <p class="text-[11px] text-[#565A66] mt-1">Klik Simpan Perubahan untuk menerapkan foto profil baru ini.</p>
+                </div>
+            </div>
+
+            <!-- Modal Preview Foto Penuh -->
+            <div x-show="previewModalOpen"
+                 x-cloak
+                 x-on:keydown.escape.window="closePreviewModal()"
+                 class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-label="Preview Foto Profil">
+                <div x-on:click.outside="closePreviewModal()" class="relative w-full max-w-md rounded-2xl bg-white p-4 shadow-xl border border-[#E5E7EB]">
+                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB]">
+                        <div>
+                            <h3 class="text-sm font-bold text-[#16151A]">Preview Foto Profil</h3>
+                            <p class="text-[11px] text-[#565A66]" x-text="photoPreview ? 'Foto baru yang akan diunggah' : 'Foto profil saat ini'"></p>
+                        </div>
+                        <button type="button" x-on:click="closePreviewModal()" class="p-1.5 rounded-lg text-[#565A66] hover:text-[#16151A] hover:bg-gray-100 cursor-pointer transition" aria-label="Tutup preview">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="mt-3 flex items-center justify-center rounded-xl bg-[#F6F6F7] p-3">
+                        <img :src="previewModalSrc" alt="Preview Ukuran Penuh Foto Profil" class="max-h-[65vh] w-auto rounded-xl object-contain">
+                    </div>
+                </div>
+            </div>
+
             <x-input-error class="mt-2" :messages="$errors->get('avatar')" />
         </div>
 
@@ -141,20 +203,21 @@
 
         <div>
             <x-input-label for="phone" :value="__('Nomor Telepon / WhatsApp')" />
-            <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full" :value="old('phone', $user->phone)" placeholder="Contoh: 081234567890" autocomplete="tel" />
+            <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full" :value="old('phone', $user->phone)" placeholder="Contoh: 081234567890 atau 6281234567890" autocomplete="tel" />
+            <p class="text-[11px] text-[#565A66] mt-1">Nomor dengan awalan 0 atau 8 otomatis dinormalisasi menjadi format 628...</p>
             <x-input-error class="mt-2" :messages="$errors->get('phone')" />
         </div>
 
         @if ($user->role === 'member')
             <div>
                 <x-input-label for="address" :value="__('Alamat Domisili')" />
-                <textarea id="address" name="address" rows="3" class="mt-1 block w-full rounded-xl border-[#E5E7EB] bg-white text-[#16151A] text-sm focus:border-[#FF5722] focus:ring-[#FF5722] shadow-xs transition" placeholder="Masukkan alamat lengkap Anda">{{ old('address', $user->memberProfile?->address) }}</textarea>
+                <textarea id="address" name="address" rows="3" class="mt-1 block w-full rounded-xl border-[#E5E7EB] bg-white text-[#16151A] text-sm focus:border-[#FF5722] focus:ring-[#FF5722] shadow-sm transition" placeholder="Masukkan alamat lengkap Anda">{{ old('address', $user->memberProfile?->address) }}</textarea>
                 <x-input-error class="mt-2" :messages="$errors->get('address')" />
             </div>
 
             <div>
                 <x-input-label for="gender" :value="__('Jenis Kelamin')" />
-                <select id="gender" name="gender" class="mt-1 block w-full rounded-xl border-[#E5E7EB] bg-white text-[#16151A] text-sm focus:border-[#FF5722] focus:ring-[#FF5722] shadow-xs transition">
+                <select id="gender" name="gender" class="mt-1 block w-full rounded-xl border-[#E5E7EB] bg-white text-[#16151A] text-sm focus:border-[#FF5722] focus:ring-[#FF5722] shadow-sm transition">
                     <option value="">-- Pilih Jenis Kelamin --</option>
                     <option value="male" {{ old('gender', $user->memberProfile?->gender) === 'male' ? 'selected' : '' }}>Laki-laki</option>
                     <option value="female" {{ old('gender', $user->memberProfile?->gender) === 'female' ? 'selected' : '' }}>Perempuan</option>
@@ -186,14 +249,14 @@
 
             <div>
                 <x-input-label for="bio" :value="__('Bio Singkat')" />
-                <textarea id="bio" name="bio" rows="3" class="mt-1 block w-full rounded-xl border-[#E5E7EB] bg-white text-[#16151A] text-sm focus:border-[#FF5722] focus:ring-[#FF5722] shadow-xs transition" placeholder="Ceritakan latar belakang dan fokus latihan Anda">{{ old('bio', $user->trainerProfile?->bio) }}</textarea>
+                <textarea id="bio" name="bio" rows="3" class="mt-1 block w-full rounded-xl border-[#E5E7EB] bg-white text-[#16151A] text-sm focus:border-[#FF5722] focus:ring-[#FF5722] shadow-sm transition" placeholder="Ceritakan latar belakang dan fokus latihan Anda">{{ old('bio', $user->trainerProfile?->bio) }}</textarea>
                 <x-input-error class="mt-2" :messages="$errors->get('bio')" />
             </div>
         @endif
 
         <div class="flex items-center gap-4">
             <x-primary-button x-bind:disabled="isCompressing || isSubmitting">
-                <span x-text="isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'"></span>
+                <span x-text="isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'">Simpan Perubahan</span>
             </x-primary-button>
 
             @if (session('status') === 'profile-updated')

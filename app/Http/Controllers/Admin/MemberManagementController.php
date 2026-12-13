@@ -11,6 +11,7 @@ use App\Models\MembershipPackage;
 use App\Models\User;
 use App\Services\AdminActivityLogger;
 use App\Support\CsvExportHelper;
+use App\Support\PhoneNumberHelper;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -244,7 +245,7 @@ class MemberManagementController extends Controller
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
-                'phone' => $validated['phone'],
+                'phone' => PhoneNumberHelper::normalize($validated['phone']),
                 'password' => Hash::make('password123'),
                 'role' => 'member',
                 'status' => 'active',
@@ -315,7 +316,7 @@ class MemberManagementController extends Controller
             $member->update([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
-                'phone' => $validated['phone'],
+                'phone' => PhoneNumberHelper::normalize($validated['phone']),
                 'status' => $validated['status'],
             ]);
 
