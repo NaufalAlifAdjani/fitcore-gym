@@ -523,6 +523,90 @@
             background: #FAFAFB;
         }
 
+        tbody tr.expandable-row {
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        tbody tr.expandable-row:hover,
+        tbody tr.expandable-row.is-open {
+            background: #FFF7F4;
+        }
+
+        .row-caret {
+            display: inline-block;
+            width: 14px;
+            font-size: 11px;
+            color: var(--text-muted);
+            transition: transform 0.18s ease, color 0.15s ease;
+            margin-right: 4px;
+            user-select: none;
+        }
+
+        tbody tr.expandable-row.is-open .row-caret {
+            transform: rotate(90deg);
+            color: var(--accent);
+        }
+
+        tbody tr.detail-row {
+            display: none;
+            background: #FFF8F8;
+        }
+
+        tbody tr.detail-row:hover {
+            background: #FFF8F8;
+        }
+
+        tbody tr.detail-row.is-open {
+            display: table-row;
+        }
+
+        tbody tr.detail-row td {
+            padding: 12px 16px 16px;
+            background: #FFF8F8;
+            border-bottom: 1px solid #FEE2E2;
+        }
+
+        .detail-panel {
+            background: #FFF1F2;
+            border: 1px solid #FECDD3;
+            border-left: 3px solid #FB7185;
+            border-radius: 0 10px 10px 0;
+            padding: 12px 16px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px 18px;
+            margin-bottom: 10px;
+        }
+
+        .detail-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #9F1239;
+            margin-bottom: 3px;
+        }
+
+        .detail-val {
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .detail-list {
+            margin: 6px 0 0 18px;
+        }
+
+        .detail-list li {
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+
         code {
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 12px;
@@ -694,117 +778,6 @@
                 <div class="kpi-foot">
                     <span class="badge badge-pass">9 Closed</span>
                     <span class="badge badge-fail">1 Open</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Visual Charts Row -->
-        <section class="analytics-grid">
-            <div class="card">
-                <h2 class="card-title">Distribusi Kelulusan per Lapisan Pengujian</h2>
-                <p class="card-desc">Hasil eksekusi nyata pada suite E2E, White-Box PHPUnit, dan Laravel Feature Tests.</p>
-                <div class="donut-wrap">
-                    <div class="donut-box" aria-label="Rasio Kelulusan 96.5 Persen">
-                        <svg viewBox="0 0 120 120" width="148" height="148">
-                            <circle cx="60" cy="60" r="48" fill="none" stroke="#FFF1F2" stroke-width="14"></circle>
-                            <!-- Circumference = 2 * pi * 48 = 301.59; 96.47% = 290.95 -->
-                            <circle cx="60" cy="60" r="48" fill="none" stroke="#E11D48" stroke-width="14"
-                                stroke-dasharray="301.59 301.59" transform="rotate(-90 60 60)"></circle>
-                            <circle cx="60" cy="60" r="48" fill="none" stroke="#059669" stroke-width="14"
-                                stroke-dasharray="290.95 301.59" stroke-linecap="round" transform="rotate(-90 60 60)"></circle>
-                        </svg>
-                        <div class="donut-center">
-                            <strong>96,5%</strong>
-                            <span>Pass Rate</span>
-                        </div>
-                    </div>
-
-                    <div class="suite-bars">
-                        <div>
-                            <div class="suite-row-head">
-                                <span>Playwright E2E (9 Berkas, inc. Owner)</span>
-                                <span>22 / 23 PASS (95,7%)</span>
-                            </div>
-                            <div class="progress-track">
-                                <div class="progress-pass" style="width: 95.7%;"></div>
-                                <div class="progress-fail" style="width: 4.3%;"></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="suite-row-head">
-                                <span>White-Box Unit (`FitCoreRules`)</span>
-                                <span>9 / 9 PASS (100%)</span>
-                            </div>
-                            <div class="progress-track">
-                                <div class="progress-pass" style="width: 100%;"></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="suite-row-head">
-                                <span>Laravel Feature Tests (13 Berkas, inc. Owner 21/21)</span>
-                                <span>133 / 138 PASS (96,4%)</span>
-                            </div>
-                            <div class="progress-track">
-                                <div class="progress-pass" style="width: 96.4%;"></div>
-                                <div class="progress-fail" style="width: 3.6%;"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="callout callout-warn" style="margin-top: 18px;">
-                    <strong>*Catatan 6 Fail (1 E2E Regresi &amp; 5 Sandbox Feature):</strong>
-                    (1) Pada E2E terbaru, seluruh 4 tes Owner (<code>test_owner.py</code>) lulus <strong>4/4 PASS</strong>, namun 1 tes lama (<code>test_pembayaran.py</code> upload bukti bayar) gagal akibat temuan regresi <strong>BUG-11</strong> (<code>@js()</code> di dalam atribut <code>&lt;x-card x-data&gt;</code> pada <code>upload-proof-form.blade.php</code>).
-                    (2) 5 kegagalan <code>MembershipCheckoutTest</code> berasal dari isolasi temp path sandbox Windows pada <code>UploadedFile::fake()</code>.
-                </div>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">Sebaran 31 Skenario Pengujian per Modul</h2>
-                <p class="card-desc">Pemetaan cakupan fungsional FitCore dari Test Plan (<code>TP-*</code>) ke Test Scenario (<code>TS-*</code>) &amp; Test Case (<code>TC-*</code>).</p>
-                <div class="module-bars">
-                    <div class="module-item">
-                        <span class="module-name">PT (Personal Trainer)</span>
-                        <div class="module-track"><div class="module-fill" style="width: 100%;"></div></div>
-                        <span class="module-count">10 TS</span>
-                    </div>
-                    <div class="module-item">
-                        <span class="module-name">PAY (Pembayaran)</span>
-                        <div class="module-track"><div class="module-fill" style="width: 50%;"></div></div>
-                        <span class="module-count">5 TS</span>
-                    </div>
-                    <div class="module-item">
-                        <span class="module-name">MEM (Membership)</span>
-                        <div class="module-track"><div class="module-fill" style="width: 40%;"></div></div>
-                        <span class="module-count">4 TS</span>
-                    </div>
-                    <div class="module-item">
-                        <span class="module-name">ATT (Presensi QR)</span>
-                        <div class="module-track"><div class="module-fill" style="width: 40%;"></div></div>
-                        <span class="module-count">4 TS</span>
-                    </div>
-                    <div class="module-item">
-                        <span class="module-name">OWN (Role Owner)</span>
-                        <div class="module-track"><div class="module-fill" style="width: 40%;"></div></div>
-                        <span class="module-count">4 TS</span>
-                    </div>
-                    <div class="module-item">
-                        <span class="module-name">SEC (RBAC &amp; Guard)</span>
-                        <div class="module-track"><div class="module-fill" style="width: 20%;"></div></div>
-                        <span class="module-count">2 TS</span>
-                    </div>
-                    <div class="module-item">
-                        <span class="module-name">NOTIF (Email Queue)</span>
-                        <div class="module-track"><div class="module-fill" style="width: 20%;"></div></div>
-                        <span class="module-count">2 TS</span>
-                    </div>
-                </div>
-                <div class="type-chips">
-                    <span class="type-chip">Happy Path: 8 (25,8%)</span>
-                    <span class="type-chip">Negative: 7 (22,6%)</span>
-                    <span class="type-chip">State-based: 5 (16,1%)</span>
-                    <span class="type-chip">Dependency &amp; Risk: 4 (12,9%)</span>
-                    <span class="type-chip">Role-based: 4 (12,9%)</span>
-                    <span class="type-chip">Edge Condition: 3 (9,7%)</span>
                 </div>
             </div>
         </section>
@@ -1103,6 +1076,30 @@
             { id: "TR-03", cat: "Project Risk", level: "MEDIUM", desc: "Keterbatasan waktu pengujian menjelang checkpoint evaluasi teknis.", mit: "Risk-Based Testing: prioritaskan 100% test case prioritas HIGH lebih dulu.", ref: "Semua" }
         ];
 
+        function escHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        const featureDetailsMap = {
+            "Auth/AuthenticationTest.php": "Menguji login multi-peran (Member, Trainer, Admin, Owner), redirect pasca-login, pemblokiran Admin di portal publik /login, validasi kredensial salah, dan proses logout.",
+            "RolePermissionMiddlewareTest.php": "Menguji middleware RBAC lintas peran dan proteksi HTTP 403 Forbidden saat mengakses rute terlarang.",
+            "CheckInTest.php": "Menguji pemindaian QR Code & input manual di /admin/checkin, validasi membership aktif/expired, penolakan token terpakai/kedaluwarsa, serta cooldown < 10 menit.",
+            "PtSessionCancelTest.php": "Menguji pembatalan sesi PT oleh member beserta pengembalian kuota sesi aktif dan penolakan saat melewati batas waktu.",
+            "Admin/PtPackageManagementTest.php": "Menguji CRUD paket sesi Personal Trainer oleh Admin/Owner beserta pengubahan status aktif/nonaktif paket.",
+            "Admin/PaymentVerificationControllerTest.php": "Menguji daftar pembayaran pending/verified, persetujuan (approve) dengan aktivasi membership/kuota PT, penolakan (reject) beserta alasan, dan pencegahan double approval.",
+            "Member/TransactionHistoryTest.php": "Menguji daftar riwayat transaksi member, filter status/pencarian, serta proteksi Anti-IDOR pada unduhan invoice PDF/halaman invoice.",
+            "PtSessionBookingTest.php": "Menguji validasi ketersediaan shift pelatih, batas H-24 jam, kuota sesi, batas maksimal 3 sesi aktif, dan locking bentrok jadwal (lockForUpdate).",
+            "Member/MembershipCheckoutTest.php": "10 tes checkout & validasi aturan paket lulus penuh; 5 tes UploadedFile::fake() gagal hanya karena isolasi temp path sandbox Windows pada Intervention Image (alur nyata teruji via Playwright).",
+            "OwnerAndAdminAccessTest.php": "Menguji login Owner ke /admin/dashboard, login Admin ke /admin/checkin, penolakan admin nonaktif, pemblokiran portal member, larangan Admin biasa ke rute Owner, dan CRUD Manajemen Akun Admin.",
+            "AdminActivityLogTest.php": "Menguji pembatasan akses Log Aktivitas & Shift Jaga Admin hanya untuk Owner serta pencatatan login, walk-in, check-in, dan ekspor CSV.",
+            "Admin/AdminDashboardTest.php": "Menguji akses Dashboard Performa Gym oleh Owner, perhitungan pendapatan Membership/PT/Walk-In, filter periode tanggal, dan data grafik.",
+            "Admin/AdminDashboardExportTest.php": "Menguji ekspor laporan Dashboard Owner ke format CSV beserta ringkasan dan daftar transaksi terverifikasi."
+        };
+
         function renderTestPlan() {
             const q = document.getElementById("plan-search").value.trim().toLowerCase();
             const mod = document.getElementById("plan-module").value;
@@ -1113,27 +1110,88 @@
             });
 
             document.getElementById("plan-count").textContent = `Menampilkan ${filtered.length} dari ${testPlanItems.length} item Test Plan`;
-            document.getElementById("testplan-tbody").innerHTML = filtered.map(p => `
-                <tr>
-                    <td><code>${p.id}</code></td>
-                    <td><code>${p.wbs}</code></td>
-                    <td><span class="badge badge-accent">${p.mod}</span></td>
-                    <td>${p.desc}</td>
-                    <td><small><code>${p.ts}</code></small></td>
-                    <td><span class="badge badge-pass">&#10003; ${p.status}</span></td>
-                </tr>
-            `).join("");
+            document.getElementById("testplan-tbody").innerHTML = filtered.map(p => {
+                const linkedTsIds = p.ts.split(",").map(x => x.trim()).filter(Boolean);
+                const linkedScenarios = scenarios.filter(s => linkedTsIds.includes(s.id));
+                const linkedRisks = riskItems.filter(r => linkedTsIds.some(tsId => r.ref.includes(tsId)));
+
+                const scenarioHtml = linkedScenarios.length
+                    ? `<ul class="detail-list">${linkedScenarios.map(s => {
+                        const bClass = s.status === "PASS" ? "badge-pass" : "badge-fail";
+                        return `<li><code>${escHtml(s.id)}</code> (${escHtml(s.tc)}) &mdash; ${escHtml(s.desc)} <span class="badge ${bClass}">${escHtml(s.status)}</span><br><small style="color:var(--text-muted)">Bukti: ${escHtml(s.proof)}</small></li>`;
+                    }).join("")}</ul>`
+                    : `<div class="detail-val">Belum ada skenario terhubung.</div>`;
+
+                const riskHtml = linkedRisks.length
+                    ? `<div style="margin-top:10px;"><div class="detail-label">Risiko Terkait</div><ul class="detail-list">${linkedRisks.map(r => `<li><code>${escHtml(r.id)}</code> [${escHtml(r.level)}] &mdash; ${escHtml(r.desc)}<br><small>Mitigasi: ${escHtml(r.mit)}</small></li>`).join("")}</ul></div>`
+                    : "";
+
+                return `
+                    <tr class="expandable-row" tabindex="0" aria-expanded="false">
+                        <td><span class="row-caret">&#9654;</span><code>${escHtml(p.id)}</code></td>
+                        <td><code>${escHtml(p.wbs)}</code></td>
+                        <td><span class="badge badge-accent">${escHtml(p.mod)}</span></td>
+                        <td>${escHtml(p.desc)}</td>
+                        <td><small><code>${escHtml(p.ts)}</code></small></td>
+                        <td><span class="badge badge-pass">&#10003; ${escHtml(p.status)}</span></td>
+                    </tr>
+                    <tr class="detail-row">
+                        <td colspan="6">
+                            <div class="detail-panel">
+                                <div class="detail-grid">
+                                    <div>
+                                        <div class="detail-label">Objek Uji &amp; WBS</div>
+                                        <div class="detail-val"><code>${escHtml(p.id)}</code> (WBS <code>${escHtml(p.wbs)}</code>) &mdash; Modul <strong>${escHtml(p.mod)}</strong></div>
+                                    </div>
+                                    <div>
+                                        <div class="detail-label">Jumlah Skenario &amp; Status</div>
+                                        <div class="detail-val">${linkedScenarios.length} skenario terpetakan (${linkedScenarios.filter(s => s.status === "PASS").length} PASS / ${linkedScenarios.filter(s => s.status !== "PASS").length} FAIL)</div>
+                                    </div>
+                                </div>
+                                <div class="detail-label">Bukti Skenario &amp; Pengujian Terkait</div>
+                                ${scenarioHtml}
+                                ${riskHtml}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
 
             document.getElementById("risk-tbody").innerHTML = riskItems.map(r => {
                 const lvlClass = r.level === "CRITICAL" ? "badge-fail" : (r.level === "HIGH" ? "badge-warn" : "badge-neutral");
+                const relatedScenarios = r.ref === "Semua"
+                    ? []
+                    : scenarios.filter(s => r.ref.includes(s.id));
+                const refHtml = relatedScenarios.length
+                    ? `<ul class="detail-list">${relatedScenarios.map(s => `<li><code>${escHtml(s.id)}</code> &mdash; ${escHtml(s.desc)} (Bukti: <em>${escHtml(s.proof)}</em>)</li>`).join("")}</ul>`
+                    : `<div class="detail-val">Berlaku lintas seluruh suite (${escHtml(r.ref)}).</div>`;
+
                 return `
-                    <tr>
-                        <td><code>${r.id}</code></td>
-                        <td><span class="badge badge-info">${r.cat}</span></td>
-                        <td><span class="badge ${lvlClass}">${r.level}</span></td>
-                        <td>${r.desc}</td>
-                        <td>${r.mit}</td>
-                        <td><code>${r.ref}</code></td>
+                    <tr class="expandable-row" tabindex="0" aria-expanded="false">
+                        <td><span class="row-caret">&#9654;</span><code>${escHtml(r.id)}</code></td>
+                        <td><span class="badge badge-info">${escHtml(r.cat)}</span></td>
+                        <td><span class="badge ${lvlClass}">${escHtml(r.level)}</span></td>
+                        <td>${escHtml(r.desc)}</td>
+                        <td>${escHtml(r.mit)}</td>
+                        <td><code>${escHtml(r.ref)}</code></td>
+                    </tr>
+                    <tr class="detail-row">
+                        <td colspan="6">
+                            <div class="detail-panel">
+                                <div class="detail-grid">
+                                    <div>
+                                        <div class="detail-label">Detail Risiko (${escHtml(r.id)})</div>
+                                        <div class="detail-val">${escHtml(r.desc)}</div>
+                                    </div>
+                                    <div>
+                                        <div class="detail-label">Rencana Mitigasi</div>
+                                        <div class="detail-val">${escHtml(r.mit)}</div>
+                                    </div>
+                                </div>
+                                <div class="detail-label">Bukti Pengujian Terhubung</div>
+                                ${refHtml}
+                            </div>
+                        </td>
                     </tr>
                 `;
             }).join("");
@@ -1257,14 +1315,41 @@
                 const stBadge = s.status === "PASS"
                     ? `<span class="badge badge-pass">&#10003; PASS</span>`
                     : `<span class="badge badge-fail">&#10007; FAIL</span>`;
+                const tcTokens = s.tc.split(",").map(x => x.trim()).filter(Boolean);
+                const linkedE2e = e2eTests.filter(t => t.ref.includes(s.id) || tcTokens.some(tc => t.ref.includes(tc)));
+                const e2eHtml = linkedE2e.length
+                    ? `<ul class="detail-list">${linkedE2e.map(t => {
+                        const bClass = t.status === "PASS" ? "badge-pass" : "badge-fail";
+                        return `<li><code>${escHtml(t.file)}::${escHtml(t.fn)}</code> <span class="badge ${bClass}">${escHtml(t.status)}</span><br><small>${escHtml(t.detail)}</small></li>`;
+                    }).join("")}</ul>`
+                    : `<div class="detail-val">Verifikasi tercatat pada suite PHPUnit / pemeriksaan manual sesuai bukti di atas.</div>`;
+
                 return `
-                    <tr>
-                        <td><code>${s.id}</code></td>
-                        <td><span class="badge badge-accent">${s.mod}</span><br><small style="color:var(--text-secondary)">${s.ref}</small></td>
-                        <td>${s.desc}</td>
-                        <td><span class="badge badge-neutral">${s.type}</span><br><small style="color:var(--text-secondary)">Prio: ${s.prio}</small></td>
-                        <td><strong>${s.tc}</strong><br><small style="color:var(--text-secondary)">${s.proof}</small></td>
+                    <tr class="expandable-row" tabindex="0" aria-expanded="false">
+                        <td><span class="row-caret">&#9654;</span><code>${escHtml(s.id)}</code></td>
+                        <td><span class="badge badge-accent">${escHtml(s.mod)}</span><br><small style="color:var(--text-secondary)">${escHtml(s.ref)}</small></td>
+                        <td>${escHtml(s.desc)}</td>
+                        <td><span class="badge badge-neutral">${escHtml(s.type)}</span><br><small style="color:var(--text-secondary)">Prio: ${escHtml(s.prio)}</small></td>
+                        <td><strong>${escHtml(s.tc)}</strong><br><small style="color:var(--text-secondary)">${escHtml(s.proof)}</small></td>
                         <td>${stBadge}</td>
+                    </tr>
+                    <tr class="detail-row">
+                        <td colspan="6">
+                            <div class="detail-panel">
+                                <div class="detail-grid">
+                                    <div>
+                                        <div class="detail-label">Test Case &amp; Referensi</div>
+                                        <div class="detail-val"><strong>${escHtml(s.tc)}</strong> &middot; Ref: <code>${escHtml(s.ref)}</code> &middot; Tipe: ${escHtml(s.type)} (${escHtml(s.prio)})</div>
+                                    </div>
+                                    <div>
+                                        <div class="detail-label">Sumber Bukti Pengujian</div>
+                                        <div class="detail-val">${escHtml(s.proof)}</div>
+                                    </div>
+                                </div>
+                                <div class="detail-label">Rincian Bukti Otomatis (Playwright E2E / Suite Terkait)</div>
+                                ${e2eHtml}
+                            </div>
+                        </td>
                     </tr>
                 `;
             }).join("");
@@ -1285,12 +1370,30 @@
                     ? `<span class="badge badge-pass">&#10003; PASS</span>`
                     : `<span class="badge badge-fail">&#10007; FAIL</span>`;
                 return `
-                    <tr>
-                        <td><code>${t.file}</code></td>
-                        <td><code>${t.fn}</code></td>
-                        <td>${t.ref}</td>
-                        <td>${t.detail}</td>
+                    <tr class="expandable-row" tabindex="0" aria-expanded="false">
+                        <td><span class="row-caret">&#9654;</span><code>${escHtml(t.file)}</code></td>
+                        <td><code>${escHtml(t.fn)}</code></td>
+                        <td>${escHtml(t.ref)}</td>
+                        <td>${escHtml(t.detail)}</td>
                         <td>${stBadge}</td>
+                    </tr>
+                    <tr class="detail-row">
+                        <td colspan="5">
+                            <div class="detail-panel">
+                                <div class="detail-grid">
+                                    <div>
+                                        <div class="detail-label">Berkas &amp; Target Browser</div>
+                                        <div class="detail-val"><code>tests/e2e/${escHtml(t.file)}</code> (Chromium &middot; <code>http://127.0.0.1:8095</code>)</div>
+                                    </div>
+                                    <div>
+                                        <div class="detail-label">Perintah Reproduksi</div>
+                                        <div class="detail-val"><code>pytest tests/e2e/${escHtml(t.file)} -k ${escHtml(t.fn)} -v</code></div>
+                                    </div>
+                                </div>
+                                <div class="detail-label">Bukti Verifikasi &amp; Hasil Eksekusi</div>
+                                <div class="detail-val">${escHtml(t.detail)} &mdash; Status: <strong>${escHtml(t.status)}</strong></div>
+                            </div>
+                        </td>
                     </tr>
                 `;
             }).join("");
@@ -1301,9 +1404,10 @@
                 const badge = f.fail === 0
                     ? `<span class="badge badge-pass">&#10003; PASS (${f.pass}/${f.total})</span>`
                     : `<span class="badge badge-warn">${f.pass}/${f.total} PASS (${f.fail} Sandbox Fail)</span>`;
+                const desc = featureDetailsMap[f.file] || "Menguji fitur Laravel pada environment SQLite :memory:.";
                 return `
-                    <tr>
-                        <td><code>${f.file}</code></td>
+                    <tr class="expandable-row" tabindex="0" aria-expanded="false">
+                        <td><span class="row-caret">&#9654;</span><code>${escHtml(f.file)}</code></td>
                         <td>${f.total}</td>
                         <td><strong style="color:var(--emerald)">${f.pass}</strong></td>
                         <td><strong style="color:${f.fail ? 'var(--rose)' : 'var(--text-muted)'}">${f.fail}</strong></td>
@@ -1311,18 +1415,54 @@
                         <td>${(f.ms / 1000).toFixed(2)}s</td>
                         <td>${badge}</td>
                     </tr>
+                    <tr class="detail-row">
+                        <td colspan="7">
+                            <div class="detail-panel">
+                                <div class="detail-grid">
+                                    <div>
+                                        <div class="detail-label">Perintah Eksekusi PHPUnit</div>
+                                        <div class="detail-val"><code>php artisan test tests/Feature/${escHtml(f.file)}</code></div>
+                                    </div>
+                                    <div>
+                                        <div class="detail-label">Ringkasan Hasil</div>
+                                        <div class="detail-val">${f.pass} lulus, ${f.fail} gagal dari ${f.total} tes &middot; ${f.assertions} assertions &middot; ${f.ms} ms</div>
+                                    </div>
+                                </div>
+                                <div class="detail-label">Bukti Cakupan Pengujian</div>
+                                <div class="detail-val">${escHtml(desc)}</div>
+                            </div>
+                        </td>
+                    </tr>
                 `;
             }).join("");
         }
 
         function renderWhitebox() {
             document.getElementById("whitebox-tbody").innerHTML = whiteboxTests.map(w => `
-                <tr>
-                    <td><strong>${w.id}</strong></td>
-                    <td><code>${w.fn}</code></td>
-                    <td><code>FitCoreRules::${w.target}</code></td>
-                    <td>${w.cond}</td>
-                    <td><span class="badge badge-pass">&#10003; ${w.status}</span></td>
+                <tr class="expandable-row" tabindex="0" aria-expanded="false">
+                    <td><span class="row-caret">&#9654;</span><strong>${escHtml(w.id)}</strong></td>
+                    <td><code>${escHtml(w.fn)}</code></td>
+                    <td><code>FitCoreRules::${escHtml(w.target)}</code></td>
+                    <td>${escHtml(w.cond)}</td>
+                    <td><span class="badge badge-pass">&#10003; ${escHtml(w.status)}</span></td>
+                </tr>
+                <tr class="detail-row">
+                    <td colspan="5">
+                        <div class="detail-panel">
+                            <div class="detail-grid">
+                                <div>
+                                    <div class="detail-label">Kelas &amp; Method Target</div>
+                                    <div class="detail-val"><code>App\\Support\\FitCoreRules::${escHtml(w.target)}()</code></div>
+                                </div>
+                                <div>
+                                    <div class="detail-label">Perintah Eksekusi PHPUnit</div>
+                                    <div class="detail-val"><code>php artisan test tests/Unit/FitCoreBusinessRulesTest.php --filter=${escHtml(w.fn)}</code></div>
+                                </div>
+                            </div>
+                            <div class="detail-label">Bukti Kondisi &amp; Cabang Logika</div>
+                            <div class="detail-val">${escHtml(w.cond)} &mdash; Status: <strong>${escHtml(w.status)}</strong></div>
+                        </div>
+                    </td>
                 </tr>
             `).join("");
         }
@@ -1336,17 +1476,58 @@
                         ? `<span class="badge badge-fail">&#10007; OPEN</span>`
                         : `<span class="badge badge-info">MITIGATED (ENV)</span>`);
                 return `
-                    <tr>
-                        <td><code>${b.id}</code></td>
-                        <td><strong>${b.title}</strong></td>
-                        <td><small>${b.mod}</small></td>
-                        <td><span class="badge ${sevClass}">${b.sev}</span></td>
-                        <td>${b.fix}</td>
+                    <tr class="expandable-row" tabindex="0" aria-expanded="false">
+                        <td><span class="row-caret">&#9654;</span><code>${escHtml(b.id)}</code></td>
+                        <td><strong>${escHtml(b.title)}</strong></td>
+                        <td><small>${escHtml(b.mod)}</small></td>
+                        <td><span class="badge ${sevClass}">${escHtml(b.sev)}</span></td>
+                        <td>${escHtml(b.fix)}</td>
                         <td>${stBadge}</td>
+                    </tr>
+                    <tr class="detail-row">
+                        <td colspan="6">
+                            <div class="detail-panel">
+                                <div class="detail-grid">
+                                    <div>
+                                        <div class="detail-label">Lokasi Modul / Berkas</div>
+                                        <div class="detail-val"><code>${escHtml(b.mod)}</code></div>
+                                    </div>
+                                    <div>
+                                        <div class="detail-label">Severity &amp; Status Akhir</div>
+                                        <div class="detail-val">${escHtml(b.sev)} &middot; ${escHtml(b.status)}</div>
+                                    </div>
+                                </div>
+                                <div class="detail-label">Detail Temuan &amp; Bukti Tindak Lanjut</div>
+                                <div class="detail-val"><strong>${escHtml(b.title)}:</strong> ${escHtml(b.fix)}</div>
+                            </div>
+                        </td>
                     </tr>
                 `;
             }).join("");
         }
+
+        function toggleDetailRow(row) {
+            const detail = row.nextElementSibling;
+            if (!detail || !detail.classList.contains("detail-row")) return;
+            const willOpen = !row.classList.contains("is-open");
+            row.classList.toggle("is-open", willOpen);
+            row.setAttribute("aria-expanded", willOpen ? "true" : "false");
+            detail.classList.toggle("is-open", willOpen);
+        }
+
+        document.addEventListener("click", (e) => {
+            if (e.target.closest("a, button, input, select")) return;
+            const row = e.target.closest("tr.expandable-row");
+            if (row) toggleDetailRow(row);
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            const row = e.target.closest("tr.expandable-row");
+            if (!row) return;
+            e.preventDefault();
+            toggleDetailRow(row);
+        });
 
         // Tab Switching
         document.querySelectorAll(".tab-btn").forEach(btn => {
