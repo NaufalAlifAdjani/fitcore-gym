@@ -46,7 +46,7 @@ class NewSessionRequestedNotification extends Notification implements ShouldQueu
             ->line("Member **{$memberName}** telah mengajukan jadwal sesi latihan Personal Trainer baru.")
             ->line("**Tanggal:** {$sessionDate}")
             ->line("**Waktu:** {$timeRange}")
-            ->action('Periksa Jadwal Sesi', route('trainer.sessions.index', ['status' => 'pending']))
+            ->action('Periksa Jadwal Sesi', route('trainer.sessions.index', ['m' => 'tasks', 'status' => 'pending']))
             ->line('Silakan lakukan konfirmasi pada portal trainer untuk menyetujui sesi latihan.');
     }
 
@@ -64,7 +64,7 @@ class NewSessionRequestedNotification extends Notification implements ShouldQueu
             ->icon('/images/logo/logo-icon.png')
             ->body("Member {$memberName} mengajukan sesi latihan pada {$sessionDate} ({$startTime} WIB).")
             ->action('Periksa Jadwal', 'view_schedule')
-            ->data(['url' => route('trainer.sessions.index', ['status' => 'pending'])]);
+            ->data(['url' => route('trainer.sessions.index', ['m' => 'tasks', 'status' => 'pending'])]);
     }
 
     /**
@@ -99,7 +99,7 @@ class NewSessionRequestedNotification extends Notification implements ShouldQueu
             'time_range' => $timeRange,
             'title' => 'Pengajuan Sesi Baru',
             'message' => "Member {$memberName} telah mengajukan jadwal sesi PT pada {$sessionDate} ({$timeRange}).",
-            'url' => route('trainer.sessions.index', ['status' => 'pending']),
+            'url' => route('trainer.sessions.index', ['m' => 'tasks', 'status' => 'pending']),
         ];
     }
 }

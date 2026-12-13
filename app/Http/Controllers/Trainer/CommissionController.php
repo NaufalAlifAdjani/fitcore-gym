@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Trainer;
 use App\Enums\PtSessionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\PtSession;
+use App\Services\PtSessionService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,11 +18,17 @@ class CommissionController extends Controller
     public function index(Request $request): View
     {
         $trainer = $request->user();
+        app(PtSessionService::class)->completePastConfirmedSessions($trainer->id);
+
         $trainerProfile = $trainer->trainerProfile;
 
-        $selectedMonth = $request->input('month', Carbon::now()->format('Y-m'));
-        $startOfMonth = Carbon::parse($selectedMonth.'-01')->startOfMonth()->toDateString();
-        $endOfMonth = Carbon::parse($selectedMonth.'-01')->endOfMonth()->toDateString();
+        $rawMonth = (string) $request->input('month', Carbon::now('Asia/Jakarta')->format('Y-m'));
+        $selectedMonth = preg_match('/^\d{4}-\d{2}$/', $rawMonth)
+            ? $rawMonth
+            : Carbon::now('Asia/Jakarta')->format('Y-m');
+        $monthAnchor = Carbon::createFromFormat('Y-m-d', $selectedMonth.'-01', 'Asia/Jakarta');
+        $startOfMonth = $monthAnchor->copy()->startOfMonth()->toDateString();
+        $endOfMonth = $monthAnchor->copy()->endOfMonth()->toDateString();
 
         $defaultRate = (int) config('pt_booking.default_commission_rate', 60000);
         $currentRate = $trainerProfile?->commission_rate ?? $defaultRate;

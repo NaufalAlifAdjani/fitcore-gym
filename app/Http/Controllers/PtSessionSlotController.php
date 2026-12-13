@@ -29,7 +29,7 @@ class PtSessionSlotController extends Controller
         ]);
 
         $trainer = User::findOrFail($validated['trainer_id']);
-        $date = isset($validated['date']) ? Carbon::parse($validated['date']) : now();
+        $date = isset($validated['date']) ? Carbon::parse($validated['date']) : now('Asia/Jakarta');
         $ignoreSession = isset($validated['ignore_session_id']) ? PtSession::find($validated['ignore_session_id']) : null;
 
         // Untuk member yang sudah memiliki PT terkunci, paksa gunakan PT terkunci
@@ -76,7 +76,7 @@ class PtSessionSlotController extends Controller
             }
         }
 
-        $startDate = isset($validated['start_date']) ? Carbon::parse($validated['start_date']) : now();
+        $startDate = isset($validated['start_date']) ? Carbon::parse($validated['start_date']) : now('Asia/Jakarta');
         $days = (int) ($validated['days'] ?? 7);
 
         $daysList = $this->ptSessionService->getDateAvailability($trainer, $startDate, $days);
@@ -95,7 +95,7 @@ class PtSessionSlotController extends Controller
             'date' => ['nullable', 'date'],
         ]);
 
-        $date = isset($validated['date']) ? Carbon::parse($validated['date']) : now()->addDay();
+        $date = isset($validated['date']) ? Carbon::parse($validated['date']) : now('Asia/Jakarta')->addDay();
         $trainers = $this->ptSessionService->getTrainersAvailabilityOnDate($date);
 
         return response()->json([

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class RedirectUrlHelper
@@ -90,5 +91,89 @@ class RedirectUrlHelper
         }
 
         return $candidate;
+    }
+
+    /**
+     * Resolve a safe home URL according to the authenticated user's role and desktop/mobile context.
+     */
+    public static function resolveRoleFallbackUrl(?User $user, Request $request): string
+    {
+        $userAgent = (string) ($request->userAgent() ?? '');
+        $isPhone = (bool) preg_match('/(iphone|ipod|android.*mobile|mobile|blackberry|bb10|iemobile|opera mini)/i', $userAgent);
+        $isTablet = (bool) preg_match('/(ipad|tablet|(android(?!.*mobile))|silk|playbook)/i', $userAgent);
+        $isMobile = $request->is('m') || $request->is('m/*') || ($isPhone && ! $isTablet);
+
+        try {
+            if ($user !== null) {
+                return match ($user->role) {
+                    'owner' => route('admin.dashboard'),
+                    'admin' => route('admin.checkin.index'),
+                    'trainer' => $isMobile ? route('mobile.trainer.dashboard') : route('trainer.sessions.index'),
+                    'member' => $isMobile ? route('mobile.member.dashboard') : route('member.dashboard'),
+                    default => $isMobile ? route('mobile.landing.index') : route('landing.index'),
+                };
+            }
+
+            return $isMobile ? route('mobile.landing.index') : route('landing.index');
+        } catch (\Throwable) {
+            return $isMobile ? '/m' : '/';
+        }
+    }
+
+    /**
+     * Resolve a safe internal previous URL that prevents open redirects and redirect loops.
+     */
+    public static function resolveSafePreviousUrl(Request $request, string $fallbackUrl): string
+    {
+        $candidates = [];
+
+        $referer = $request->headers->get('referer');
+        if (is_string($referer) && trim($referer) !== '') {
+            $candidates[] = $referer;
+        }
+
+        try {
+            $previous = url()->previous();
+            if (is_string($previous) && trim($previous) !== '') {
+                $candidates[] = $previous;
+            }
+        } catch (\Throwable) {
+            // Ignore URL generator errors during fallback
+        }
+
+        $currentPath = '/'.ltrim($request->path(), '/');
+        $currentQuery = (string) ($request->getQueryString() ?? '');
+        $disallowedPaths = ['/logout', '/admin/logout', '/up'];
+
+        foreach ($candidates as $rawCandidate) {
+            $sanitized = self::sanitizeIntended($rawCandidate, $request);
+            if ($sanitized === null) {
+                continue;
+            }
+
+            $parts = parse_url($sanitized);
+            if ($parts === false) {
+                continue;
+            }
+
+            $candidatePath = '/'.ltrim((string) ($parts['path'] ?? '/'), '/');
+            $candidateQuery = (string) ($parts['query'] ?? '');
+
+            if (in_array(strtolower($candidatePath), $disallowedPaths, true)) {
+                continue;
+            }
+
+            if ($candidatePath === $currentPath && $candidateQuery === $currentQuery) {
+                continue;
+            }
+
+            if ($request->isMethod('GET') && $candidatePath === $currentPath) {
+                continue;
+            }
+
+            return $sanitized;
+        }
+
+        return $fallbackUrl;
     }
 }

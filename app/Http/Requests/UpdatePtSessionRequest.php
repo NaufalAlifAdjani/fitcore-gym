@@ -16,6 +16,8 @@ class UpdatePtSessionRequest extends FormRequest
         return [
             'session_date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'regex:/^([01]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/'],
+            'redirect_to' => ['nullable', 'string', 'in:mobile,web'],
+            'from_mobile' => ['nullable'],
         ];
     }
 

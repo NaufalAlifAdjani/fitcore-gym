@@ -14,7 +14,7 @@
         <!-- Google Fonts: Poppins (Headings) & Inter (Body) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
         <!-- Scripts & Styles -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -36,6 +36,7 @@
         $isTrainer = request()->routeIs('trainer.*') || (auth()->check() && auth()->user()->role === 'trainer' && !request()->routeIs('pt-sessions.*'));
     @endphp
     <body class="bg-[#F6F6F7] text-[#16151A] antialiased min-h-screen selection:bg-[#FF5722] selection:text-white flex flex-col font-sans">
+        <x-skeleton.top-bar />
         <div
             x-data="{ sidebarOpen: false, profileOpen: false, showLogoutModal: false }"
             x-on:keydown.escape.window="showLogoutModal = false"
@@ -45,12 +46,17 @@
                 <x-admin-navigation />
 
                 <main class="min-h-screen pt-16 lg:pl-72 flex-1">
-                    @isset($header)
-                        <header class="bg-white px-4 py-5 shadow-sm sm:px-6 lg:px-8">
-                            {{ $header }}
-                        </header>
-                    @endisset
-                    {{ $slot }}
+                    <div id="fc-page-slot">
+                        @isset($header)
+                            <header class="bg-white px-4 py-5 shadow-sm sm:px-6 lg:px-8">
+                                {{ $header }}
+                            </header>
+                        @endisset
+                        {{ $slot }}
+                    </div>
+                    <div id="fc-page-skeleton" class="hidden">
+                        <x-skeleton.page-shell layout="admin" />
+                    </div>
                 </main>
             @elseif($isTrainer)
                 <!-- Top Navbar for Trainer Portal -->
@@ -72,16 +78,11 @@
                          x-transition:leave="transition-opacity ease-linear duration-300"
                          x-transition:leave-start="opacity-100"
                          x-transition:leave-end="opacity-0">
-                        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs" @click="sidebarOpen = false"></div>
+                        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" @click="sidebarOpen = false"></div>
                         <div class="relative flex flex-col w-full max-w-xs h-full bg-white shadow-2xl z-10">
                             <div class="flex items-center justify-between p-4 border-b border-[#E5E7EB]">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#FF5722] to-[#FFB703] flex items-center justify-center text-white font-black text-sm shadow-md shadow-[#FF5722]/20">
-                                        F
-                                    </div>
-                                    <span class="text-lg font-black tracking-tight text-[#16151A] font-heading uppercase">
-                                        FITCORE<span class="text-[#FF5722]">.</span>
-                                    </span>
+                                    <img src="{{ asset('images/logo/logo.png') }}" alt="FitCore" class="h-7 w-auto object-contain">
                                 </div>
                                 <button @click="sidebarOpen = false" class="text-[#565A66] hover:text-[#16151A] p-2 rounded-xl">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -96,7 +97,12 @@
                     <!-- Main Content Area & Footer -->
                     <div class="flex-1 min-w-0 flex flex-col">
                         <main class="flex-1">
-                            {{ $slot }}
+                            <div id="fc-page-slot">
+                                {{ $slot }}
+                            </div>
+                            <div id="fc-page-skeleton" class="hidden px-6 py-8 sm:px-10 max-w-7xl w-full mx-auto">
+                                <x-skeleton.page-shell layout="trainer" />
+                            </div>
                         </main>
 
                         <!-- Trainer Footer -->
@@ -105,8 +111,8 @@
                                 <p>© {{ date('Y') }} FitCore Athletic Gym Indonesia. Seluruh Hak Cipta Dilindungi.</p>
                                 <div class="flex items-center gap-6">
                                     <span class="text-gray-400">Personal Trainer Portal</span>
-                                    <a href="#" class="hover:text-[#FF5722] transition">SOP Pelatih</a>
-                                    <a href="#" class="hover:text-[#FF5722] transition">Bantuan</a>
+                                    <a href="{{ route('trainer.dashboard') }}" class="hover:text-[#FF5722] transition">Dashboard</a>
+                                    <a href="{{ route('trainer.sessions.index') }}" class="hover:text-[#FF5722] transition">Jadwal Sesi</a>
                                 </div>
                             </div>
                         </footer>
@@ -127,20 +133,16 @@
 
                 <!-- Page Content -->
                 <main class="flex-1">
-                    {{ $slot }}
+                    <div id="fc-page-slot">
+                        {{ $slot }}
+                    </div>
+                    <div id="fc-page-skeleton" class="hidden">
+                        <x-skeleton.page-shell layout="member" />
+                    </div>
                 </main>
 
                 <!-- Member Footer -->
-                <footer class="mt-auto border-t border-[#E5E7EB] bg-white py-6 px-4 sm:px-6 lg:px-8">
-                    <div class="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#565A66]">
-                        <p>© {{ date('Y') }} FitCore Athletic Gym Indonesia. Seluruh Hak Cipta Dilindungi.</p>
-                        <div class="flex items-center gap-6">
-                            <a href="#" class="hover:text-[#FF5722] transition">Syarat &amp; Ketentuan</a>
-                            <a href="#" class="hover:text-[#FF5722] transition">Kebijakan Privasi</a>
-                            <a href="#" class="hover:text-[#FF5722] transition">Bantuan</a>
-                        </div>
-                    </div>
-                </footer>
+                <x-member-footer />
             @endif
 
             <!-- Modal Konfirmasi Logout -->

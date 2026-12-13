@@ -16,7 +16,7 @@
 
             <!-- Header Section -->
             <div class="mb-10">
-                <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#16151A] tracking-tight">
+                <h1 class="font-poppins text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#16151A] tracking-tight">
                     Rincian Pesanan &amp; Pembayaran
                 </h1>
                 <p class="mt-2 text-xs sm:text-sm text-[#565A66] leading-relaxed font-medium">

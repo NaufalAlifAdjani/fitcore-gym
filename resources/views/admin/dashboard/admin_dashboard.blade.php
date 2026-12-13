@@ -8,7 +8,7 @@
                         Dashboard Performa Gym
                     </h1>
                     <p class="mt-1 font-inter text-sm text-[#565A66]">
-                        Ringkasan metrik operasional gym, pertumbuhan anggota, dan pendapatan real-time FitCore Sudirman Central.
+                        Ringkasan metrik operasional, keanggotaan, dan pendapatan terverifikasi FitCore Gym.
                     </p>
                 </div>
 
@@ -24,7 +24,7 @@
                             <select
                                 name="period"
                                 id="dashboard-period"
-                                onchange="updateDashboardDateInputs(this.value)"
+                                onchange="updateDashboardDateInputs(this.value, true)"
                                 class="rounded-xl border-[#E5E7EB] text-xs font-semibold text-[#16151A] bg-[#F6F6F7] focus:border-[#FF5722] focus:ring-[#FF5722] py-1.5 px-2.5 transition cursor-pointer"
                             >
                                 <option value="this_month" @selected(($filterPeriod ?? 'this_month') === 'this_month')>Bulan Ini</option>
@@ -100,104 +100,124 @@
                 </span>
             </div>
 
-            <!-- Banner Notifikasi Pembayaran Menunggu Verifikasi -->
-            @if (($pendingVerificationsCount ?? $pendingPaymentsCount ?? 0) > 0)
-                <div class="bg-[#FEF3C7] border border-[#FDE68A] rounded-[16px] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
+            <!-- Status Strip Pembayaran Menunggu Verifikasi -->
+            @if (($pendingVerificationsCount ?? 0) > 0)
+                <div class="flex flex-col gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FDE68A] text-[#D97706]">
-                            <svg class="h-6 w-6 text-[#D97706]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
-                        </span>
-                        <div>
-                            <p class="font-poppins font-bold text-sm text-[#92400E]">
-                                Perhatian: Ada {{ $pendingVerificationsCount ?? $pendingPaymentsCount }} pembayaran baru menunggu verifikasi!
-                            </p>
-                            <p class="font-inter text-xs text-[#B45309]">
-                                Tinjau bukti transfer member untuk segera mengaktifkan status membership.
-                            </p>
-                        </div>
+                        <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
+                        <p class="font-inter text-sm text-[#16151A]">
+                            Ada <strong class="font-semibold">{{ $pendingVerificationsCount }}</strong> pembayaran menunggu verifikasi admin.
+                        </p>
                     </div>
                     <a
                         href="{{ route('admin.payments.index') }}"
-                        class="inline-flex items-center justify-center shrink-0 bg-[#F59E0B] hover:bg-[#D97706] text-white font-inter text-sm font-bold px-4 py-2 rounded-full transition shadow-sm"
+                        class="inline-flex items-center gap-1 self-start font-inter text-xs font-semibold text-[#FF5722] hover:underline sm:self-auto"
                     >
-                        Tinjau Pembayaran
+                        <span>Tinjau Pembayaran</span>
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
                     </a>
                 </div>
             @endif
 
-            <!-- 1. Stat Cards Section (5 Columns on Extra Large Screen) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-6">
-                <!-- Card 1: TOTAL MEMBER AKTIF -->
-                <x-stat-card
-                    title="TOTAL MEMBER AKTIF"
-                    :value="$totalActiveMembers ?? '0'"
-                >
-                    <x-slot name="icon">
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FF5722]/10 text-[#FF5722]">
-                            <svg class="h-6 w-6 text-[#FF5722]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            <!-- 1. Separated Metric Cards (5 Columns) -->
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                            TOTAL MEMBER AKTIF
+                        </span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                         </span>
-                    </x-slot>
-                </x-stat-card>
+                    </div>
+                    <div class="mt-3 font-poppins font-extrabold text-2xl sm:text-3xl tracking-tight text-[#16151A] tabular-nums">
+                        {{ $totalActiveMembers ?? '0' }}
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Membership berstatus aktif
+                    </div>
+                </div>
 
-                <!-- Card 2: PENDAPATAN MEMBERSHIP -->
-                <x-stat-card
-                    title="PENDAPATAN MEMBERSHIP"
-                    :value="$formattedMembershipRevenue ?? 'Rp 0'"
-                >
-                    <x-slot name="icon">
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#10B981]/10 text-[#10B981]">
-                            <svg class="h-6 w-6 text-[#10B981]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                            PENDAPATAN MEMBERSHIP
+                        </span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#FF5722]/20 bg-[#FF5722]/10 text-[#FF5722]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                                <path stroke-linecap="round" d="M3 10h18M7 15h4" />
                             </svg>
                         </span>
-                    </x-slot>
-                </x-stat-card>
+                    </div>
+                    <div class="mt-3 font-poppins font-extrabold text-2xl sm:text-3xl tracking-tight text-[#16151A] tabular-nums">
+                        {{ $formattedMembershipRevenue ?? 'Rp 0' }}
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Paket keanggotaan terverifikasi
+                    </div>
+                </div>
 
-                <!-- Card 3: PENDAPATAN SESI PT -->
-                <x-stat-card
-                    title="PENDAPATAN SESI PT"
-                    :value="$formattedPtRevenue ?? 'Rp 0'"
-                >
-                    <x-slot name="icon">
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#8B5CF6]/10 text-[#8B5CF6]">
-                            <svg class="h-6 w-6 text-[#8B5CF6]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9h1.5a1.5 1.5 0 011.5 1.5v3a1.5 1.5 0 01-1.5 1.5h-1.5A1.5 1.5 0 012.25 13.5v-3A1.5 1.5 0 013.75 9zm15 0h1.5A1.5 1.5 0 0121.75 10.5v3a1.5 1.5 0 01-1.5 1.5h-1.5A1.5 1.5 0 0117.25 13.5v-3a1.5 1.5 0 011.5-1.5zM6.75 12h10.5M5.25 7.5v9M18.75 7.5v9" />
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                            PENDAPATAN SESI PT
+                        </span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 9v1m9-5a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </span>
-                    </x-slot>
-                </x-stat-card>
+                    </div>
+                    <div class="mt-3 font-poppins font-extrabold text-2xl sm:text-3xl tracking-tight text-[#16151A] tabular-nums">
+                        {{ $formattedPtRevenue ?? 'Rp 0' }}
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Paket sesi personal trainer
+                    </div>
+                </div>
 
-                <!-- Card 4: PENDAPATAN WALK-IN -->
-                <x-stat-card
-                    title="PENDAPATAN WALK-IN"
-                    :value="$formattedWalkInRevenue ?? 'Rp 0'"
-                >
-                    <x-slot name="icon">
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
-                            <svg class="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                            PENDAPATAN WALK-IN
+                        </span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
                             </svg>
                         </span>
-                    </x-slot>
-                </x-stat-card>
+                    </div>
+                    <div class="mt-3 font-poppins font-extrabold text-2xl sm:text-3xl tracking-tight text-[#16151A] tabular-nums">
+                        {{ $formattedWalkInRevenue ?? 'Rp 0' }}
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66] tabular-nums">
+                        {{ number_format($walkInCount ?? 0) }} kunjungan harian
+                    </div>
+                </div>
 
-                <!-- Card 5: TOTAL CHECKIN -->
-                <x-stat-card
-                    title="TOTAL CHECKIN"
-                    :value="$formattedTotalCheckIns ?? '0'"
-                >
-                    <x-slot name="icon">
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#3B82F6]/10 text-[#3B82F6]">
-                            <svg class="h-6 w-6 text-[#3B82F6]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2m-10 0H5a2 2 0 01-2-2v-2M7 12h10" />
+                <div class="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm transition hover:border-[#D1D5DB] hover:shadow-md">
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="font-inter text-[11px] font-bold uppercase tracking-wider text-[#565A66]">
+                            TOTAL CHECK-IN
+                        </span>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] text-[#565A66]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 4H5a1 1 0 00-1 1v3m12-4h3a1 1 0 011 1v3M8 20H5a1 1 0 01-1-1v-3m12 4h3a1 1 0 001-1v-3M7 12h10" />
                             </svg>
                         </span>
-                    </x-slot>
-                </x-stat-card>
+                    </div>
+                    <div class="mt-3 font-poppins font-extrabold text-2xl sm:text-3xl tracking-tight text-[#16151A] tabular-nums">
+                        {{ $formattedTotalCheckIns ?? '0' }}
+                    </div>
+                    <div class="mt-4 border-t border-[#F1F2F4] pt-2.5 text-[11px] font-medium text-[#565A66]">
+                        Member &amp; tamu harian
+                    </div>
+                </div>
             </div>
 
             <!-- 2. Grafik Pendapatan (Chart.js) -->
@@ -211,8 +231,10 @@
                             Grafik nominal pendapatan dari paket membership, personal trainer terverifikasi, dan tamu harian (walk-in).
                         </p>
                     </div>
-                    <div class="inline-flex items-center px-3 py-1.5 rounded-full bg-[#F6F6F7] border border-[#E5E7EB] text-xs font-medium text-[#565A66] w-fit">
-                        <span>Periode: <strong class="text-[#16151A]">{{ $filterRangeLabel ?? 'Bulan Ini' }}</strong></span>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-inter text-[#565A66]">
+                        <span>Hak Bersih Gym: <strong class="font-semibold text-[#16151A] tabular-nums">{{ $formattedNetGymRevenue ?? 'Rp 0' }}</strong></span>
+                        <span class="hidden sm:inline text-[#E5E7EB]">|</span>
+                        <span>Komisi Trainer: <strong class="font-semibold text-[#16151A] tabular-nums">{{ $formattedTrainerCommission ?? 'Rp 0' }}</strong></span>
                     </div>
                 </div>
 
@@ -262,15 +284,19 @@
                         <tbody class="divide-y divide-[#E5E7EB]">
                             @forelse ($pendingPayments as $payment)
                                 @php
-                                    $packageName = $payment->package_type === 'membership'
+                                    $isMembershipPayment = $payment->package_type === 'membership'
+                                        || $payment->payment_type === 'membership'
+                                        || ($payment->membership_id !== null && $payment->pt_package_id === null);
+                                    $packageName = $isMembershipPayment
                                         ? ($payment->membershipPackage?->name ?? 'Paket Membership')
                                         : ($payment->ptPackage?->name ?? 'Paket Sesi PT');
-                                    $packageType = $payment->package_type === 'membership' ? 'MEMBERSHIP' : 'SESI PT';
+                                    $packageType = $isMembershipPayment ? 'MEMBERSHIP' : 'SESI PT';
                                     $bankSender = $payment->bank_sender ?? $payment->bank?->name ?? 'Bank Pengirim';
                                     $bankDestination = $payment->bank_destination ?: 'Mandiri/Gym';
                                     $transferDate = ($payment->transfer_date ?? $payment->created_at)?->format('d M Y, H:i') ?? '-';
-                                    $hasProof = (bool) ($payment->proof_image_path || $payment->proof_image_url || $payment->proof_image);
-                                    $proofUrl = $payment->proof_image_url ?? ($payment->proof_image_path ? Storage::url($payment->proof_image_path) : null);
+                                    $proofPath = $payment->proof_image_path ?: $payment->proof_image;
+                                    $proofUrl = $payment->proof_image_url ?? ($proofPath ? Storage::url($proofPath) : null);
+                                    $hasProof = (bool) $proofUrl;
                                 @endphp
                                 <tr class="transition duration-150 hover:bg-[#F6F6F7]/60">
                                     {{-- INVOICE ID --}}
@@ -332,10 +358,7 @@
                                                 >
                                                     <div class="relative max-w-lg w-full rounded-[16px] bg-white p-5 shadow-2xl text-left" x-on:click.stop>
                                                         <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-3 mb-4">
-                                                            <div>
-                                                                <p class="font-inter text-[10px] font-bold uppercase tracking-wider text-[#FF5722]">Bukti Transfer Member</p>
-                                                                <h3 class="font-poppins text-sm font-bold text-[#16151A]">{{ $payment->invoice_id }} - {{ $payment->member?->name }}</h3>
-                                                            </div>
+                                                            <h3 class="font-poppins text-sm font-bold text-[#16151A]">{{ $payment->invoice_id }} — {{ $payment->member?->name ?? 'Member FitCore' }}</h3>
                                                             <button type="button" x-on:click="openProof = false" class="rounded-full p-1.5 text-[#565A66] hover:bg-[#F6F6F7] hover:text-[#16151A]" aria-label="Tutup">
                                                                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                                                             </button>
@@ -353,13 +376,7 @@
                                                 </div>
                                             </div>
                                         @else
-                                            <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#565A66]/50 mt-1">
-                                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                                                    <circle cx="12" cy="12" r="3" />
-                                                </svg>
-                                                <span>Bukti</span>
-                                            </span>
+                                            <span class="mt-1 inline-block text-xs text-[#565A66]">Tanpa bukti</span>
                                         @endif
                                     </td>
 
@@ -405,10 +422,9 @@
         </div>
     </section>
 
-    <!-- Chart.js CDN & Inisialisasi Dinamis -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Inisialisasi Filter & Grafik Pendapatan (Chart.js dibundel via Vite) -->
     <script>
-        function updateDashboardDateInputs(period) {
+        function updateDashboardDateInputs(period, autoSubmit = false) {
             const startInput = document.getElementById('filter-start-date');
             const endInput = document.getElementById('filter-end-date');
             if (!startInput || !endInput) return;
@@ -448,6 +464,10 @@
             }
 
             syncDashboardExportLink();
+
+            if (autoSubmit && period !== 'custom') {
+                startInput.closest('form')?.submit();
+            }
         }
 
         function syncDashboardExportLink() {
@@ -468,13 +488,13 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             const chartCanvas = document.getElementById('adminRevenueChart');
-            if (!chartCanvas) return;
+            if (!chartCanvas || typeof window.Chart === 'undefined') return;
 
             const labels = @js($chartLabels);
             const data = @js($chartData);
 
             const ctx = chartCanvas.getContext('2d');
-            new Chart(ctx, {
+            new window.Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels,

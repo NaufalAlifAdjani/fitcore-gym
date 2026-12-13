@@ -5,6 +5,8 @@ namespace Tests\Feature\Member;
 use App\Models\Bank;
 use App\Models\MembershipPackage;
 use App\Models\Payment;
+use App\Models\PtPackage;
+use App\Models\Setting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -515,5 +517,139 @@ class TransactionHistoryTest extends TestCase
         $resMobile->assertOk();
         $resMobile->assertSee('Menunggu Verifikasi');
         $resMobile->assertSee('Bukti Transfer');
+    }
+
+    public function test_rejected_filter_and_pt_repurchase_links_work_on_desktop_and_mobile(): void
+    {
+        $member = User::factory()->member()->create();
+        $trainer = User::factory()->trainer()->create();
+        $bank = Bank::create([
+            'name' => 'BCA',
+            'account_number' => '1234567890',
+            'account_holder' => 'FitCore Gym',
+            'status' => 'active',
+        ]);
+        $ptPackage = PtPackage::factory()->create(['name' => 'Paket 8 Sesi PT', 'validity_days' => 60]);
+
+        Payment::create([
+            'invoice_id' => 'INV-PT-REJECTED-01',
+            'member_id' => $member->id,
+            'trainer_id' => $trainer->id,
+            'bank_id' => $bank->id,
+            'pt_package_id' => $ptPackage->id,
+            'package_type' => 'pt_session',
+            'payment_type' => 'pt_package',
+            'amount' => 1200000,
+            'status' => 'rejected',
+            'rejection_reason' => 'Nominal transfer kurang',
+            'transfer_date' => now('Asia/Jakarta'),
+        ]);
+
+        $resDesktop = $this->actingAs($member)->get(route('member.riwayat-transaksi.index', ['status' => 'rejected']));
+        $resDesktop->assertOk()
+            ->assertSee('INV-PT-REJECTED-01')
+            ->assertSee('Paket 8 Sesi PT')
+            ->assertSee(route('member.pt-packages.index'), false);
+
+        $resMobile = $this->actingAs($member)->get(route('mobile.member.riwayat-transaksi.index', [
+            'status' => 'rejected',
+            'search' => 'INV-PT-REJECTED-01',
+        ]));
+        $resMobile->assertOk()
+            ->assertSee('INV-PT-REJECTED-01')
+            ->assertSee(route('mobile.member.pt-packages.index'), false);
+    }
+
+    public function test_pt_invoice_pdf_uses_pt_details_and_studio_settings(): void
+    {
+        Setting::set('gym_phone', '+62 811-2233-4455');
+        Setting::set('gym_email', 'halo@fitcore.id');
+
+        $member = User::factory()->member()->create();
+        $trainer = User::factory()->trainer()->create();
+        $bank = Bank::create([
+            'name' => 'BCA',
+            'account_number' => '1234567890',
+            'account_holder' => 'FitCore Gym',
+            'status' => 'active',
+        ]);
+        $ptPackage = PtPackage::factory()->create(['name' => 'Paket 10 Sesi PT Pro', 'validity_days' => 45]);
+
+        $payment = Payment::create([
+            'invoice_id' => 'INV-PT-PDF-01',
+            'member_id' => $member->id,
+            'trainer_id' => $trainer->id,
+            'bank_id' => $bank->id,
+            'pt_package_id' => $ptPackage->id,
+            'package_type' => 'pt_session',
+            'payment_type' => 'pt_package',
+            'amount' => 1500000,
+            'status' => 'verified',
+            'verified_at' => Carbon::create(2026, 11, 1, 10, 0, 0, 'Asia/Jakarta'),
+            'transfer_date' => Carbon::create(2026, 11, 1, 9, 0, 0, 'Asia/Jakarta'),
+        ]);
+
+        $response = $this->actingAs($member)->get(route('member.riwayat-transaksi.invoice', $payment));
+        $response->assertOk();
+
+        $content = $response->streamedContent ?? $response->getContent();
+        $this->assertStringContainsString('Paket 10 Sesi PT Pro', $content);
+        $this->assertStringContainsString('Program Latihan Personal Trainer FitCore', $content);
+        $this->assertStringNotContainsString('FitCore Athletic Gym Membership Access', $content);
+        $this->assertStringContainsString('01/11/26 - 15/12/26', $content);
+        $this->assertStringContainsString('halo@fitcore.id', $content);
+        $this->assertStringContainsString('+62 811-2233-4455', $content);
+    }
+
+    public function test_unverified_payment_cannot_download_invoice_pdf_and_null_transfer_date_sorts_latest(): void
+    {
+        $member = User::factory()->member()->create();
+        $bank = Bank::create([
+            'name' => 'BCA',
+            'account_number' => '1234567890',
+            'account_holder' => 'FitCore Gym',
+            'status' => 'active',
+        ]);
+        $package = MembershipPackage::create([
+            'name' => 'FitCore Starter Pass',
+            'tier' => 'Basic',
+            'price' => 450000,
+            'duration_days' => 30,
+            'is_active' => true,
+        ]);
+
+        Payment::create([
+            'invoice_id' => 'INV-OLD-VERIFIED',
+            'member_id' => $member->id,
+            'bank_id' => $bank->id,
+            'package_id' => $package->id,
+            'package_type' => 'membership',
+            'payment_type' => 'membership',
+            'amount' => 450000,
+            'status' => 'verified',
+            'transfer_date' => now('Asia/Jakarta')->subDays(5),
+        ]);
+
+        $pendingPayment = Payment::create([
+            'invoice_id' => 'INV-NEW-PENDING',
+            'member_id' => $member->id,
+            'bank_id' => $bank->id,
+            'package_id' => $package->id,
+            'package_type' => 'membership',
+            'payment_type' => 'membership',
+            'amount' => 450521,
+            'status' => 'pending',
+            'transfer_date' => null,
+        ]);
+
+        $this->actingAs($member)
+            ->get(route('member.riwayat-transaksi.invoice', $pendingPayment))
+            ->assertForbidden();
+
+        $resIndex = $this->actingAs($member)->get(route('member.riwayat-transaksi.index'));
+        $resIndex->assertOk();
+        $grouped = $resIndex->viewData('groupedPayments');
+        $firstPayment = $grouped->flatten()->first();
+        $this->assertSame('INV-NEW-PENDING', $firstPayment->invoice_id);
     }
 }

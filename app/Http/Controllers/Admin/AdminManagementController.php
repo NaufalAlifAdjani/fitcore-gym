@@ -27,11 +27,11 @@ class AdminManagementController extends Controller
         $query = User::query()->where('role', 'admin');
 
         if ($request->filled('search')) {
-            $search = trim($request->string('search')->toString());
+            $search = mb_strtolower(trim($request->string('search')->toString()));
             $query->where(function ($q) use ($search): void {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
+                $q->whereRaw('LOWER(name) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(email) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(COALESCE(phone, \'\')) LIKE ?', ["%{$search}%"]);
             });
         }
 

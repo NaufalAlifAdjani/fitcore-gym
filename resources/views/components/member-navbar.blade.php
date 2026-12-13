@@ -79,7 +79,7 @@
                             class="h-8 w-8 rounded-full object-cover border border-[#E5E7EB] shadow-xs">
                     @else
                         <span
-                            class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF5722] font-heading text-xs font-bold uppercase text-white shadow-xs">
+                            class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF5722] font-poppins text-xs font-bold uppercase text-white shadow-xs">
                             {{ \Illuminate\Support\Str::of(Auth::user()?->name ?? 'M')->explode(' ')->map(fn($p) => \Illuminate\Support\Str::substr($p, 0, 1))->take(2)->implode('') }}
                         </span>
                     @endif

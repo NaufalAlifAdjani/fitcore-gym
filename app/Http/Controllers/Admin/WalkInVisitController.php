@@ -174,11 +174,11 @@ class WalkInVisitController extends Controller
         $query = WalkInVisit::query();
 
         if ($request->filled('search')) {
-            $search = trim($request->string('search')->toString());
+            $search = mb_strtolower(trim($request->string('search')->toString()));
             $query->where(function (Builder $q) use ($search): void {
-                $q->where('guest_name', 'like', "%{$search}%")
-                    ->orWhere('invoice_code', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
+                $q->whereRaw('LOWER(guest_name) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(invoice_code) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(COALESCE(phone, \'\')) LIKE ?', ["%{$search}%"]);
             });
         }
 

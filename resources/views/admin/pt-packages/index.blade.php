@@ -117,6 +117,7 @@
                 </div>
 
                 <!-- Table Content -->
+                <x-skeleton.results-zone type="table" :rows="6" :cols="6" :show-header="false">
                 <div class="overflow-x-auto">
                     <table class="w-full border-collapse text-left">
                         <thead class="border-b border-[#E5E7EB] bg-[#F6F6F7]/50 font-inter text-[11px] font-bold text-[#565A66] uppercase tracking-wider">
@@ -173,28 +174,14 @@
                                     <tr class="hover:bg-[#F6F6F7]/60 transition">
                                         <!-- Nama Paket PT -->
                                         <td class="px-4 py-4 sm:px-5">
-                                            <div class="flex items-center gap-3">
-                                                <div class="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[#FF5722]/10 text-[#FF5722] font-poppins font-bold text-xs sm:text-sm">
-                                                    PT
-                                                </div>
-                                                <div class="min-w-0">
-                                                    <p class="font-poppins font-bold text-[#16151A] leading-snug">
-                                                        {{ $pkg->name }}
-                                                    </p>
-                                                    <p class="text-[11px] font-inter text-[#565A66]">
-                                                        ID Paket: #{{ $pkg->id }}
-                                                    </p>
-                                                </div>
-                                            </div>
+                                            <p class="font-poppins font-bold text-[#16151A] leading-snug">
+                                                {{ $pkg->name }}
+                                            </p>
                                         </td>
 
                                         <!-- Jumlah Sesi -->
                                         <td class="px-3 py-4 sm:px-4 whitespace-nowrap">
-                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#16151A]/5 border border-[#E5E7EB] px-2.5 py-1 font-inter text-xs font-bold text-[#16151A]">
-                                                <svg class="h-3.5 w-3.5 text-[#FF5722]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                                    <circle cx="12" cy="12" r="10" />
-                                                    <path stroke-linecap="round" d="M12 6v6l4 2" />
-                                                </svg>
+                                            <span class="inline-flex items-center rounded-full bg-[#F6F6F7] border border-[#E5E7EB] px-3 py-1 font-inter text-xs font-semibold text-[#16151A] tabular-nums">
                                                 {{ $pkg->pt_session_count }} Sesi
                                             </span>
                                         </td>
@@ -215,11 +202,7 @@
 
                                         <!-- Masa Berlaku Sesi -->
                                         <td class="px-3 py-4 sm:px-4 whitespace-nowrap">
-                                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16151A]">
-                                                <svg class="h-4 w-4 text-[#565A66]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                                    <circle cx="12" cy="12" r="10" />
-                                                    <polyline points="12 6 12 12 16 14" />
-                                                </svg>
+                                            <span class="text-xs font-semibold text-[#16151A] tabular-nums">
                                                 {{ $pkg->validity_days }} Hari
                                             </span>
                                         </td>
@@ -312,6 +295,7 @@
                         </nav>
                     </footer>
                 @endif
+                </x-skeleton.results-zone>
             </div>
         </div>
 

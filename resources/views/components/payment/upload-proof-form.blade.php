@@ -17,7 +17,7 @@
     maxBytes: {{ $limits['effective_max_bytes'] }},
     maxLabel: @js($limits['effective_max_label'])
 })">
-    <h2 class="font-heading text-lg font-extrabold text-[#16151A] border-b border-[#E5E7EB] pb-4 mb-6">
+    <h2 class="font-poppins text-lg font-extrabold text-[#16151A] border-b border-[#E5E7EB] pb-4 mb-6">
         Formulir Bukti Transfer
     </h2>
 
@@ -117,7 +117,7 @@
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12 6 12 12 16 14"/>
             </svg>
-            <p>Estimasi verifikasi finance: <span class="font-bold text-[#16151A]">± 15-30 menit</span> pada jam operasional.</p>
+            <p>Verifikasi dilakukan tim admin maksimal <span class="font-bold text-[#16151A]">1x24 jam</span> setelah bukti pembayaran dikirim.</p>
         </div>
 
         <!-- Tombol Kirim Bukti Transfer -->

@@ -6,7 +6,7 @@
     <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-4 mb-5">
         <div>
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#565A66]">Rekening Tujuan Transfer</span>
-            <h3 class="font-heading text-base font-extrabold text-[#16151A] mt-0.5">
+            <h3 class="font-poppins text-base font-extrabold text-[#16151A] mt-0.5">
                 {{ $bank->name ?? 'Bank Tujuan' }}
             </h3>
         </div>
@@ -19,11 +19,11 @@
     <div class="rounded-2xl bg-orange-50/70 border border-orange-200/80 p-5 flex items-center justify-between gap-4">
         <div>
             <p class="text-[10px] uppercase font-bold text-[#565A66]">Nomor Rekening Resmi</p>
-            <p class="font-mono text-xl sm:text-2xl font-black text-[#16151A] tracking-wider mt-1" id="accountNumberText">
+            <p class="font-mono text-xl sm:text-2xl font-extrabold text-[#16151A] tracking-wider mt-1" id="accountNumberText">
                 {{ $bank->account_number ?? '-' }}
             </p>
             <p class="text-xs text-[#565A66] mt-1">
-                a.n. <span class="font-semibold text-[#16151A]">{{ $bank->account_holder ?? 'FitCore Gym' }}</span>
+                a.n. <span class="font-semibold text-[#16151A]">{{ $bank->account_holder ?? 'FitCore Athletic Indonesia' }}</span>
             </p>
         </div>
 
@@ -49,6 +49,6 @@
         <svg class="h-4 w-4 text-emerald-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
         </svg>
-        <span>Rekening resmi terverifikasi atas nama PT MaxFit Indonesia Performa</span>
+        <span>Rekening resmi terverifikasi atas nama FitCore Athletic Indonesia</span>
     </div>
 </div>

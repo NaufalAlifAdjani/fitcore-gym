@@ -143,7 +143,7 @@ class AdminActivityLogController extends Controller
             foreach ($logs as $log) {
                 fputcsv($handle, [
                     $log->activity_date?->format('d/m/Y') ?? '-',
-                    $log->logged_at?->format('H:i:s') ?? '-',
+                    $log->logged_at?->timezone('Asia/Jakarta')->format('H:i:s') ?? '-',
                     CsvExportHelper::sanitizeCell($log->actor?->name ?? 'Akun Terhapus'),
                     strtoupper((string) $log->actor_role),
                     CsvExportHelper::sanitizeCell($log->categoryLabel()),
@@ -188,10 +188,10 @@ class AdminActivityLogController extends Controller
         }
 
         if ($request->filled('search')) {
-            $search = trim($request->string('search')->toString());
+            $search = mb_strtolower(trim($request->string('search')->toString()));
             $query->where(function (Builder $q) use ($search): void {
-                $q->where('description', 'like', "%{$search}%")
-                    ->orWhereHas('actor', fn (Builder $aq) => $aq->where('name', 'like', "%{$search}%"));
+                $q->whereRaw('LOWER(description) LIKE ?', ["%{$search}%"])
+                    ->orWhereHas('actor', fn (Builder $aq) => $aq->whereRaw('LOWER(name) LIKE ?', ["%{$search}%"]));
             });
         }
 

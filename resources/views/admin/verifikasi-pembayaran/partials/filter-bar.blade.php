@@ -31,6 +31,7 @@
             <select
                 id="payment-status"
                 name="status"
+                onchange="this.form.submit()"
                 class="w-full appearance-none rounded-full border border-[#E5E7EB] bg-white pl-4 pr-10 py-2.5 text-sm font-inter font-medium text-[#16151A] shadow-sm hover:border-[#FF5722]/40 focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] cursor-pointer transition"
             >
                 <option value="">Semua Status</option>

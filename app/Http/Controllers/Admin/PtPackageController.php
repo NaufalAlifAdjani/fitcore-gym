@@ -20,8 +20,8 @@ class PtPackageController extends Controller
         $query = PtPackage::query();
 
         if ($request->filled('search')) {
-            $searchTerm = trim($request->string('search')->toString());
-            $query->where('name', 'like', "%{$searchTerm}%");
+            $searchTerm = mb_strtolower(trim($request->string('search')->toString()));
+            $query->whereRaw('LOWER(name) LIKE ?', ["%{$searchTerm}%"]);
         }
 
         if ($request->input('status') === 'active') {
@@ -32,19 +32,7 @@ class PtPackageController extends Controller
 
         $packages = $query->latest('created_at')->latest('id')->paginate(10)->withQueryString();
 
-        $totalPackages = PtPackage::count();
-        $activePackages = PtPackage::where('status', 'active')->count();
-        $inactivePackages = PtPackage::where('status', 'inactive')->count();
-        $avgPrice = PtPackage::where('status', 'active')->avg('price') ?? 0;
-        $formattedAvgPrice = 'Rp '.number_format($avgPrice, 0, ',', '.');
-
-        return view('admin.pt-packages.index', compact(
-            'packages',
-            'totalPackages',
-            'activePackages',
-            'inactivePackages',
-            'formattedAvgPrice'
-        ));
+        return view('admin.pt-packages.index', compact('packages'));
     }
 
     /**

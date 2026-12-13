@@ -7,7 +7,10 @@ use App\Models\MemberPtQuota;
 use App\Models\PtSession;
 use App\Models\TrainerProfile;
 use App\Models\User;
+use App\Notifications\SessionCancelledNotification;
+use App\Notifications\SessionConfirmedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class MobileTrainerTest extends TestCase
@@ -173,7 +176,7 @@ class MobileTrainerTest extends TestCase
         $response = $this->actingAs($trainer)->get(route('mobile.trainer.sessions.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Jadwal Sesi Klien');
+        $response->assertSee('Jadwal Sesi Personal Trainer');
         $response->assertSee('Semua');
         $response->assertSee('Hari Ini');
         $response->assertSee('Menunggu');
@@ -286,6 +289,12 @@ class MobileTrainerTest extends TestCase
         ])->get('/trainer/pendapatan-komisi');
 
         $response->assertRedirect('/m/trainer/commissions');
+
+        // 6. Desktop trainer card -> mobile trainer card
+        $this->actingAs($trainer)->withHeaders([
+            'User-Agent' => self::IPHONE_USER_AGENT,
+        ])->get('/trainer/card')
+            ->assertRedirect('/m/trainer/card');
     }
 
     public function test_trainer_can_access_mobile_commissions_page(): void
@@ -306,9 +315,160 @@ class MobileTrainerTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Pendapatan &amp; Komisi', false);
-        $response->assertSee('Shift: Pagi');
+        $response->assertDontSee('Shift: Pagi');
+        $response->assertDontSee('Tarif: Rp 75.000 / Sesi');
         $response->assertSee('75.000');
         $response->assertSee('Komisi Bulan Ini');
         $response->assertSee('Total Seluruh Waktu');
+    }
+
+    public function test_mobile_confirm_and_reject_send_notifications_with_reason(): void
+    {
+        Notification::fake();
+
+        $trainer = User::factory()->create(['role' => 'trainer']);
+        $member = User::factory()->create(['role' => 'member']);
+        $quota = MemberPtQuota::factory()->create([
+            'member_id' => $member->id,
+            'total_sessions' => 5,
+            'used_sessions' => 2,
+            'remaining_sessions' => 3,
+        ]);
+
+        $sessionToConfirm = PtSession::create([
+            'member_pt_quota_id' => $quota->id,
+            'member_id' => $member->id,
+            'trainer_id' => $trainer->id,
+            'session_date' => now('Asia/Jakarta')->addDays(2)->toDateString(),
+            'start_time' => '09:00',
+            'end_time' => '10:00',
+            'status' => PtSessionStatus::Pending,
+        ]);
+
+        $sessionToReject = PtSession::create([
+            'member_pt_quota_id' => $quota->id,
+            'member_id' => $member->id,
+            'trainer_id' => $trainer->id,
+            'session_date' => now('Asia/Jakarta')->addDays(3)->toDateString(),
+            'start_time' => '10:00',
+            'end_time' => '11:00',
+            'status' => PtSessionStatus::Pending,
+        ]);
+
+        $this->actingAs($trainer)
+            ->from(route('mobile.trainer.dashboard'))
+            ->post(route('mobile.trainer.sessions.confirm', $sessionToConfirm))
+            ->assertRedirect(route('mobile.trainer.dashboard'));
+
+        Notification::assertSentTo($member, SessionConfirmedNotification::class);
+
+        $this->actingAs($trainer)
+            ->from(route('mobile.trainer.dashboard'))
+            ->post(route('mobile.trainer.sessions.reject', $sessionToReject), [
+                'reason' => 'Jadwal bentrok dengan pelatihan.',
+            ])
+            ->assertRedirect(route('mobile.trainer.dashboard'));
+
+        Notification::assertSentTo(
+            $member,
+            SessionCancelledNotification::class,
+            fn (SessionCancelledNotification $notification) => $notification->reason === 'Jadwal bentrok dengan pelatihan.'
+        );
+    }
+
+    public function test_mobile_dashboard_and_profile_respect_trainer_commission_rate_and_auto_complete(): void
+    {
+        $trainer = User::factory()->create(['role' => 'trainer', 'name' => 'Coach Bima']);
+        TrainerProfile::create([
+            'user_id' => $trainer->id,
+            'specialization' => 'Strength',
+            'commission_rate' => 85000,
+        ]);
+
+        $member = User::factory()->create(['role' => 'member']);
+        $quota = MemberPtQuota::factory()->create(['member_id' => $member->id]);
+
+        $pastSession = PtSession::create([
+            'member_pt_quota_id' => $quota->id,
+            'member_id' => $member->id,
+            'trainer_id' => $trainer->id,
+            'session_date' => now('Asia/Jakarta')->subDay()->toDateString(),
+            'start_time' => '08:00:00',
+            'end_time' => '09:00:00',
+            'status' => PtSessionStatus::Confirmed,
+        ]);
+
+        $dashResponse = $this->actingAs($trainer)->get(route('mobile.trainer.dashboard'));
+        $dashResponse->assertOk();
+        $dashResponse->assertSee('85.000');
+        $dashResponse->assertDontSee('Coach Coach Bima');
+
+        $this->assertEquals(PtSessionStatus::Completed, $pastSession->fresh()->status);
+
+        $profileResponse = $this->actingAs($trainer)->get(route('mobile.trainer.profile.index'));
+        $profileResponse->assertOk();
+        $profileResponse->assertSee('85.000');
+    }
+
+    public function test_trainer_can_view_mobile_client_history_and_redirects(): void
+    {
+        $trainer = User::factory()->create(['role' => 'trainer']);
+        $member = User::factory()->create(['role' => 'member', 'name' => 'Klien Dewi']);
+        $quota = MemberPtQuota::factory()->create(['member_id' => $member->id]);
+
+        PtSession::create([
+            'member_pt_quota_id' => $quota->id,
+            'member_id' => $member->id,
+            'trainer_id' => $trainer->id,
+            'session_date' => now('Asia/Jakarta')->addDay()->toDateString(),
+            'start_time' => '10:00:00',
+            'end_time' => '11:00:00',
+            'status' => PtSessionStatus::Confirmed,
+        ]);
+
+        $response = $this->actingAs($trainer)->get(route('mobile.trainer.clients.show', $member));
+        $response->assertOk();
+        $response->assertViewIs('mobile.trainer.clients.show');
+        $response->assertSee('Klien Dewi');
+
+        // Mobile UA accessing desktop client show -> mobile client show
+        $this->actingAs($trainer)
+            ->withHeaders(['User-Agent' => self::IPHONE_USER_AGENT])
+            ->get(route('trainer.clients.show', $member))
+            ->assertRedirect(route('mobile.trainer.clients.show', $member));
+    }
+
+    public function test_trainer_can_view_mobile_digital_card_and_prioritized_bottom_nav(): void
+    {
+        $trainer = User::factory()->create([
+            'role' => 'trainer',
+            'name' => 'Coach Raka',
+            'status' => 'active',
+            'shift' => 'pagi',
+        ]);
+
+        TrainerProfile::create([
+            'user_id' => $trainer->id,
+            'specialization' => 'Strength Coach',
+            'experience' => 4,
+            'status' => 'active',
+        ]);
+
+        $response = $this->actingAs($trainer)->get(route('mobile.trainer.card'));
+
+        $response->assertOk()
+            ->assertViewIs('mobile.trainer.card')
+            ->assertSee('Kartu Digital Trainer')
+            ->assertSee($trainer->trainerCode())
+            ->assertSee('Belum Check-in')
+            ->assertSee('Kartu QR')
+            ->assertSee(route('mobile.trainer.card'), false);
+
+        // QR SVG endpoint remains accessible from mobile UA without redirect
+        $token = (string) $this->actingAs($trainer)->postJson(route('trainer.card.qr-token'))->json('token');
+        $this->actingAs($trainer)
+            ->withHeaders(['User-Agent' => self::IPHONE_USER_AGENT])
+            ->get(route('trainer.card.qr-svg', ['token' => $token]))
+            ->assertOk();
     }
 }

@@ -94,7 +94,7 @@ class SettingController extends Controller
             Setting::set($key, $value);
         }
 
-        return back()->with('success', 'Informasi profil dan kontak resmi gym berhasil diperbarui.');
+        return back()->with('success', 'Informasi profil dan kontak resmi gym berhasil diperbarui.')->with('active_tab', 'profile');
     }
 
     /**
@@ -115,7 +115,7 @@ class SettingController extends Controller
 
         Bank::create($validated);
 
-        return back()->with('success', 'Rekening bank baru berhasil ditambahkan.');
+        return back()->with('success', 'Rekening bank baru berhasil ditambahkan.')->with('active_tab', 'banks');
     }
 
     /**
@@ -132,7 +132,7 @@ class SettingController extends Controller
 
         $bank->update($validated);
 
-        return back()->with('success', "Rekening bank {$bank->name} berhasil diperbarui.");
+        return back()->with('success', "Rekening bank {$bank->name} berhasil diperbarui.")->with('active_tab', 'banks');
     }
 
     /**
@@ -143,11 +143,11 @@ class SettingController extends Controller
         if ($bank->payments()->exists()) {
             $bank->update(['status' => 'inactive']);
 
-            return back()->with('info', "Rekening {$bank->name} dinonaktifkan karena telah memiliki riwayat pembayaran.");
+            return back()->with('info', "Rekening {$bank->name} dinonaktifkan karena telah memiliki riwayat pembayaran.")->with('active_tab', 'banks');
         }
 
         $bank->delete();
 
-        return back()->with('success', "Rekening {$bank->name} berhasil dihapus.");
+        return back()->with('success', "Rekening {$bank->name} berhasil dihapus.")->with('active_tab', 'banks');
     }
 }

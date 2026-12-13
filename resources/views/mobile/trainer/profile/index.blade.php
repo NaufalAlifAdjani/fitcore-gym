@@ -15,31 +15,22 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
     <div class="space-y-4">
 
         <!-- 1. Header Navigasi Atas -->
-        <div class="flex items-center justify-between pb-1">
-            <div class="flex items-center gap-3">
-                <a href="{{ $isPasswordTab ? route('mobile.trainer.profile.index') : route('mobile.trainer.dashboard') }}"
-                   class="w-9 h-9 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#16151A] hover:bg-gray-50 transition shadow-2xs">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                    </svg>
-                </a>
-                <div>
-                    <h1 class="text-xl font-black font-poppins text-[#16151A] tracking-tight">{{ $isPasswordTab ? 'Ganti Kata Sandi' : 'Profil Pelatih' }}</h1>
-                    <p class="text-[11px] font-semibold text-[#565A66]">{{ $isPasswordTab ? 'Amankan akun Anda dengan kata sandi baru' : 'Kelola informasi akun &amp; performa kepelatihan' }}</p>
-                </div>
+        <div class="flex items-center gap-3 pb-1 border-b border-[#E5E7EB]">
+            <a href="{{ $isPasswordTab ? route('mobile.trainer.profile.index') : route('mobile.trainer.dashboard') }}"
+               class="w-9 h-9 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#16151A] hover:bg-gray-50 transition shadow-sm shrink-0">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+            </a>
+            <div class="pb-2">
+                <h1 class="text-xl font-extrabold font-poppins text-[#16151A] tracking-tight">{{ $isPasswordTab ? 'Ganti Kata Sandi' : 'Profil Pelatih' }}</h1>
+                <p class="text-[11px] font-medium text-[#565A66]">{{ $isPasswordTab ? 'Amankan akun Anda dengan kata sandi baru' : 'Kelola informasi akun &amp; performa kepelatihan' }}</p>
             </div>
-
-            @if (!$isPasswordTab)
-                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Aktif
-                </span>
-            @endif
         </div>
 
         <!-- Flash Status Notifications -->
         @if (session('status') === 'profile-updated')
-            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 shadow-2xs">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 shadow-sm">
                 <div class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 text-emerald-600">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -50,7 +41,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         @endif
 
         @if (session('status') === 'password-updated')
-            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 shadow-2xs">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 shadow-sm">
                 <div class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 text-emerald-600">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -61,7 +52,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         @endif
 
         @if ($errors->any() || $errors->updatePassword->any())
-            <div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold space-y-1 shadow-2xs">
+            <div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold space-y-1 shadow-sm">
                 <div class="flex items-center gap-2 font-bold text-red-800">
                     <svg class="w-4 h-4 text-red-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -80,83 +71,64 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         @endif
 
         @if (!$isPasswordTab)
-        <!-- 2. Kartu Identitas Trainer Utama -->
-        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-[0_4px_12px_rgba(0,0,0,0.04)] relative overflow-hidden space-y-4">
-            <div class="flex items-center gap-4">
-                @if ($trainer->avatar_url)
-                    <img src="{{ $trainer->avatar_url }}" alt="{{ $trainer->name }}" class="w-16 h-16 rounded-2xl object-cover border-2 border-orange-200 shadow-sm shrink-0">
-                @else
-                    <div class="w-16 h-16 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-black text-2xl shadow-inner shrink-0">
-                        {{ strtoupper(substr($trainer->name, 0, 2)) }}
-                    </div>
-                @endif
+        <!-- 2. Kartu Identitas Trainer + Statistik Hairline -->
+        <div class="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm overflow-hidden">
+            <div class="p-5 space-y-4">
+                <div class="flex items-center gap-4">
+                    @if ($trainer->avatar_url)
+                        <img src="{{ $trainer->avatar_url }}" alt="{{ $trainer->name }}" class="w-16 h-16 rounded-full object-cover border border-[#E5E7EB] shrink-0">
+                    @else
+                        <div class="w-16 h-16 rounded-full bg-orange-50 border border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-extrabold text-xl shrink-0">
+                            {{ strtoupper(substr($trainer->name, 0, 2)) }}
+                        </div>
+                    @endif
 
-                <div class="flex-1 min-w-0">
-                    <h2 class="text-base font-extrabold font-poppins text-[#16151A] truncate tracking-tight">
-                        {{ str_starts_with($trainer->name, 'Coach') ? $trainer->name : 'Coach ' . $trainer->name }}
-                    </h2>
-
-                    <div class="flex items-center gap-1.5 mt-0.5 text-xs text-[#565A66] truncate">
-                        <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                        <span class="truncate">{{ $trainer->email }}</span>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                            Shift {{ $trainer->shift_label }}
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Detail Spesialisasi & Bio -->
-            <div class="pt-3 border-t border-[#E5E7EB] space-y-2">
-                <div>
-                    <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Spesialisasi</span>
-                    <span class="text-xs font-bold text-[#16151A] font-poppins block mt-0.5">
-                        {{ $profile->specialization ?? 'Strength Training & Hypertrophy' }}
-                    </span>
-                </div>
-
-                @if ($profile && $profile->bio)
-                    <div>
-                        <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Bio Singkat</span>
-                        <p class="text-xs text-[#565A66] mt-0.5 leading-relaxed">
-                            {{ $profile->bio }}
+                    <div class="flex-1 min-w-0">
+                        <h2 class="text-base font-extrabold font-poppins text-[#16151A] truncate tracking-tight">
+                            {{ str_starts_with($trainer->name, 'Coach') ? $trainer->name : 'Coach ' . $trainer->name }}
+                        </h2>
+                        <p class="text-xs text-[#565A66] truncate mt-0.5">{{ $trainer->email }}</p>
+                        <p class="text-[11px] font-semibold text-[#16151A] mt-1">
+                            Shift {{ $trainer->shift_label }} &middot; {{ $profile->experience ?? 1 }} Tahun Pengalaman
                         </p>
                     </div>
-                @endif
-            </div>
+                </div>
 
-            <!-- Grid Pengalaman -->
-            <div class="pt-2 border-t border-[#E5E7EB] text-xs">
-                <div class="p-2.5 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
-                    <span class="text-[10px] font-bold text-[#565A66] uppercase block">Pengalaman Melatih</span>
-                    <span class="font-bold text-[#16151A] mt-0.5 block">{{ $profile->experience ?? 1 }} Tahun</span>
+                <!-- Detail Spesialisasi & Bio -->
+                <div class="pt-3 border-t border-[#E5E7EB] space-y-2">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Spesialisasi</span>
+                        <span class="text-xs font-bold text-[#16151A] font-poppins block mt-0.5">
+                            {{ $profile->specialization ?? 'Strength Training & Hypertrophy' }}
+                        </span>
+                    </div>
+
+                    @if ($profile && $profile->bio)
+                        <div>
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Bio Singkat</span>
+                            <p class="text-xs text-[#565A66] mt-0.5 leading-relaxed">
+                                {{ $profile->bio }}
+                            </p>
+                        </div>
+                    @endif
                 </div>
             </div>
-        </div>
 
-        <!-- 3. Rangkuman Performa & Estimasi Komisi -->
-        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-[0_4px_12px_rgba(0,0,0,0.04)] space-y-3">
-            <span class="text-[10px] uppercase font-bold tracking-wider text-[#565A66] block">Statistik Kepelatihan</span>
-
-            <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
-                    <span class="text-lg font-black font-poppins text-[#16151A] block">{{ $completedSessions }}</span>
-                    <span class="text-[9px] uppercase font-bold text-[#565A66] block mt-0.5">Sesi Selesai</span>
+            <!-- Statistik Kepelatihan Hairline 3-Kolom -->
+            <div class="grid grid-cols-3 border-t border-[#E5E7EB] divide-x divide-[#E5E7EB] text-center bg-[#FAFAFA]">
+                <div class="p-3.5">
+                    <span class="text-[9px] uppercase font-bold tracking-wider text-[#565A66] block">Sesi Selesai</span>
+                    <span class="text-lg font-extrabold font-poppins text-[#16151A] block mt-0.5 tabular-nums">{{ $completedSessions }}</span>
                 </div>
 
-                <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
-                    <span class="text-lg font-black font-poppins text-[#16151A] block">{{ $activeMembersCount }}</span>
-                    <span class="text-[9px] uppercase font-bold text-[#565A66] block mt-0.5">Total Klien</span>
+                <div class="p-3.5">
+                    <span class="text-[9px] uppercase font-bold tracking-wider text-[#565A66] block">Total Klien</span>
+                    <span class="text-lg font-extrabold font-poppins text-[#16151A] block mt-0.5 tabular-nums">{{ $activeMembersCount }}</span>
                 </div>
 
-                <div class="p-3 rounded-xl bg-[#F6F6F7] border border-[#E5E7EB]">
-                    <span class="text-sm font-black font-poppins text-[#FF5722] block truncate">Rp {{ number_format($estimatedCommission, 0, ',', '.') }}</span>
-                    <span class="text-[9px] uppercase font-bold text-[#565A66] block mt-0.5">Estimasi Komisi</span>
+                <div class="p-3.5">
+                    <span class="text-[9px] uppercase font-bold tracking-wider text-[#565A66] block">Estimasi Komisi</span>
+                    <span class="text-sm font-extrabold font-poppins text-[#FF5722] block mt-1 truncate tabular-nums">Rp {{ number_format($estimatedCommission, 0, ',', '.') }}</span>
                 </div>
             </div>
         </div>
@@ -185,9 +157,9 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                     <div class="flex items-center gap-3.5 pt-1">
                         <div x-show="!photoPreview" class="shrink-0">
                             @if ($trainer->avatar_url)
-                                <img src="{{ $trainer->avatar_url }}" alt="{{ $trainer->name }}" class="w-14 h-14 rounded-2xl object-cover border-2 border-orange-200 shadow-xs">
+                                <img src="{{ $trainer->avatar_url }}" alt="{{ $trainer->name }}" class="w-14 h-14 rounded-full object-cover border border-[#E5E7EB] shadow-sm">
                             @else
-                                <div class="w-14 h-14 rounded-2xl bg-orange-50 border-2 border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-bold text-sm shadow-inner">
+                                <div class="w-14 h-14 rounded-full bg-orange-50 border border-orange-200 text-[#FF5722] flex items-center justify-center font-poppins font-bold text-sm">
                                     {{ strtoupper(substr($trainer->name, 0, 2)) }}
                                 </div>
                             @endif
@@ -197,8 +169,8 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
                             <div class="relative shrink-0">
                                 <img :src="photoPreview"
                                      alt="Preview Foto Profil"
-                                     class="w-14 h-14 rounded-2xl object-cover border-2 border-[#FF5722] shadow-sm">
-                                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#FF5722] text-white text-[9px] font-bold leading-none shadow-xs">
+                                     class="w-14 h-14 rounded-full object-cover border-2 border-[#FF5722] shadow-sm">
+                                <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#FF5722] text-white text-[9px] font-bold leading-none shadow-sm">
                                     Baru
                                 </span>
                             </div>
@@ -211,7 +183,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
                             <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" x-on:click="$refs.trainerPhoto.click()" x-bind:disabled="isCompressing || isSubmitting"
-                                        class="px-3.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F6F6F7] hover:bg-white text-xs font-semibold text-[#16151A] transition shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
+                                        class="px-3.5 py-1.5 rounded-full border border-[#E5E7EB] bg-[#F6F6F7] hover:bg-white text-xs font-semibold text-[#16151A] transition shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
                                     <svg class="w-3.5 h-3.5 text-[#565A66]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -299,7 +271,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
                 <div class="pt-2">
                     <button type="submit" x-bind:disabled="isCompressing || isSubmitting"
-                            class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60">
+                            class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
@@ -310,30 +282,23 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
         </div>
 
         <!-- 5. Opsi Pengaturan Keamanan -->
-        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-[0_4px_12px_rgba(0,0,0,0.04)]">
+        <div class="bg-white border border-[#E5E7EB] rounded-2xl px-5 py-4 shadow-sm">
             <a href="{{ route('mobile.trainer.profile.index', ['tab' => 'password']) }}" class="flex items-center justify-between group">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="block text-xs font-bold text-[#16151A] group-hover:text-[#FF5722] transition">Ganti Kata Sandi</span>
-                        <span class="text-[11px] text-[#565A66]">Amankan akun Anda dengan kata sandi baru</span>
-                    </div>
+                <div>
+                    <span class="block text-xs font-bold text-[#16151A] group-hover:text-[#FF5722] transition">Ganti Kata Sandi</span>
+                    <span class="text-[11px] text-[#565A66]">Amankan akun Anda dengan kata sandi baru</span>
                 </div>
-                <svg class="w-4 h-4 text-gray-400 group-hover:translate-x-1 group-hover:text-[#FF5722] transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <svg class="w-4 h-4 text-[#565A66] group-hover:translate-x-1 group-hover:text-[#FF5722] transition-transform shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
         </div>
 
         <!-- 6. Tombol Logout -->
-        <form method="POST" action="{{ route('logout') }}" class="pt-2 pb-6">
+        <form method="POST" action="{{ route('logout') }}" class="pt-1 pb-6">
             @csrf
-            <button type="submit" class="w-full py-3 px-4 rounded-xl border border-rose-200 bg-rose-50/50 hover:bg-rose-50 text-rose-600 font-bold text-xs font-inter flex items-center justify-center gap-2 transition cursor-pointer">
-                <svg class="w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <button type="submit" class="w-full py-3 px-4 rounded-full border border-[#E5E7EB] bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-[#565A66] font-bold text-xs font-inter flex items-center justify-center gap-2 transition shadow-sm cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
                 Keluar dari Akun
@@ -381,7 +346,7 @@ TEMA: LIGHT THEME (#F6F6F7, Surface #FFFFFF, Primary #FF5722, Text #16151A / #56
 
                 <div class="pt-2">
                     <button type="submit"
-                            class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                            class="w-full py-3 rounded-full bg-[#FF5722] hover:bg-[#E64A19] active:scale-[0.99] text-white font-poppins font-bold text-xs uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>

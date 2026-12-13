@@ -27,8 +27,5 @@
 @endphp
 
 <span {{ $attributes->merge(['class' => "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold font-inter {$colorClass}"]) }}>
-    @if ($dot)
-        <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-current shrink-0" aria-hidden="true"></span>
-    @endif
     <span>{{ $slot->isEmpty() ? ($status ? strtoupper($status) : ($type !== 'default' ? ucfirst($type) : '')) : $slot }}</span>
 </span>

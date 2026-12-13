@@ -126,9 +126,9 @@ class AuthenticationTest extends TestCase
         $this->actingAs($member)
             ->get(route('member.dashboard'))
             ->assertOk()
-            ->assertSee('FITCORE')
-            ->assertSee('ATHLETIC')
-            ->assertSee('Konten Beranda Member');
+            ->assertSee('FitCore Athletic')
+            ->assertSee('Kartu Member Digital')
+            ->assertSee($member->name);
     }
 
     public function test_non_members_cannot_view_member_dashboard(): void
