@@ -231,7 +231,7 @@ class ProfileTest extends TestCase
 
         $trainer->refresh()->load('trainerProfile');
         $this->assertSame('Coach Dika Updated', $trainer->name);
-        $this->assertSame('08123456789', $trainer->phone);
+        $this->assertSame('628123456789', $trainer->phone);
         $this->assertNotNull($trainer->avatar);
         $this->assertSame('Strength & Conditioning', $trainer->trainerProfile->specialization);
         $this->assertSame(6, $trainer->trainerProfile->experience);

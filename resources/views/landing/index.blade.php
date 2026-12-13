@@ -11,7 +11,7 @@
 |--------------------------------------------------------------------------
 --}}
 
-<x-layouts.public title="FitCore Athletic - Studio Latihan Kekuatan & Personal Trainer" active-tab="home">
+<x-layouts.public title="FitCore Athletic - Pusat Latihan Kekuatan & Personal Trainer" active-tab="home">
 
     <!-- 1. HERO SECTION -->
     <section class="relative bg-white text-[#16151A] py-16 lg:py-24 border-b border-[#E5E7EB]">
@@ -25,7 +25,7 @@
                     </h1>
 
                     <p class="text-base sm:text-lg text-[#565A66] max-w-xl font-normal leading-relaxed">
-                        Latihan kekuatan terstruktur dengan akses studio 24/7, sistem check-in QR digital, dan pendampingan sesi Personal Trainer terjadwal.
+                        Latihan kekuatan terstruktur dengan akses gym 24/7, sistem check-in QR digital, dan pendampingan sesi Personal Trainer terjadwal.
                     </p>
 
                     <div class="flex flex-wrap items-center gap-4 pt-2">
@@ -38,13 +38,13 @@
                     </div>
                 </div>
 
-                <!-- Kolom Kanan: Studio Visual Card (Tanpa Fake Telemetry) -->
+                <!-- Kolom Kanan: Visual Suasana Gym -->
                 <div class="lg:col-span-5">
                     <div class="bg-[#F6F6F7] p-4 rounded-3xl border border-[#E5E7EB] shadow-[0_12px_32px_rgba(0,0,0,0.06)] space-y-4">
                         <div class="aspect-[16/10] rounded-2xl overflow-hidden bg-white border border-[#E5E7EB]">
                             <img
-                                src="{{ asset('images/membership-card/background.jpg') }}"
-                                alt="Arena Latihan FitCore SCBD"
+                                src="{{ asset('images/hero/gym-atmosphere.webp') }}"
+                                alt="Suasana Area Latihan FitCore Gym"
                                 class="w-full h-full object-cover"
                             >
                         </div>
@@ -65,13 +65,13 @@
         </div>
     </section>
 
-    <!-- 2. KEY METRICS STRIP (DATA AKTUAL & FAKTUAL STUDIO) -->
+    <!-- 2. KEY METRICS STRIP (DATA AKTUAL & FAKTUAL GYM) -->
     <section class="bg-[#F6F6F7] border-b border-[#E5E7EB] py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-[#E5E7EB]">
                 <div class="pt-4 md:pt-0">
                     <span class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#16151A] tracking-tight">24 / 7</span>
-                    <p class="text-xs sm:text-sm font-semibold text-[#565A66] mt-1">Akses Studio Nonstop</p>
+                    <p class="text-xs sm:text-sm font-semibold text-[#565A66] mt-1">Akses Gym Nonstop</p>
                 </div>
                 <div class="pt-4 md:pt-0">
                     <span class="font-poppins font-extrabold text-3xl sm:text-4xl text-[#FF5722] tracking-tight">{{ $totalTrainers ?? $trainers->count() }}</span>
@@ -264,7 +264,7 @@
                 Siap Mengubah Batasan Diri Anda?
             </h2>
             <p class="text-[#565A66] text-sm sm:text-base max-w-xl mx-auto font-normal">
-                Pilih paket membership yang sesuai dengan target latihan Anda dan mulai akses studio FitCore hari ini.
+                Pilih paket membership yang sesuai dengan target latihan Anda dan mulai akses gym FitCore hari ini.
             </p>
             <div class="pt-4 flex items-center justify-center gap-4">
                 <a href="{{ route('landing.packages') }}" class="px-8 py-3.5 rounded-full bg-[#FF5722] hover:bg-[#E64A19] text-white text-sm font-bold shadow-lg shadow-orange-500/25 transition transform hover:-translate-y-0.5">

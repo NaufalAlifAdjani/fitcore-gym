@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Member;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Services\InvoicePdfService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -91,6 +92,29 @@ class TransactionHistoryController extends Controller
             });
         }
 
+        // Filter tanggal spesifik (klik kalender tanggal)
+        $currentDate = '';
+        if ($request->filled('date')) {
+            try {
+                $parsedDate = Carbon::createFromFormat('Y-m-d', (string) $request->input('date'), 'Asia/Jakarta');
+                if ($parsedDate !== false) {
+                    $currentDate = $parsedDate->format('Y-m-d');
+                    $startOfDay = $parsedDate->copy()->startOfDay();
+                    $endOfDay = $parsedDate->copy()->endOfDay();
+
+                    $query->where(function ($dateQuery) use ($startOfDay, $endOfDay): void {
+                        $dateQuery->whereBetween('transfer_date', [$startOfDay, $endOfDay])
+                            ->orWhere(function ($fallbackQuery) use ($startOfDay, $endOfDay): void {
+                                $fallbackQuery->whereNull('transfer_date')
+                                    ->whereBetween('created_at', [$startOfDay, $endOfDay]);
+                            });
+                    });
+                }
+            } catch (\Throwable) {
+                $currentDate = '';
+            }
+        }
+
         // Eksekusi query dengan urutan transaksi terbaru (konsisten dengan fallback transfer_date ?? created_at)
         $payments = $query
             ->orderByRaw('COALESCE(transfer_date, created_at) DESC')
@@ -115,6 +139,7 @@ class TransactionHistoryController extends Controller
             'currentSearch' => (string) $request->input('search', ''),
             'currentStatus' => (string) $request->input('status', 'all'),
             'currentYear' => (string) $request->input('year', 'all'),
+            'currentDate' => $currentDate,
         ]);
     }
 

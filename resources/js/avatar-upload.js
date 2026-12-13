@@ -24,7 +24,9 @@ export default function imageUploader(config = {}) {
         dimensionSteps,
         photoName: null,
         photoPreview: null,
+        existingAvatarUrl: config.existingAvatarUrl || null,
         previewObjectUrl: null,
+        previewModalOpen: false,
         compressedFile: null,
         errorMessage: '',
         statusMessage: '',
@@ -66,11 +68,26 @@ export default function imageUploader(config = {}) {
             }
             this.photoName = null;
             this.photoPreview = null;
+            this.previewModalOpen = false;
             this.compressedFile = null;
             this.statusMessage = '';
             if (inputEl) {
                 inputEl.value = '';
             }
+        },
+
+        get previewModalSrc() {
+            return this.photoPreview || this.existingAvatarUrl;
+        },
+
+        openPreviewModal() {
+            if (this.previewModalSrc) {
+                this.previewModalOpen = true;
+            }
+        },
+
+        closePreviewModal() {
+            this.previewModalOpen = false;
         },
 
         removeFile(inputEl) {

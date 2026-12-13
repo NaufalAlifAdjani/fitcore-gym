@@ -23,7 +23,7 @@
                 />
                 @if ($currentSearch)
                     <a
-                        href="{{ route('member.riwayat-transaksi.index', array_filter(['status' => $currentStatus !== 'all' ? $currentStatus : null, 'year' => $currentYear !== 'all' ? $currentYear : null])) }}"
+                        href="{{ route('member.riwayat-transaksi.index', array_filter(['status' => $currentStatus !== 'all' ? $currentStatus : null, 'year' => $currentYear !== 'all' ? $currentYear : null, 'date' => !empty($currentDate) ? $currentDate : null])) }}"
                         class="text-[#565A66] hover:text-[#16151A] transition text-sm shrink-0 leading-none"
                         title="Hapus kata kunci"
                     >
@@ -90,8 +90,21 @@
             </button>
         </div>
 
-        <!-- 3. Dropdown Tahun di Kanan -->
-        <div class="flex items-center gap-2 self-end lg:self-center shrink-0">
+        <!-- 3. Filter Tanggal, Tahun & Submit di Kanan -->
+        <div class="flex flex-wrap items-center gap-2 self-end lg:self-center shrink-0">
+            <div>
+                <label for="date-filter-input" class="sr-only">Pilih Tanggal</label>
+                <input
+                    id="date-filter-input"
+                    type="date"
+                    name="date"
+                    value="{{ $currentDate ?? '' }}"
+                    onchange="this.form.submit()"
+                    class="rounded-full border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-inter font-semibold text-[#16151A] shadow-sm hover:border-[#FF5722]/50 focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] cursor-pointer transition"
+                    title="Filter tanggal transaksi"
+                />
+            </div>
+
             <div class="relative">
                 <label for="year-select" class="sr-only">Pilih Tahun</label>
                 <select
@@ -121,7 +134,7 @@
             </button>
 
             <!-- Tombol Reset jika filter aktif -->
-            @if ($currentSearch || ($currentStatus && $currentStatus !== 'all') || ($currentYear && $currentYear !== 'all'))
+            @if ($currentSearch || ($currentStatus && $currentStatus !== 'all') || ($currentYear && $currentYear !== 'all') || !empty($currentDate))
                 <a
                     href="{{ route('member.riwayat-transaksi.index') }}"
                     class="rounded-full border border-[#E5E7EB] bg-[#F6F6F7] hover:bg-[#E5E7EB] text-[#565A66] hover:text-[#16151A] px-3.5 py-2 font-inter font-semibold text-xs transition"

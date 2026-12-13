@@ -652,4 +652,52 @@ class TransactionHistoryTest extends TestCase
         $firstPayment = $grouped->flatten()->first();
         $this->assertSame('INV-NEW-PENDING', $firstPayment->invoice_id);
     }
+
+    public function test_member_can_filter_transactions_by_specific_clickable_date(): void
+    {
+        $member = User::factory()->member()->create();
+        $bank = Bank::create([
+            'name' => 'BCA',
+            'account_number' => '1234567890',
+            'account_holder' => 'FitCore Gym',
+            'status' => 'active',
+        ]);
+        $package = MembershipPackage::create([
+            'name' => 'FitCore Starter Pass',
+            'tier' => 'Basic',
+            'price' => 450000,
+            'duration_days' => 30,
+            'is_active' => true,
+        ]);
+
+        Payment::create([
+            'invoice_id' => 'INV-DATE-MATCH',
+            'member_id' => $member->id,
+            'bank_id' => $bank->id,
+            'package_id' => $package->id,
+            'package_type' => 'membership',
+            'payment_type' => 'membership',
+            'amount' => 450000,
+            'status' => 'verified',
+            'transfer_date' => Carbon::create(2026, 10, 15, 14, 30, 0, 'Asia/Jakarta'),
+        ]);
+
+        Payment::create([
+            'invoice_id' => 'INV-DATE-OTHER',
+            'member_id' => $member->id,
+            'bank_id' => $bank->id,
+            'package_id' => $package->id,
+            'package_type' => 'membership',
+            'payment_type' => 'membership',
+            'amount' => 450000,
+            'status' => 'verified',
+            'transfer_date' => Carbon::create(2026, 10, 20, 10, 0, 0, 'Asia/Jakarta'),
+        ]);
+
+        $response = $this->actingAs($member)->get(route('member.riwayat-transaksi.index', ['date' => '2026-10-15']));
+
+        $response->assertOk()
+            ->assertSee('INV-DATE-MATCH')
+            ->assertDontSee('INV-DATE-OTHER');
+    }
 }

@@ -96,8 +96,8 @@ class TrainerCommissionAndShiftTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Pendapatan &amp; Komisi Sesi Latihan', false);
-        $response->assertSee('Tarif: Rp 75.000 / Sesi');
-        $response->assertSee('Shift: Sore (14:00 – 22:00 WIB)');
+        $response->assertSee('Tarif Komisi per Sesi');
+        $response->assertSee('Rp 75.000');
     }
 
     public function test_session_completion_snapshots_trainer_commission_earnings(): void

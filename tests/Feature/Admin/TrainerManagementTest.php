@@ -286,7 +286,7 @@ class TrainerManagementTest extends TestCase
         $response->assertRedirect(route('admin.trainers.index'));
         $response->assertSessionHas('success');
 
-        $this->assertEquals('081234567890', $trainer->fresh()->phone);
+        $this->assertEquals('6281234567890', $trainer->fresh()->phone);
     }
 
     public function test_admin_can_toggle_trainer_status(): void

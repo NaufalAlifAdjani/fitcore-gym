@@ -135,6 +135,7 @@ class OwnerAndAdminAccessTest extends TestCase
         $createdAdmin = User::where('email', 'resepsionis@fitcore.test')->first();
         $this->assertNotNull($createdAdmin);
         $this->assertSame('admin', $createdAdmin->role);
+        $this->assertSame('6281234567890', $createdAdmin->phone);
         $this->assertSame('active', $createdAdmin->status);
         $this->assertNotNull($createdAdmin->email_verified_at);
 
@@ -147,6 +148,7 @@ class OwnerAndAdminAccessTest extends TestCase
         ])->assertRedirect(route('admin.admins.index'));
 
         $this->assertSame('Resepsionis Sore', $createdAdmin->fresh()->name);
+        $this->assertSame('6281299999999', $createdAdmin->fresh()->phone);
 
         // Toggle status to inactive
         $this->actingAs($owner)

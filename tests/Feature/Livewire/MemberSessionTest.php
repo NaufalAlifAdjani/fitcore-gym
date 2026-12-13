@@ -36,4 +36,16 @@ class MemberSessionTest extends TestCase
         // Ensure root element has wire:id directly
         $this->assertMatchesRegularExpression('/^\s*<div[^>]+wire:id/m', $rootTag);
     }
+
+    public function test_member_sessions_page_includes_livewire_styles_and_config_so_loading_skeleton_is_hidden_initially(): void
+    {
+        $member = User::factory()->create(['role' => 'member']);
+
+        $response = $this->actingAs($member)->get(route('pt-sessions.index'));
+
+        $response->assertOk()
+            ->assertSee('[wire\:loading][wire\:loading]', false)
+            ->assertSee('wire:loading.inline-flex.delay.short', false)
+            ->assertSee('livewireScriptConfig', false);
+    }
 }
