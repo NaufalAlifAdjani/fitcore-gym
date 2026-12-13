@@ -84,35 +84,6 @@
                                 / Sesi
                             </div>
                         </div>
-
-                        <!-- Accordion Interaktif Layanan Termasuk -->
-                        <div class="mt-2.5" x-data="{ openBenefits: false }">
-                            <button type="button" @click="openBenefits = !openBenefits" class="w-full flex items-center justify-between py-1.5 px-2 rounded-lg bg-[#F6F6F7] hover:bg-gray-100 border border-[#E5E7EB] text-[10px] font-bold text-[#565A66] hover:text-[#16151A] transition">
-                                <span class="truncate">Layanan</span>
-                                <svg class="w-3 h-3 shrink-0 transition-transform duration-200" :class="{ 'rotate-180': openBenefits }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </button>
-
-                            <div x-show="openBenefits" x-collapse x-cloak class="mt-1.5 space-y-1 text-[10px] text-[#565A66] bg-[#F6F6F7]/80 p-2 rounded-xl border border-[#E5E7EB] leading-snug">
-                                <div class="flex items-start gap-1">
-                                    <span class="text-[#FF5722] font-black shrink-0">✓</span>
-                                    <span>1-on-1 ({{ $sessionDuration }} Menit / Sesi)</span>
-                                </div>
-                                <div class="flex items-start gap-1">
-                                    <span class="text-[#FF5722] font-black shrink-0">✓</span>
-                                    <span>Pilih Pelatih FitCore</span>
-                                </div>
-                                <div class="flex items-start gap-1">
-                                    <span class="text-[#FF5722] font-black shrink-0">✓</span>
-                                    <span>Booking Jadwal Online</span>
-                                </div>
-                                <div class="flex items-start gap-1">
-                                    <span class="text-[#FF5722] font-black shrink-0">✓</span>
-                                    <span>Pantau Riwayat Latihan</span>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- CTA Button -->

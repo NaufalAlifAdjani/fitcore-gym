@@ -12,7 +12,7 @@
 --}}
 
 @php
-    $hasActiveFilter = (bool) ($currentSearch || ($currentStatus && $currentStatus !== 'all') || ($currentYear && $currentYear !== 'all'));
+    $hasActiveFilter = (bool) ($currentSearch || ($currentStatus && $currentStatus !== 'all') || ($currentYear && $currentYear !== 'all') || !empty($currentDate));
 @endphp
 
 <x-layouts.mobile-app title="Riwayat Transaksi - FitCore Athletic" active-tab="history">
@@ -83,8 +83,20 @@
                 </button>
             </div>
 
-            <div class="flex items-center justify-between gap-2">
-                <div class="relative flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex-1 min-w-[130px]">
+                    <label for="mobile-date-input" class="sr-only">Pilih Tanggal</label>
+                    <input
+                        id="mobile-date-input"
+                        type="date"
+                        name="date"
+                        value="{{ $currentDate ?? '' }}"
+                        onchange="this.form.submit()"
+                        class="w-full rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#16151A] focus:border-[#FF5722] focus:outline-none cursor-pointer"
+                    />
+                </div>
+
+                <div class="relative flex-1 min-w-[120px]">
                     <label for="mobile-year-select" class="sr-only">Pilih Tahun</label>
                     <select
                         id="mobile-year-select"
@@ -127,6 +139,7 @@
                     'status' => $statusKey,
                     'search' => $currentSearch ?: null,
                     'year' => ($currentYear && $currentYear !== 'all') ? $currentYear : null,
+                    'date' => !empty($currentDate) ? $currentDate : null,
                 ])) }}"
                    class="px-3.5 py-1.5 rounded-full transition shrink-0 whitespace-nowrap {{ $currentStatus === $statusKey ? 'bg-[#FF5722] text-white shadow-xs' : 'bg-white text-[#565A66] border border-[#E5E7EB] hover:text-[#16151A]' }}">
                     {{ $statusLabel }}

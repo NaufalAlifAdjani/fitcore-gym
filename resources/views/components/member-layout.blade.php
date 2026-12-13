@@ -29,6 +29,7 @@
 
         <!-- Scripts & Styles -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @livewireStyles
     </head>
     <body class="bg-[#F6F6F7] font-sans antialiased text-[#16151A] selection:bg-[#FF5722] selection:text-white flex flex-col min-h-screen">
         <x-skeleton.top-bar />
@@ -53,5 +54,6 @@
         <x-avatar-error-modal />
 
         @stack('scripts')
+        @livewireScriptConfig
     </body>
 </html>
