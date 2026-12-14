@@ -701,86 +701,10 @@
         <header class="header-card">
             <div class="header-top">
                 <div>
-                    <div class="brand-pill">
-                        <span class="brand-dot"></span>
-                        FitCore Athletic &middot; QA Engineering Report
-                    </div>
                     <h1>QA Test Report Dashboard</h1>
-                    <p class="subtitle">
-                        Rekapitulasi terverifikasi hasil pengujian otomatis Playwright E2E, White-Box Unit Test PHPUnit,
-                        Laravel Feature Tests, serta ketertelusuran skenario &amp; laporan cacat perangkat lunak.
-                    </p>
                 </div>
-                <div class="status-banner">
-                    <span>&#10003;</span>
-                    <span>0 Open Bug &middot; E2E 23/23 &amp; Feature 139/139 PASS</span>
-                </div>
-            </div>
-            <div class="meta-pills">
-                <div class="meta-pill">Branch: <strong>test/pmpl-e2e-fitcore</strong></div>
-                <div class="meta-pill">Runtime: <strong>Laravel 11 &middot; PHP 8.5.10 &middot; SQLite</strong></div>
-                <div class="meta-pill">Browser Engine: <strong>Playwright Chromium (Python 3.10.6)</strong></div>
-                <div class="meta-pill">Pemutakhiran: <strong>13 Desember 2026</strong></div>
             </div>
         </header>
-
-        <!-- Summary KPI Cards -->
-        <section class="kpi-grid" aria-label="Ringkasan Metrik Pengujian">
-            <div class="kpi-card">
-                <div>
-                    <div class="kpi-label">Total Tes Dieksekusi</div>
-                    <div class="kpi-value">171 <span class="unit">tes</span></div>
-                </div>
-                <div class="kpi-foot">
-                    <span class="badge badge-pass">171 PASS (100%)</span>
-                    <span class="badge badge-pass">0 FAIL</span>
-                </div>
-            </div>
-
-            <div class="kpi-card">
-                <div>
-                    <div class="kpi-label">Playwright E2E Suite</div>
-                    <div class="kpi-value">23 <span class="unit">/ 23 PASS</span></div>
-                </div>
-                <div class="kpi-foot">
-                    <span>9 berkas (re-verify pembayaran OK)</span>
-                    <span class="badge badge-pass">100%</span>
-                </div>
-            </div>
-
-            <div class="kpi-card">
-                <div>
-                    <div class="kpi-label">White-Box Unit Tests</div>
-                    <div class="kpi-value">9 <span class="unit">/ 9 PASS</span></div>
-                </div>
-                <div class="kpi-foot">
-                    <span>16 assertions &middot; 173 ms</span>
-                    <span class="badge badge-pass">100%</span>
-                </div>
-            </div>
-
-            <div class="kpi-card">
-                <div>
-                    <div class="kpi-label">Laravel Feature Tests</div>
-                    <div class="kpi-value">139 <span class="unit">/ 139 PASS</span></div>
-                </div>
-                <div class="kpi-foot">
-                    <span>13/13 berkas lulus penuh</span>
-                    <span class="badge badge-pass">100%</span>
-                </div>
-            </div>
-
-            <div class="kpi-card">
-                <div>
-                    <div class="kpi-label">Test Plan &amp; Cakupan</div>
-                    <div class="kpi-value">17 <span class="unit">TP &middot; 31 TS &middot; 32 TC</span></div>
-                </div>
-                <div class="kpi-foot">
-                    <span class="badge badge-pass">11 Closed</span>
-                    <span class="badge badge-pass">0 Open</span>
-                </div>
-            </div>
-        </section>
 
         <!-- Navigation Tabs -->
         <nav class="tabs-header" role="tablist" aria-label="Rincian Hasil Pengujian">
@@ -806,7 +730,7 @@
             </button>
             <button type="button" class="tab-btn" data-tab="bugs">
                 <span>Bug Report (IEEE 829)</span>
-                <span class="tab-count">11</span>
+                <span class="tab-count">26</span>
             </button>
             <button type="button" class="tab-btn" data-tab="uat">
                 <span>Hasil UAT (Responden)</span>
@@ -1017,7 +941,7 @@
 
         <!-- Tab 5: Bug Report -->
         <section id="tab-bugs" class="card tab-panel">
-            <h2 class="card-title">Bug Report Terverifikasi (`BR-FITCORE-2026-V1.0` — 11 Entri)</h2>
+            <h2 class="card-title">Bug Report Terverifikasi (`BR-FITCORE-2026-V1.0` — 26 Entri)</h2>
             <p class="card-desc">Rekapitulasi temuan cacat aplikasi, model, dan skrip otomasi beserta status perbaikan ulangnya.</p>
             <div class="table-wrap">
                 <table>
@@ -1391,7 +1315,22 @@
             { id: "BUG-08", title: "Locator slot PT gagal cocok akibat whitespace <span> & loading Alpine", mod: "tests/e2e/test_reservasi_pt.py", sev: "High", fix: "Memakai locator button:enabled dengan word boundary \\b & timeout=25000", status: "CLOSED" },
             { id: "BUG-09", title: "Modal Livewire pembatalan sesi gagal menutup saat public/hot mati", mod: "tests/e2e/test_pembatalan_sesi.py", sev: "High", fix: "Menjalankan suite E2E melawan aset Vite terkompilasi (public/build/manifest.json)", status: "CLOSED" },
             { id: "BUG-10", title: "Sinkronisasi aturan cooldown QR (< 10 menit) & ketertelusuran dokumen", mod: "Dokumen PMPL & Traceability", sev: "Medium", fix: "Menyelaraskan seluruh 6 dokumen PMPL terhadap kode aktual & menghapus mock HTML", status: "CLOSED" },
-            { id: "BUG-11", title: "Direktif @js() di dalam atribut <x-card x-data> menyebabkan Alpine SyntaxError saat upload bukti bayar", mod: "resources/views/components/payment/upload-proof-form.blade.php:18", sev: "Critical", fix: "Diperbaiki mengganti @js() menjadi {{ \\Illuminate\\Support\\Js::from(...) }} di dalam <x-card x-data> serta timeout navigasi async di test_pembayaran.py; terverifikasi 2/2 PASS.", status: "CLOSED" }
+            { id: "BUG-11", title: "Direktif @js() di dalam atribut <x-card x-data> menyebabkan Alpine SyntaxError saat upload bukti bayar", mod: "resources/views/components/payment/upload-proof-form.blade.php:18", sev: "Critical", fix: "Diperbaiki mengganti @js() menjadi {{ \\Illuminate\\Support\\Js::from(...) }} di dalam <x-card x-data> serta timeout navigasi async di test_pembayaran.py; terverifikasi 2/2 PASS.", status: "CLOSED" },
+            { id: "BUG-12", title: "Preview foto profil tidak tampil & normalisasi format nomor HP (628)", mod: "app/Support/PhoneNumberHelper.php & update-profile-information-form.blade.php", sev: "Medium", fix: "Menambahkan PhoneNumberHelper & avatar-upload.js untuk preview foto desktop/mobile serta normalisasi nomor HP 628 (PhoneNormalizationAndAvatarPreviewTest).", status: "CLOSED" },
+            { id: "BUG-13", title: "Boot aplikasi gagal saat tabel settings belum tersedia / database belum siap di CI", mod: "app/Providers/AppServiceProvider.php", sev: "High", fix: "Menangani pengecekan ketersediaan tabel settings saat database belum siap dan menyinkronkan test PushNotificationTest serta TrainerCommissionAndShiftTest.", status: "CLOSED" },
+            { id: "BUG-14", title: "Livewire skeleton macet, teks placeholder layanan & ketiadaan filter tanggal transaksi", mod: "TransactionHistoryController.php, member-layout & calendar.blade.php", sev: "Medium", fix: "Memperbaiki Livewire skeleton di layout member/fitcore, menghapus teks placeholder layanan termasuk, dan menambahkan filter tanggal riwayat transaksi.", status: "CLOSED" },
+            { id: "BUG-15", title: "Detail teknis stack trace tampil di halaman error HTTP & ketiadaan auto-redirect", mod: "bootstrap/app.php, RedirectUrlHelper.php & resources/views/errors/*", sev: "High", fix: "Menyembunyikan detail teknis error 401–503 serta menambahkan auto-redirect lewat RedirectUrlHelper (ErrorHandlingSecurityTest).", status: "CLOSED" },
+            { id: "BUG-16", title: "Fallback routing mobile Owner/Admin bermasalah & patch keamanan Composer", mod: "routes/web.php, .github/workflows/deploy.yml & composer.lock", sev: "High", fix: "Memperbaiki fallback routing mobile role Owner/Admin (MobileRedirectTest), menambah test gate CI/CD, dan pembaruan keamanan composer.", status: "CLOSED" },
+            { id: "BUG-17", title: "Kesalahan logika sesi, komisi, notifikasi & detail klien mobile pada portal Trainer", mod: "Portal Trainer (sessions/index, dashboard, commissions, clients)", sev: "High", fix: "Membenahi logika sesi & komisi trainer, detail klien mobile, notifikasi, dan kompatibilitas Tailwind v3 (MobileTrainerTest & Livewire Sessions/IndexTest).", status: "CLOSED" },
+            { id: "BUG-18", title: "Inkonsistensi profil member, dropdown notifikasi & timezone penjadwalan", mod: "NotificationController.php, PtSessionSlotController.php & member/profile", sev: "Medium", fix: "Menyelaraskan timezone slot PT, dropdown notifikasi, modul profil member, dan kompatibilitas Tailwind v3.", status: "CLOSED" },
+            { id: "BUG-19", title: "Check-in manual resepsionis belum mendukung pencarian kode member atau email", mod: "app/Http/Controllers/CheckInController.php & checkin-scanner.js", sev: "Medium", fix: "Mendukung check-in manual berbasis kode member atau email pada halaman /admin/checkin (terverifikasi pada CheckInTest).", status: "CLOSED" },
+            { id: "BUG-20", title: "Alur booking PT desktop-mobile tidak sinkron & trainer paket PT belum terkunci", mod: "PtSessionController.php, PtSessionService.php & mobile/member/pt-sessions/*", sev: "High", fix: "Menyelaraskan alur booking desktop-mobile, mengunci trainer sesuai paket, serta menambah kontak WhatsApp & notifikasi mobile (PtBookingLockNotificationContactTest).", status: "CLOSED" },
+            { id: "BUG-21", title: "Kesalahan perhitungan sisa kuota PT & kendala booking di mobile/desktop", mod: "PtSessionController.php, PtPackagePurchaseController.php & Livewire/Trainer/Sessions/Index.php", sev: "High", fix: "Membenahi kalkulasi sisa kuota PT serta alur booking di mobile dan desktop (PtBookingEndToEndFlowTest).", status: "CLOSED" },
+            { id: "BUG-22", title: "Kegagalan Livewire morphing akibat karakter BOM UTF-8 & ketiadaan wire:key", mod: "resources/views/**/*.blade.php & member/pt-sessions/calendar.blade.php", sev: "High", fix: "Menghapus karakter BOM UTF-8 di template Blade dan menambahkan wire:key pada kalender sesi PT agar morphing stabil (MemberSessionTest).", status: "CLOSED" },
+            { id: "BUG-23", title: "Penanganan error state login Google OAuth & konfigurasi redirect dinamis gagal", mod: "app/Http/Controllers/Auth/GoogleAuthController.php & config/services.php", sev: "High", fix: "Memperbaiki penanganan error state Google OAuth & konfigurasi redirect dinamis (GoogleAuthenticationTest).", status: "CLOSED" },
+            { id: "BUG-24", title: "Scanner QR gagal memvalidasi membership yang terhubung melalui payment_id", mod: "app/Http/Controllers/CheckInController.php", sev: "Critical", fix: "Mengizinkan validasi check-in QR untuk membership yang berelasi melalui payment_id (terverifikasi pada CheckInTest).", status: "CLOSED" },
+            { id: "BUG-25", title: "ValueError karena enum PtSessionStatus belum memiliki nilai scheduled dan done", mod: "app/Enums/PtSessionStatus.php", sev: "Critical", fix: "Menambahkan nilai enum scheduled dan done pada PtSessionStatus agar perubahan status sesi PT tidak melempar ValueError.", status: "CLOSED" },
+            { id: "BUG-26", title: "Broken link gambar bukti transfer & tombol Approve/Reject modal Alpine admin bermasalah", mod: "app/Models/Payment.php, payment-verification.js & verifikasi-pembayaran/partials/*", sev: "High", fix: "Memperbaiki URL/symlink storage bukti transfer dan integrasi form Alpine.js untuk aksi approve/reject pada modal verifikasi pembayaran admin.", status: "CLOSED" }
         ];
 
         function renderScenarios() {
