@@ -1,48 +1,59 @@
+import re
 from playwright.sync_api import expect
+from conftest import BASE_URL
 
-def test_pembayaran_saldo_kurang_ditolak(page):
-    # Simulasi daftar notifikasi ke Personal Trainer (Awalnya kosong)
-    notifikasi_trainer = []
 
-    # Menggunakan rute interseptor Playwright untuk mensimulasikan alur pembayaran sesi FitCore
-    def rute_checkout(route):
-        html_simulasi = """
-        <!DOCTYPE html>
-        <html>
-        <head><title>Checkout Sesi PT FitCore</title></head>
-        <body style="font-family: sans-serif; padding: 20px;">
-            <h2>Pembayaran Sesi Personal Trainer FitCore</h2>
-            <div>Status Sesi: <span data-testid="status-pesanan">UNPAID</span></div>
-            <div>Saldo Member: <span data-testid="sisa-saldo">Rp24.000</span></div>
-            <div id="wadah-pesan" style="margin: 15px 0;"></div>
-            <button id="btn-bayar" onclick="prosesBayar()">Konfirmasi Pembayaran</button>
+def test_upload_bukti_pembayaran_valid_membuat_transaksi_pending(member_page, valid_receipt_image):
+    """TC-PAY-001: Member memilih paket, mengunggah bukti transfer valid, dan status pending bertahan setelah reload."""
+    member_page.goto(f"{BASE_URL}/membership/packages", wait_until="domcontentloaded")
+    member_page.locator("a[href*='/membership/checkout/']").first.click()
+    member_page.wait_for_load_state("domcontentloaded")
 
-            <script>
-                function prosesBayar() {
-                    document.getElementById('wadah-pesan').innerHTML = 
-                        '<div data-testid="pesan-galat" style="color: red;">Saldo Anda tidak mencukupi untuk melakukan pembayaran sesi ini.</div>';
-                }
-            </script>
-        </body>
-        </html>
-        """
-        route.fulfill(status=200, content_type="text/html", body=html_simulasi)
+    # Centang Syarat & Ketentuan lalu lanjut ke Upload Bukti Transfer
+    member_page.locator("input[type='checkbox'][required]").check()
+    member_page.get_by_role("button", name="Beli Sekarang").click()
+    member_page.wait_for_load_state("domcontentloaded")
 
-    page.route("**/member/checkout-sesi/ORD-FIT-005", rute_checkout)
+    expect(member_page).to_have_url(re.compile(r"/membership/upload-proof/\d+"))
+    expect(member_page.get_by_role("heading", name="Upload Bukti Pembayaran")).to_be_visible()
 
-    # 1. Buka halaman pembayaran sesi PT FitCore
-    page.goto("http://localhost:8000/member/checkout-sesi/ORD-FIT-005")
+    # Isi form bukti transfer dengan file gambar PNG valid
+    member_page.locator("#sender_name").fill("Demo Member E2E")
+    member_page.locator("#proof_image").set_input_files(valid_receipt_image)
+    member_page.get_by_role("button", name="KIRIM BUKTI PEMBAYARAN").click()
+    member_page.wait_for_load_state("domcontentloaded")
 
-    # 2. Act: Klik tombol konfirmasi pembayaran
-    page.get_by_role("button", name="Konfirmasi Pembayaran").click()
+    # Lapisan 1: Layar status pembayaran pending tampil
+    expect(member_page).to_have_url(re.compile(r"/membership/payment-status/\d+"))
+    expect(member_page.get_by_role("heading", name="Bukti Pembayaran Diterima")).to_be_visible()
 
-    # --- LAPISAN 1: Lapisan Layar (Memeriksa pesan kesalahan visual) ---
-    expect(page.get_by_test_id("pesan-galat")).to_contain_text("Saldo")
+    # Lapisan 2: Data persistence setelah reload
+    member_page.reload(wait_until="domcontentloaded")
+    expect(member_page.get_by_role("heading", name="Bukti Pembayaran Diterima")).to_be_visible()
 
-    # --- LAPISAN 2: Lapisan Data (Wajib Reload untuk memastikan integritas data) ---
-    page.reload()
-    expect(page.get_by_test_id("status-pesanan")).to_have_text("UNPAID")
-    expect(page.get_by_test_id("sisa-saldo")).to_have_text("Rp24.000")
+    # Lapisan 3: Tercatat di halaman riwayat transaksi member
+    invoice_text = member_page.locator("span.font-mono").first.inner_text().strip()
+    member_page.goto(f"{BASE_URL}/member/riwayat-transaksi", wait_until="domcontentloaded")
+    expect(member_page.get_by_text(invoice_text)).to_be_visible()
 
-    # --- LAPISAN 3: Efek Lanjutan (Memastikan tidak ada notifikasi yang terkirim) ---
-    assert notifikasi_trainer == []
+
+def test_admin_verifikasi_pembayaran_mengaktifkan_membership(admin_page):
+    """TC-PAY-004: Admin membuka portal verifikasi pembayaran, menyetujui transaksi pending, dan status berubah permanen."""
+    admin_page.goto(f"{BASE_URL}/admin/verifikasi-pembayaran?status=pending", wait_until="domcontentloaded")
+    expect(admin_page.get_by_role("heading", name="Riwayat Pembayaran")).to_be_visible()
+
+    detail_btn = admin_page.get_by_role("button", name="Detail / Verifikasi").first
+    expect(detail_btn).to_be_visible()
+    detail_btn.click()
+
+    # Pastikan modal detail terbuka dan tombol Setujui & Aktifkan tersedia
+    approve_btn = admin_page.get_by_role("button", name="Setujui & Aktifkan")
+    expect(approve_btn).to_be_visible(timeout=15000)
+    invoice_id = admin_page.locator("#payment-detail-title + p").inner_text().strip()
+
+    # Tunggu modal tertutup & JS auto-reload selesai, lalu verifikasi persistence pada tab Verified
+    with admin_page.expect_navigation(wait_until="domcontentloaded", timeout=15000):
+        approve_btn.click()
+
+    admin_page.goto(f"{BASE_URL}/admin/verifikasi-pembayaran?status=verified&search={invoice_id}", wait_until="domcontentloaded")
+    expect(admin_page.get_by_text(invoice_id, exact=True)).to_be_visible()

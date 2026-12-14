@@ -1,128 +1,47 @@
-import pytest
+import re
 from playwright.sync_api import expect
-
-# Fixture API: Menyiapkan 3 reservasi aktif sekaligus pembersihannya (teardown)
-@pytest.fixture
-def member_dengan_tiga_sesi_aktif(api):
-    # Setup Precondition via API
-    ids = ["RES-001", "RES-002", "RES-003"]
-    for res_id in ids:
-        api.post("/api/test/reservasi-pt", {
-            "id": res_id, "member_id": "MEM-001", "status": "ACTIVE"
-        })
-
-    yield ids  # Tes dijalankan pada tahap ini
-
-    # Teardown: Pembersihan otomatis setelah tes selesai
-    for res_id in ids:
-        api.delete(f"/api/test/reservasi-pt/{res_id}")
+from conftest import BASE_URL
 
 
-# --- Alur Positif: Reservasi Sesi Baru Berhasil ---
-def test_reservasi_sesi_pt_berhasil(page):
-    def rute_booking_positif(route):
-        html_content = """
-        <!DOCTYPE html>
-        <html>
-        <head><title>Booking Personal Trainer FitCore</title></head>
-        <body style="font-family: sans-serif; padding: 20px;">
-            <h2>Booking Sesi Personal Trainer</h2>
-            <form onsubmit="event.preventDefault(); simpan();">
-                <label for="trainer">Pilih Trainer</label>
-                <select id="trainer" name="trainer">
-                    <option value="Budi Santoso">Budi Santoso</option>
-                </select>
-                <br><br>
-                <label for="jadwal">Jadwal Sesi</label>
-                <input id="jadwal" name="jadwal" type="text" />
-                <br><br>
-                <button type="submit">Konfirmasi Booking</button>
-            </form>
-            <div id="pesan-box"></div>
-            <table border="1" style="margin-top: 15px;">
-                <tbody id="tabel-body">
-                    <tr class="baris-reservasi"><td>Sesi 1</td><td>Budi Santoso</td></tr>
-                </tbody>
-            </table>
-            <script>
-                function simpan() {
-                    document.getElementById('pesan-box').innerHTML = 
-                        '<div data-testid="pesan-sukses" style="color: green;">Booking berhasil dikonfirmasi</div>';
-                }
-            </script>
-        </body>
-        </html>
-        """
-        route.fulfill(status=200, content_type="text/html", body=html_content)
+def test_reservasi_sesi_pt_berhasil(member_page):
+    """TC-PT-004: Member mengajukan booking sesi PT pada slot tersedia dan sisa kuota berkurang tepat 1 setelah reload."""
+    # Catat sisa kuota sebelum booking
+    member_page.goto(f"{BASE_URL}/pt-sessions", wait_until="domcontentloaded")
+    quota_before_text = member_page.locator("div.font-extrabold span.text-\\[\\#FF5722\\]").first.inner_text().strip()
+    quota_before = int(quota_before_text)
 
-    page.route("**/member/booking-pt/new", rute_booking_positif)
+    # Buka form booking sesi PT (default trainer Coach Rama, initialDate besok)
+    member_page.goto(f"{BASE_URL}/pt-sessions/create", wait_until="domcontentloaded")
+    expect(member_page.get_by_role("heading", name="Pilih Jadwal & Jam Sesi Personal Trainer")).to_be_visible()
 
-    # 1. Buka form booking sesi PT
-    page.goto("http://localhost:8000/member/booking-pt/new")
-    page.get_by_label("Pilih Trainer").select_option("Budi Santoso")
-    page.get_by_label("Jadwal Sesi").fill("2026-11-05 10:00")
-    page.get_by_role("button", name="Konfirmasi Booking").click()
+    # Tunggu slot tersedia di shift sore Coach Rama (14:00 - 21:00) selesai dimuat dari server
+    slot_btn = member_page.locator("button:enabled").filter(
+        has_text=re.compile(r"\b(14|15|16|17|18|19|20|21):00\b")
+    ).first
+    expect(slot_btn).to_be_visible(timeout=25000)
+    expect(slot_btn).to_be_enabled(timeout=25000)
+    slot_btn.click()
 
-    # Lapisan 1: Layar
-    expect(page.get_by_test_id("pesan-sukses")).to_contain_text("Booking berhasil dikonfirmasi")
+    submit_btn = member_page.get_by_role("button", name="Konfirmasi Booking Sesi")
+    expect(submit_btn).to_be_enabled()
+    submit_btn.click()
+    member_page.wait_for_load_state("domcontentloaded")
 
-    # Lapisan 2: Data setelah Reload
-    page.reload()
-    expect(page.locator("tr.baris-reservasi")).to_have_count(1)
+    # Lapisan 1: Modal sukses booking muncul
+    expect(member_page.get_by_text("Booking Berhasil Diajukan!")).to_be_visible()
+
+    # Lapisan 2 & 3: Reload halaman /pt-sessions dan verifikasi sisa kuota berkurang 1 di DB
+    member_page.goto(f"{BASE_URL}/pt-sessions", wait_until="domcontentloaded")
+    quota_after_text = member_page.locator("div.font-extrabold span.text-\\[\\#FF5722\\]").first.inner_text().strip()
+    assert int(quota_after_text) == quota_before - 1
 
 
-# --- Alur Negatif: Batas Maksimal 3 Reservasi Aktif (Tiga Lapisan Lengkap) ---
-def test_reservasi_melebihi_batas_ditolak(page, member_dengan_tiga_sesi_aktif):
-    def rute_booking_negatif(route):
-        html_content = """
-        <!DOCTYPE html>
-        <html>
-        <head><title>Booking Personal Trainer FitCore</title></head>
-        <body style="font-family: sans-serif; padding: 20px;">
-            <h2>Booking Sesi Personal Trainer</h2>
-            <form onsubmit="event.preventDefault(); prosesDitolak();">
-                <label for="trainer">Pilih Trainer</label>
-                <select id="trainer" name="trainer">
-                    <option value="Budi Santoso">Budi Santoso</option>
-                </select>
-                <br><br>
-                <label for="jadwal">Jadwal Sesi</label>
-                <input id="jadwal" name="jadwal" type="text" />
-                <br><br>
-                <button type="submit">Konfirmasi Booking</button>
-            </form>
-            <div id="pesan-box"></div>
-            <table border="1" style="margin-top: 15px;">
-                <tbody id="tabel-jadwal">
-                    <tr class="baris-reservasi"><td>Sesi 1</td><td>Aktif</td></tr>
-                    <tr class="baris-reservasi"><td>Sesi 2</td><td>Aktif</td></tr>
-                    <tr class="baris-reservasi"><td>Sesi 3</td><td>Aktif</td></tr>
-                </tbody>
-            </table>
-            <script>
-                function prosesDitolak() {
-                    document.getElementById('pesan-box').innerHTML = 
-                        '<div data-testid="pesan-galat" style="color: red;">Batas maksimal 3 reservasi aktif telah tercapai.</div>';
-                }
-            </script>
-        </body>
-        </html>
-        """
-        route.fulfill(status=200, content_type="text/html", body=html_content)
+def test_slot_di_luar_shift_trainer_dinonaktifkan(member_page):
+    """Verifikasi slot pagi (07:00-11:00) dinonaktifkan untuk trainer ber-shift sore pada form booking PT."""
+    member_page.goto(f"{BASE_URL}/pt-sessions/create", wait_until="domcontentloaded")
+    expect(member_page.get_by_role("heading", name="Pilih Jadwal & Jam Sesi Personal Trainer")).to_be_visible()
 
-    page.route("**/member/booking-pt/new", rute_booking_negatif)
-
-    page.goto("http://localhost:8000/member/booking-pt/new")
-    page.get_by_label("Pilih Trainer").select_option("Budi Santoso")
-    page.get_by_label("Jadwal Sesi").fill("2026-11-06 14:00")
-    page.get_by_role("button", name="Konfirmasi Booking").click()
-
-    # --- LAPISAN 1: Layar (Pesan penolakan kuota penuh) ---
-    expect(page.get_by_test_id("pesan-galat")).to_contain_text("Batas maksimal 3 reservasi aktif")
-
-    # --- LAPISAN 2: Data (Setelah reload, jumlah baris reservasi tetap tepat 3) ---
-    page.reload()
-    expect(page.locator("tr.baris-reservasi")).to_have_count(3)
-
-    # --- LAPISAN 3: Efek Lanjutan (Memastikan di sistem tetap hanya 3 data, tidak ada data ke-4) ---
-    assert len(member_dengan_tiga_sesi_aktif) == 3
+    # Tunggu daftar slot selesai dimuat; Coach Rama (shift sore 14:00-22:00) menonaktifkan slot pagi 07:00
+    morning_slot = member_page.get_by_role("button", name="07:00", exact=True).first
+    expect(morning_slot).to_be_visible(timeout=25000)
+    expect(morning_slot).to_be_disabled(timeout=25000)

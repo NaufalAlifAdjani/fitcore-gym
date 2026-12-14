@@ -1,18 +1,19 @@
 from playwright.sync_api import expect
-
-# --- Versi 1: Precondition Lewat API Fixture (Sangat Cepat & Mandiri) ---
-def test_precondition_lewat_api(sesi_pt_processing):
-    # Data sudah langsung siap status PROCESSING tanpa perlu mengeklik form
-    assert sesi_pt_processing["data"]["status"] == "PROCESSING"
-    assert sesi_pt_processing["data"]["id"] == "SESI-PT-003"
+from conftest import BASE_URL, login_public
 
 
-# --- Versi 2: Precondition Lewat Antarmuka (Klik Manual dari Login - Lambat) ---
-def test_precondition_lewat_antarmuka_klik(page):
-    # Harus membuka halaman login, mengisi form, dan klik tombol satu per satu
-    page.goto("http://localhost:8000/login", wait_until="domcontentloaded")
-    page.get_by_label("Email atau Nomor WhatsApp").fill("member@fitcore.test")
-    page.get_by_label("Kata Sandi").fill("password123")
-    page.get_by_role("button", name="Masuk Sekarang").click()
+def test_precondition_cepat_dengan_fixture_terautentikasi(member_page):
+    """Precondition cepat via fixture context terautentikasi langsung membuka daftar sesi PT."""
+    member_page.goto(f"{BASE_URL}/pt-sessions", wait_until="domcontentloaded")
 
-    expect(page).to_have_url("http://localhost:8000/member/dashboard")
+    expect(member_page.get_by_text("Riwayat Sesi")).to_be_visible()
+    expect(member_page.get_by_text("Sisa Kuota Sesi")).to_be_visible()
+
+
+def test_precondition_lewat_antarmuka_login_manual(page):
+    """Pembanding: menyiapkan precondition dengan mengisi form login secara manual melalui UI."""
+    login_public(page, "member@gym.test", "password123")
+    page.goto(f"{BASE_URL}/pt-sessions", wait_until="domcontentloaded")
+
+    expect(page).to_have_url(f"{BASE_URL}/pt-sessions")
+    expect(page.get_by_text("Riwayat Sesi")).to_be_visible()
