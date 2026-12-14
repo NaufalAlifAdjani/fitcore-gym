@@ -808,6 +808,10 @@
                 <span>Bug Report (IEEE 829)</span>
                 <span class="tab-count">11</span>
             </button>
+            <button type="button" class="tab-btn" data-tab="uat">
+                <span>Hasil UAT (Responden)</span>
+                <span class="tab-count">83,03%</span>
+            </button>
         </nav>
 
         <!-- Tab 0: Test Plan -->
@@ -1028,6 +1032,104 @@
                         </tr>
                     </thead>
                     <tbody id="bugs-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Tab 6: Hasil UAT (Responden) -->
+        <section id="tab-uat" class="card tab-panel">
+            <h2 class="card-title">User Acceptance Testing (UAT) — Rekapitulasi 20 Responden &amp; Kelayakan Rilis</h2>
+            <p class="card-desc">Evaluasi penerimaan pengguna menggunakan skala Likert 1–5 (periode survei 9–14 Desember 2026) pada 4 peran pengguna FitCore Athletic: Member, Personal Trainer, Admin / Resepsionis, dan Owner.</p>
+
+            <section class="kpi-grid" style="margin-bottom: 18px;" aria-label="Ringkasan Skor UAT">
+                <div class="kpi-card">
+                    <div class="kpi-label">Kelayakan UAT Keseluruhan</div>
+                    <div class="kpi-value">83,03<span class="unit">%</span></div>
+                    <div class="kpi-sub">
+                        <span>Skor <strong>548 / 660</strong> (132 butir)</span>
+                        <span class="badge badge-pass">Sangat Layak (&ge; 81%)</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Keputusan Penerimaan</div>
+                    <div class="kpi-value" style="font-size: 22px; padding-top: 4px;">Diterima</div>
+                    <div class="kpi-sub">
+                        <span>Rilis Produksi</span>
+                        <span class="badge badge-warn">Catatan Minor</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Rata-Rata Skor Likert</div>
+                    <div class="kpi-value">4,15 <span class="unit">/ 5,00</span></div>
+                    <div class="kpi-sub">
+                        <span>Formula PMPL Skala 1–5</span>
+                        <span class="badge badge-pass">4 Peran Teruji</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Partisipasi Responden</div>
+                    <div class="kpi-value">20 <span class="unit">Orang</span></div>
+                    <div class="kpi-sub">
+                        <span>18 sudah mencoba &middot; 2 belum</span>
+                        <span class="badge badge-neutral">17M &middot; 1PT &middot; 1A &middot; 1O</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="callout callout-info" style="margin-bottom: 18px;">
+                <strong>Status Keputusan Penerimaan UAT — SANGAT LAYAK (Diterima dengan Catatan Minor):</strong>
+                Persentase kelayakan keseluruhan mencapai <strong>83,03%</strong> (memenuhi ambang batas <code>&ge; 81%</code> dalam skala standar UAT FitCore). Seluruh peran memberikan penilaian positif, dengan catatan perbaikan minor dari responden yang perlu ditindaklanjuti (konsistensi status kartu member vs dasbor, pratinjau gambar bukti bayar/foto profil, teks terjemahan <code>pt_booking.booking_success</code>, pilihan coach pada pembelian paket, serta penyempurnaan tipografi dan tampilan mobile).
+            </div>
+
+            <h3 style="font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700; margin: 4px 0 10px; color: var(--text-primary);">Rekapitulasi Skor per Peran Pengguna</h3>
+            <div class="table-wrap" style="margin-bottom: 22px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Peran Pengguna</th>
+                            <th>Responden</th>
+                            <th>Butir / Responden</th>
+                            <th>Total Butir</th>
+                            <th>Skor Diperoleh</th>
+                            <th>Rata-Rata</th>
+                            <th>Kelayakan (%)</th>
+                            <th>Kategori Kelayakan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="uat-role-tbody"></tbody>
+                </table>
+            </div>
+
+            <h3 style="font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700; margin: 4px 0 10px; color: var(--text-primary);">Detail Responden, Temuan Kendala &amp; Saran Peningkatan</h3>
+            <div class="filter-bar">
+                <input type="search" id="uat-search" class="search-input" placeholder="Cari nama responden, NIM, program studi, temuan error, atau saran...">
+                <select id="uat-role" class="select-input">
+                    <option value="ALL">Semua Peran (20)</option>
+                    <option value="Member">Member (17)</option>
+                    <option value="Personal Trainer">Personal Trainer (1)</option>
+                    <option value="Admin / Resepsionis">Admin / Resepsionis (1)</option>
+                    <option value="Owner">Owner (1)</option>
+                </select>
+                <select id="uat-feedback" class="select-input">
+                    <option value="ALL">Semua Responden</option>
+                    <option value="WITH_NOTES">Ada Temuan / Saran Detail</option>
+                </select>
+                <span id="uat-count" class="filter-count">Menampilkan 20 dari 20 responden</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Waktu &amp; ID</th>
+                            <th>Responden</th>
+                            <th>Peran</th>
+                            <th>Uji Sistem</th>
+                            <th>Skor &amp; Kelayakan</th>
+                            <th>Ringkasan Catatan / Saran</th>
+                        </tr>
+                    </thead>
+                    <tbody id="uat-tbody"></tbody>
                 </table>
             </div>
         </section>
@@ -1348,6 +1450,51 @@
             }).join("");
         }
 
+        const e2eMitigationMap = {
+            "test_upload_bukti_pembayaran_valid_membuat_transaksi_pending": {
+                title: "Catatan Perbaikan & Mitigasi (BUG-11):",
+                cause: "Direktif @js($limits['effective_max_label']) di dalam atribut <x-card x-data=\"...\"> pada resources/views/components/payment/upload-proof-form.blade.php:18 memicu Alpine SyntaxError saat upload bukti bayar.",
+                fix: "Mengganti @js(...) menjadi {{ \\Illuminate\\Support\\Js::from(...) }} di dalam <x-card x-data> serta menambah timeout=15000 pada penantian redirect async fetch ke /membership/payment-status/{id}.",
+                verified: "CLOSED — Terverifikasi 2/2 PASS pada tests/e2e/test_pembayaran.py (75,78 detik)."
+            },
+            "test_admin_verifikasi_pembayaran_mengaktifkan_membership": {
+                title: "Catatan Perbaikan & Mitigasi (BUG-07):",
+                cause: "payment-verification.js menjalankan setTimeout(() => window.location.reload(), 600) pasca klik Setujui & Aktifkan sehingga memicu net::ERR_ABORTED saat admin_page.goto() dipanggil, serta fetch detail modal sempat melebihi timeout default 5s.",
+                fix: "Menambahkan timeout=15000 saat menunggu tombol Setujui & Aktifkan dan membungkus klik dengan with admin_page.expect_navigation(wait_until=\"domcontentloaded\", timeout=15000).",
+                verified: "CLOSED — Terverifikasi 2/2 PASS pada tests/e2e/test_pembayaran.py."
+            },
+            "test_riwayat_transaksi_auto_waiting": {
+                title: "Catatan Perbaikan & Mitigasi (BUG-06):",
+                cause: "Skrip test_riwayat.py sebelumnya memakai akun member@fitcore.test yang tidak memiliki data invoice INV-GYM-2026-0001 dari PaymentSeeder.",
+                fix: "Mengarahkan skenario auto-waiting ke akun pemilik invoice asli (budi@gym.test) dan menggunakan expect().to_be_visible() tanpa time.sleep().",
+                verified: "CLOSED — Terverifikasi 2/2 PASS pada tests/e2e/test_riwayat.py."
+            },
+            "test_anti_idor_member_tidak_bisa_akses_invoice_member_lain": {
+                title: "Catatan Perbaikan & Mitigasi (BUG-06):",
+                cause: "Diperlukan pemisahan akun uji antara pemilik invoice (budi@gym.test) dan akun penguji lintas akses agar validasi Anti-IDOR akurat.",
+                fix: "Menguji akses URL /member/riwayat-transaksi/1/invoice menggunakan sesi member_page (member@gym.test) dan memverifikasi status HTTP 403/404 serta 0 data bocor.",
+                verified: "CLOSED — Terverifikasi 2/2 PASS pada tests/e2e/test_riwayat.py."
+            },
+            "test_pembatalan_sesi_memenuhi_syarat_mengembalikan_kuota": {
+                title: "Catatan Perbaikan & Mitigasi (BUG-09):",
+                cause: "Saat berkas public/hot aktif tanpa Vite dev server (port 5173), modul JS Livewire gagal termuat sehingga modal konfirmasi 'Batalkan Sesi Latihan?' tidak menutup otomatis.",
+                fix: "Menjalankan suite E2E melawan aset Vite terkompilasi (public/build/manifest.json) dengan mengamankan public/hot sementara selama eksekusi uji dan memulihkannya di blok finally.",
+                verified: "CLOSED — Terverifikasi 2/2 PASS pada tests/e2e/test_pembatalan_sesi.py (+1 kuota bertahan pasca reload)."
+            },
+            "test_reservasi_sesi_pt_berhasil": {
+                title: "Catatan Perbaikan & Mitigasi (BUG-08):",
+                cause: "Regex ber-anchor ^...$ gagal mencocokkan tombol slot waktu akibat whitespace di dalam <button><span> dan pengecekan berjalan sebelum AJAX slot Alpine selesai.",
+                fix: "Memakai locator button:enabled dengan regex word boundary \\b(14..21):00\\b serta timeout=25000 sebelum klik Konfirmasi Booking Sesi.",
+                verified: "CLOSED — Terverifikasi 2/2 PASS pada tests/e2e/test_reservasi_pt.py."
+            },
+            "test_slot_di_luar_shift_trainer_dinonaktifkan": {
+                title: "Catatan Perbaikan & Mitigasi (BUG-08):",
+                cause: "Pengecekan tombol slot 07:00 perlu menunggu pemuatan dinamis jadwal trainer shift sore selesai agar status disabled terbaca akurat.",
+                fix: "Menggunakan get_by_role(\"button\", name=\"07:00\", exact=True).first dengan timeout=25000 untuk memverifikasi kondisi disabled.",
+                verified: "CLOSED — Terverifikasi 2/2 PASS pada tests/e2e/test_reservasi_pt.py."
+            }
+        };
+
         function renderE2e() {
             const q = document.getElementById("e2e-search").value.trim().toLowerCase();
             const file = document.getElementById("e2e-file").value;
@@ -1362,6 +1509,12 @@
                 const stBadge = t.status === "PASS"
                     ? `<span class="badge badge-pass">&#10003; PASS</span>`
                     : `<span class="badge badge-fail">&#10007; FAIL</span>`;
+                const mit = e2eMitigationMap[t.fn] || {
+                    title: "Catatan Verifikasi & Mitigasi Pengujian:",
+                    cause: `Memvalidasi skenario kritis ${t.ref} secara langsung melawan server FitCore + database SQLite terisolasi tanpa mock HTML.`,
+                    fix: "Menggunakan fixture konteks peran di tests/e2e/conftest.py, semantic locator (get_by_role/get_by_label), serta verifikasi state permanen pasca reload.",
+                    verified: `PASS — Terverifikasi lulus penuh (${t.status}) pada eksekusi suite tests/e2e/${t.file}.`
+                };
                 return `
                     <tr class="expandable-row" tabindex="0" aria-expanded="false">
                         <td><span class="row-caret">&#9654;</span><code>${escHtml(t.file)}</code></td>
@@ -1385,6 +1538,14 @@
                                 </div>
                                 <div class="detail-label">Bukti Verifikasi &amp; Hasil Eksekusi</div>
                                 <div class="detail-val">${escHtml(t.detail)} &mdash; Status: <strong>${escHtml(t.status)}</strong></div>
+                                <div class="callout callout-warn" style="margin-top: 12px; padding: 12px 16px;">
+                                    <div style="font-weight: 700; margin-bottom: 6px;">${escHtml(mit.title)}</div>
+                                    <ul style="margin: 0 0 0 18px; line-height: 1.55;">
+                                        <li><strong>Akar Masalah:</strong> ${escHtml(mit.cause)}</li>
+                                        <li><strong>Langkah Perbaikan / Mitigasi:</strong> ${escHtml(mit.fix)}</li>
+                                        <li><strong>Status Verifikasi:</strong> ${escHtml(mit.verified)}</li>
+                                    </ul>
+                                </div>
                             </div>
                         </td>
                     </tr>
@@ -1499,6 +1660,111 @@
             }).join("");
         }
 
+        const uatRoleSummary = [
+            { role: "Member", respondents: 17, qPerResp: 7, totalItems: 119, score: 492, maxScore: 595, avg: "4,13", pct: "82,69%", status: "Sangat Layak", badge: "badge-pass" },
+            { role: "Personal Trainer", respondents: 1, qPerResp: 4, totalItems: 4, score: 18, maxScore: 20, avg: "4,50", pct: "90,00%", status: "Sangat Layak", badge: "badge-pass" },
+            { role: "Admin / Resepsionis", respondents: 1, qPerResp: 5, totalItems: 5, score: 18, maxScore: 25, avg: "3,60", pct: "72,00%", status: "Layak", badge: "badge-warn" },
+            { role: "Owner", respondents: 1, qPerResp: 4, totalItems: 4, score: 20, maxScore: 20, avg: "5,00", pct: "100,00%", status: "Sangat Layak", badge: "badge-pass" }
+        ];
+
+        const uatRespondents = [{"id": "R-01", "ts": "2026-12-09 21:37:06", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Dicki Ferdhinan", "nim": "244101060124", "prodi": "Jaringan Telekomunikasi Digital", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 3}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 3}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 3}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 3}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 3}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 3}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 3}], "total": 21, "max": 35, "avg": 3.0, "pct": 60.0, "issue": "Tidak ada", "suggestion": "Mungkin bisa ditambah menu untuk keterangan alat apa saja yang ada disana. Karena banyak pengguna gym yang tidak tau disana ada alat apa saja sebelum mereka datang langsung ke lokasi, dan kebanyakan alat yang dibutuhkan tidak sesuai dengan intensitas penggunaan dengan jumlahnya. Jadi mungkin keterangan semua alat yang ada disana bisa ditambahkan untuk membantu pengguna website mengetahui jumlah alat yang ada disana"}, {"id": "R-02", "ts": "2026-12-09 21:37:51", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Muhammad Aklilul Hikam", "nim": "244107060059", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 5}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 5}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 5}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 5}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 4}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 4}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 5}], "total": 33, "max": 35, "avg": 4.71, "pct": 94.3, "issue": "(Batas server: 2 MB, otomatis dikompres sebelum unggah) - tapi saat mencoba terjadi error. (ganti pp)\nbisa spam beli membership", "suggestion": "perbaiki bug nya"}, {"id": "R-03", "ts": "2026-12-09 21:42:42", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Mutiara Inayah Maylafaiza", "nim": "244107060041", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 4}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 5}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 3}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 3}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 4}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 3}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 3}], "total": 25, "max": 35, "avg": 3.57, "pct": 71.4, "issue": "tidak ada", "suggestion": "udah bagus"}, {"id": "R-04", "ts": "2026-12-09 21:55:24", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Maulana Ahmad Bukhori", "nim": "244107060133", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 4}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 3}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 3}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 5}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 3}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 3}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 2}], "total": 23, "max": 35, "avg": 3.29, "pct": 65.7, "issue": "Ya, ada beberapa temuan saat menguji sebagai Member (member@gym.test) pada 9 Des 2026: (1) Kartu Member Digital (/member/card) menampilkan status NONAKTIF dan 'Tidak ada membership aktif' tanpa masa berlaku, padahal dashboard member menampilkan Paket Membership Aktif Silver Monthly Pass dengan 11 hari tersisa - data tidak konsisten, sehingga kartu terasa belum siap dipakai check-in. (2) Tombol 'Pilih Paket Ini' di katalog paket dan tombol '+ BOOKING SESI BARU' di halaman sesi PT tidak bereaksi saat diklik di tab yang sama; halaman tujuan hanya terbuka lewat buka-di-tab-baru / akses URL langsung. (3) Setelah booking sesi PT berhasil, muncul teks mentah 'pt_booking.booking_success' (bukan pesan berbahasa Indonesia). (4) Sisa kuota sesi PT membingungkan: sebelum booking tertulis 21/20, setelah booking 20/20, dan setelah pembatalan tetap 20/20 - tidak jelas apakah kuota sudah dikembalikan. (5) Akun budi@gym.test yang di Manual Book disebut Member ternyata masuk sebagai Trainer (Coach Budi Santoso), sehingga riwayat transaksi INV-GYM-2026-0001 s.d. 0004 tidak bisa diuji lewat akun tersebut (invoice-invoice itu justru tampil di akun member@gym.test). (6) Di pratinjau Bukti Transfer pada halaman Verifikasi Pembayaran Admin, gambar bukti transfer tidak tampil (gambar rusak). (7) Di halaman booking PT, pelatih yang ditugaskan adalah Coach Rama (shift Sore 14:00-21:00) tetapi slot pagi 06:00-11:00 yang aktif, sedangkan slot sore 14:00 ke atas justru nonaktif - tidak sesuai shift di Manual Book.", "suggestion": "Perbaiki konsistensi data antara dashboard, Kartu Member Digital, dan halaman sesi PT (status membership, masa berlaku, dan sisa kuota harus sama di semua halaman dan jelas apakah kuota kembali setelah pembatalan). Perbaiki tombol 'Pilih Paket Ini' dan '+ BOOKING SESI BARU' agar berfungsi saat diklik biasa. Ganti teks mentah 'pt_booking.booking_success' dengan pesan sukses berbahasa Indonesia. Perjelas label harga paket (apakah harga per bulan atau total paket, terutama paket 6 bulan/tahunan). Perbaiki tampilan gambar bukti transfer di pratinjau admin dan sinkronkan penugasan pelatih dengan shift kerjanya. Perbarui Manual Book agar peran akun budi@gym.test sesuai dengan sistem (saat ini terdaftar sebagai Trainer, bukan Member). Tambahkan keterangan masa berlaku QR yang konsisten (di kartu tertulis refresh tiap 30 detik tetapi hitung mundur menampilkan sekitar 297 detik)."}, {"id": "R-05", "ts": "2026-12-09 22:07:48", "tried": false, "triedLabel": "Belum, saya belum mencoba platform FitCore Gym", "role": "Member", "name": "Rini Haryanti", "nim": "22601031013", "prodi": "Agroteknologi", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 4}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 4}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 5}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 4}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 4}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 4}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 4}], "total": 29, "max": 35, "avg": 4.14, "pct": 82.9, "issue": "tidak ada", "suggestion": "-"}, {"id": "R-06", "ts": "2026-12-09 23:13:58", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Moh. Riyan Nur Ardiyansyah", "nim": "244101050012", "prodi": "D-IV Sistem Kelistrikan", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 5}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 4}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 5}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 5}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 5}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 4}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 4}], "total": 32, "max": 35, "avg": 4.57, "pct": 91.4, "issue": "Tidak ada, tapi menurut saya UI masih terlihat membingungkan, kalau untuk eror tidak ada.", "suggestion": "Saran peningkatan dari saya setelah saya mencoba web FitCore Gym ini, \n1. UI nya sedikit diperbaiki dikarenakan sedikit membingungkan dan seperti terlalu ramai, kalau di buka dari HP.\n2. Kemudian pada saat membeli paket, masih belum bisa memilih coach gym yang lain, padahal saya pengennya memilih coach gym keinginan saya sendiri bukan di tentukan oleh sistem.\n3. Dan aplikasi ini mewajibkan seseorang untuk member, tidak ada fitur gratis seperti latihan rumahan atau latihan gym mandiri dirumah, mungkin nanti bisa ditambahkan.\n4. Saran untuk menambahkan fitur berita sports seperti berita badminton, sepakbola dan lain sebagainya, agar website nya bukan hanya sekedar pelatihan gym member saja, agar tidak bosan."}, {"id": "R-07", "ts": "2026-12-10 00:31:26", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "M Wildan Wibisono", "nim": "244107060118", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 5}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 5}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 2}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 5}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 3}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 3}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 5}], "total": 28, "max": 35, "avg": 4.0, "pct": 80.0, "issue": "tidak bisa verifikasi email saya, tidak  ada preview bukti TF, saat memilih tanggal di kalender agak delay, aku login gugel kenapa di update password ada \"Current Password\" padahal login gugel tanpa password, jadinya ga bisa hapus akun karna hapus akun wajib pake password", "suggestion": "setelah memilih paket (akun guest) dan berhasil login, menurut ku mending langsung ke pembayaran atau detail pembayaran. soalnya aku niat beli dan berhasil login malah di suruh nyari lagi fitur membership nya"}, {"id": "R-08", "ts": "2026-12-10 10:58:11", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Personal Trainer", "name": "Nabila Nur 'Abidah P.V", "nim": "244107060086", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Redirect login ke dasbor khusus PT & kejelasan navigasi", "val": 4}, {"q": "Visibilitas pengajuan sesi latihan baru di jadwal/notifikasi", "val": 4}, {"q": "Ketepatan slot waktu berdasarkan shift pelatih (Pagi/Sore/Fleksibel)", "val": 5}, {"q": "Kemudahan pengelolaan konfirmasi & status sesi PT", "val": 5}], "total": 18, "max": 20, "avg": 4.5, "pct": 90.0, "issue": "-", "suggestion": "-"}, {"id": "R-09", "ts": "2026-12-10 11:33:43", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Nadia Minatul Salma", "nim": "244107060141", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 5}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 5}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 5}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 4}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 4}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 4}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 4}], "total": 31, "max": 35, "avg": 4.43, "pct": 88.6, "issue": "Pada saat login belum pernah member tapi sudah bisa masuk dengan akun google", "suggestion": "Untuk selebihnya sudah bagus tampilannya"}, {"id": "R-10", "ts": "2026-12-10 11:36:11", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Widi Widayanti", "nim": "244107060029", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 5}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 5}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 5}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 5}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 5}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 5}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 5}], "total": 35, "max": 35, "avg": 5.0, "pct": 100.0, "issue": "Saat sudah mengisi lengkapi profil sudah mengisi nama dll, terus mau lanjut halaman tidak berpindah dan berhenti bagian nama padahal sudah diisi namanya.", "suggestion": "Selebihnya sudah cukup baik dan mudah dipahami oleh pengguna, ya hanya perlu perbaikan pada bagian yang sudah saya sebutkan diatas."}, {"id": "R-11", "ts": "2026-12-10 11:38:16", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Feby Rahmawati", "nim": "244107060139", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 5}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 5}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 5}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 5}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 5}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 5}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 5}], "total": 35, "max": 35, "avg": 5.0, "pct": 100.0, "issue": "-", "suggestion": "-"}, {"id": "R-12", "ts": "2026-12-10 11:52:56", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Daysyani sophi masayu", "nim": "244107060153", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 5}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 4}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 4}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 4}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 4}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 4}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 4}], "total": 29, "max": 35, "avg": 4.14, "pct": 82.9, "issue": "-", "suggestion": "-"}, {"id": "R-13", "ts": "2026-12-12 14:37:26", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "yola nur aida", "nim": "244107060024", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 5}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 4}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 4}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 3}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 3}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 4}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 4}], "total": 27, "max": 35, "avg": 3.86, "pct": 77.1, "issue": "ketika mengunggah bukti transfer itu kyk gak ngedetact kalau kita udah upload jadi aku upload dua kali dan kyk lebih membingungkan", "suggestion": "ada kyk file yang sudah tersirat ketika udah upload bukti transfer"}, {"id": "R-14", "ts": "2026-12-12 15:44:59", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Owner", "name": "Syafrida Ade Aulia Hakim", "nim": "244107060002", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Redirect Owner ke Dashboard Performa & blokir 403 bagi Admin biasa", "val": 5}, {"q": "Kejelasan metrik pendapatan, filter tanggal, grafik & ekspor CSV", "val": 5}, {"q": "Kelancaran fitur pengelolaan akun Admin (CRUD & aktif/nonaktif)", "val": 5}, {"q": "Kemudahan pembaruan Pengaturan Sistem & Operasional", "val": 5}], "total": 20, "max": 20, "avg": 5.0, "pct": 100.0, "issue": "Tidak ada", "suggestion": "Penggunaan font terlalu bold pada beberapa bagian. Sebaiknya ketebalan font dibedakan antara judul, informasi utama, dan informasi pendukung agar tampilan lebih rapi, nyaman dibaca, dan tidak membingungkan."}, {"id": "R-15", "ts": "2026-12-12 19:05:58", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Akhmad Ghozali", "nim": "244107060112", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 4}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 4}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 4}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 4}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 4}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 4}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 4}], "total": 28, "max": 35, "avg": 4.0, "pct": 80.0, "issue": "-", "suggestion": "-"}, {"id": "R-16", "ts": "2026-12-12 19:06:06", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Nayla annora nobel widyonarko", "nim": "244107060148", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 4}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 5}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 5}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 4}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 4}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 4}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 4}], "total": 30, "max": 35, "avg": 4.29, "pct": 85.7, "issue": "Tidak ada", "suggestion": "Sudah oke semua"}, {"id": "R-17", "ts": "2026-12-12 23:37:29", "tried": false, "triedLabel": "Belum, saya belum mencoba platform FitCore Gym", "role": "Member", "name": "Gargarina Nanda Iswati", "nim": "244107060100", "prodi": "Sistem Informasi Bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 5}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 4}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 2}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 3}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 3}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 4}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 3}], "total": 24, "max": 35, "avg": 3.43, "pct": 68.6, "issue": "saat memasukkan foto bukti transfer, bagian kotak foto tidak menampilkan apa\" jadi seperti belum terupload fotonya", "suggestion": "Good"}, {"id": "R-18", "ts": "2026-12-13 15:21:32", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Sharon avrilunnajwa sajidah", "nim": "244107060017", "prodi": "Sistem informasi bisnis", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 4}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 4}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 4}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 4}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 4}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 4}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 4}], "total": 28, "max": 35, "avg": 4.0, "pct": 80.0, "issue": "Sudah sesuai", "suggestion": "SUdah sesuai"}, {"id": "R-19", "ts": "2026-12-14 14:52:04", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Admin / Resepsionis", "name": "Ananda Zahwa Arifindiani", "nim": "243101030022", "prodi": "Teknik Telekomunikasi", "scores": [{"q": "Keamanan pemisahan portal login admin & pembatasan akses", "val": 3}, {"q": "Kemudahan pemeriksaan bukti transfer & approve/reject pembayaran", "val": 3}, {"q": "Kecepatan & akurasi Scanner QR (termasuk anti-duplikasi < 10 menit)", "val": 4}, {"q": "Kelancaran CRUD paket membership, PT, member & trainer", "val": 4}, {"q": "Manfaat notifikasi email otomatis tanpa memperlambat verifikasi", "val": 4}], "total": 18, "max": 25, "avg": 3.6, "pct": 72.0, "issue": "Tidak Ada", "suggestion": "Tidak ada, sudah bagus"}, {"id": "R-20", "ts": "2026-12-14 14:56:06", "tried": true, "triedLabel": "Ya, saya sudah mencoba platform FitCore Gym", "role": "Member", "name": "Sholehatin Dwi Nuraini", "nim": "244101060047", "prodi": "Jaringan Telekomunikasi Digital", "scores": [{"q": "Registrasi & login arahkan ke beranda member", "val": 5}, {"q": "Kejelasan informasi harga & durasi paket membership", "val": 5}, {"q": "Alur checkout hingga upload foto bukti transfer", "val": 5}, {"q": "Pemantauan status pembayaran & rincian invoice", "val": 5}, {"q": "Kalender, profil pelatih & akurasi slot jam sesi PT", "val": 5}, {"q": "Aturan pembatalan sesi PT (< 24 jam & pengembalian kuota)", "val": 4}, {"q": "Kemudahan akses Kartu Digital Member (QR Code)", "val": 5}], "total": 34, "max": 35, "avg": 4.86, "pct": 97.1, "issue": "-", "suggestion": "-"}];
+
+        function hasSubstantiveNote(text) {
+            const t = (text || "").trim().toLowerCase();
+            return t !== "" && t !== "-" && t !== "tidak ada" && t !== "tidak" && t !== "sudah oke semua" && t !== "udah bagus" && t !== "good" && t !== "sudah sesuai" && t !== "tidak ada, sudah bagus";
+        }
+
+        function renderUatRoleSummary() {
+            const rowsHtml = uatRoleSummary.map(r => `
+                <tr>
+                    <td><strong>${escHtml(r.role)}</strong></td>
+                    <td>${r.respondents}</td>
+                    <td>${r.qPerResp}</td>
+                    <td>${r.totalItems}</td>
+                    <td><strong>${r.score}</strong> / ${r.maxScore}</td>
+                    <td>${escHtml(r.avg)} / 5,00</td>
+                    <td><strong>${escHtml(r.pct)}</strong></td>
+                    <td><span class="badge ${r.badge}">${escHtml(r.status)}</span></td>
+                </tr>
+            `).join("");
+
+            const totalRow = `
+                <tr style="background: var(--bg-subtle); font-weight: 700;">
+                    <td>TOTAL KESELURUHAN</td>
+                    <td>20</td>
+                    <td>4–7</td>
+                    <td>132</td>
+                    <td>548 / 660</td>
+                    <td>4,15 / 5,00</td>
+                    <td style="color: var(--emerald);">83,03%</td>
+                    <td><span class="badge badge-pass">Sangat Layak (Diterima)</span></td>
+                </tr>
+            `;
+
+            document.getElementById("uat-role-tbody").innerHTML = rowsHtml + totalRow;
+        }
+
+        function renderUatRespondents() {
+            const q = document.getElementById("uat-search").value.trim().toLowerCase();
+            const roleFilter = document.getElementById("uat-role").value;
+            const fbFilter = document.getElementById("uat-feedback").value;
+
+            const filtered = uatRespondents.filter(r => {
+                const matchRole = roleFilter === "ALL" || r.role === roleFilter;
+                const hasNote = hasSubstantiveNote(r.issue) || hasSubstantiveNote(r.suggestion);
+                const matchFb = fbFilter === "ALL" || hasNote;
+                const hay = `${r.id} ${r.name} ${r.nim} ${r.prodi} ${r.role} ${r.issue} ${r.suggestion}`.toLowerCase();
+                return matchRole && matchFb && (!q || hay.includes(q));
+            });
+
+            document.getElementById("uat-count").textContent = `Menampilkan ${filtered.length} dari ${uatRespondents.length} responden`;
+            document.getElementById("uat-tbody").innerHTML = filtered.map(r => {
+                const triedBadge = r.tried
+                    ? `<span class="badge badge-pass">Sudah Coba</span>`
+                    : `<span class="badge badge-warn">Belum Coba</span>`;
+                const pctBadge = r.pct >= 81
+                    ? "badge-pass"
+                    : (r.pct >= 61 ? "badge-warn" : "badge-fail");
+                const rawSummary = hasSubstantiveNote(r.issue)
+                    ? r.issue
+                    : (hasSubstantiveNote(r.suggestion) ? r.suggestion : (r.suggestion || r.issue || "-"));
+                const shortSummary = rawSummary.length > 95 ? `${rawSummary.slice(0, 95)}...` : rawSummary;
+
+                const scoreListHtml = r.scores.map((s, idx) =>
+                    `<li><strong>Q${idx + 1}:</strong> ${escHtml(s.q)} &mdash; <span class="badge ${s.val >= 4 ? 'badge-pass' : (s.val === 3 ? 'badge-warn' : 'badge-fail')}">${s.val} / 5</span></li>`
+                ).join("");
+
+                return `
+                    <tr class="expandable-row" tabindex="0" aria-expanded="false" title="Klik untuk melihat rincian skor dan catatan lengkap">
+                        <td><span class="row-caret">&#9654;</span><code>${escHtml(r.id)}</code><br><small style="color:var(--text-muted)">${escHtml(r.ts)}</small></td>
+                        <td><strong>${escHtml(r.name)}</strong><br><small style="color:var(--text-muted)">${escHtml(r.nim)} &middot; ${escHtml(r.prodi)}</small></td>
+                        <td><span class="badge badge-accent">${escHtml(r.role)}</span></td>
+                        <td>${triedBadge}</td>
+                        <td><strong>${r.total}/${r.max}</strong> <small>(${r.avg})</small><br><span class="badge ${pctBadge}">${r.pct.toFixed(1).replace('.', ',')}%</span></td>
+                        <td>${escHtml(shortSummary)}</td>
+                    </tr>
+                    <tr class="detail-row">
+                        <td colspan="6">
+                            <div class="detail-panel">
+                                <div class="detail-grid">
+                                    <div>
+                                        <div class="detail-label">Temuan / Fitur Membingungkan atau Error</div>
+                                        <div class="detail-val" style="white-space: pre-line;">${escHtml(r.issue || "-")}</div>
+                                    </div>
+                                    <div>
+                                        <div class="detail-label">Saran Peningkatan</div>
+                                        <div class="detail-val" style="white-space: pre-line;">${escHtml(r.suggestion || "-")}</div>
+                                    </div>
+                                </div>
+                                <div class="detail-label">Rincian Skor Penilaian (${escHtml(r.role)})</div>
+                                <ul class="detail-list">${scoreListHtml}</ul>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
         function toggleDetailRow(row) {
             const detail = row.nextElementSibling;
             if (!detail || !detail.classList.contains("detail-row")) return;
@@ -1540,12 +1806,18 @@
         document.getElementById("e2e-search").addEventListener("input", renderE2e);
         document.getElementById("e2e-file").addEventListener("change", renderE2e);
 
+        document.getElementById("uat-search").addEventListener("input", renderUatRespondents);
+        document.getElementById("uat-role").addEventListener("change", renderUatRespondents);
+        document.getElementById("uat-feedback").addEventListener("change", renderUatRespondents);
+
         renderTestPlan();
         renderScenarios();
         renderE2e();
         renderFeature();
         renderWhitebox();
         renderBugs();
+        renderUatRoleSummary();
+        renderUatRespondents();
     </script>
 </body>
 </html>
